@@ -3,9 +3,22 @@
 // v11.1 — dotenv dipanggil dengan override:true agar .env SELALU menang
 // atas env var warisan sandbox/server (kasus nyata: DATABASE_URL=file:...
 // terbawa dari boot container sehingga CLI salah sasaran).
-// Sumber kebenaran kini Prisma Postgres cloud (.env → DATABASE_URL).
+//
+// GOD-MODE LAUNCHING (v15.3) — pemicu dua-schema (SQLite lokal / Postgres
+// Vercel): .env HANYA menimpa env var ketika env var itu kosong ATAU masih
+// URL file: warisan. Bila operator eksplisit mengirim URL postgres
+// (mis. DATABASE_URL=postgres://... node scripts/migrate-sqlite-to-postgres.mjs),
+// nilai itu DIHORMATI — tidak ditimpa .env — sehingga:
+//   • prisma generate/db push --schema prisma/schema.postgres.prisma sah
+//   • alur migrasi SQLite → Prisma Postgres jalan dari mesin lokal.
+// Di Vercel tidak ada file .env di repo, jadi env var dashboard langsung
+// dipakai apa adanya (postgres) — perilaku build tidak berubah.
 import { config as dotenvConfig } from "dotenv";
-dotenvConfig({ override: true });
+
+const current = process.env.DATABASE_URL ?? "";
+const isLegacyFile = current === "" || current.startsWith("file:");
+dotenvConfig({ override: isLegacyFile });
+
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({

@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.2.2 «GOVERNANCE & QUALITY»
+# 🕋 MUHDIN.ID — v15.3.0 «LAUNCHING: REGISTRI NASIONAL TERPASANG»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -15,6 +15,8 @@
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **v15.3.0 «LAUNCHING: REGISTRI NASIONAL TERPASANG»** — pendaftaran anggota kini cukup **mengetik nama perusahaan**: pilihan langsung muncul dari registri **2.500+ PPIU/PIHK/KBIHU/travel seluruh Indonesia** (termasuk Direktori Nasional 2.087 perusahaan hasil ekstraksi data resmi — terverifikasi **2.087/2.087 tersimpan**), satu klik mengisi otomatis nama, nomor izin, kota, provinsi, telepon, dan email (mouse + keyboard, ARIA lengkap, 3 bahasa). Vercel + **Prisma Postgres** kini jalur produksi penuh (Jalur A2 di DEPLOYMENT.md): `schema.postgres.prisma`, postinstall cerdas pilih provider sesuai `DATABASE_URL`, migrasi data SQLite→Postgres satu perintah (`scripts/migrate-sqlite-to-postgres.mjs`), dan `db.ts` memprioritaskan database cloud — **pendaftaran tersimpan permanen**.
 
 > **v15.2.2 «GOVERNANCE & QUALITY»** — slot personalia Ketua Bidang dan koordinator subbidang kini tampil eksplisit sebagai **Belum Ditetapkan** pada 15 bidang strategis agar mudah dilengkapi tanpa mengubah nama pengurus yang sudah tercatat; label tersedia dalam ID/EN/AR. Ditambahkan [Kerangka QMS MUHDIN berbasis ISO 9001:2026](docs/muhdin-qms-iso9001-2026.md), termasuk peta proses, risiko, register dokumen, kompetensi, audit internal, KPI, tinjauan manajemen, dan rencana implementasi 90 hari. Ini adalah kerangka kesiapan internal, **bukan klaim sertifikasi**.
 

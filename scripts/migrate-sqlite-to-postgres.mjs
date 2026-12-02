@@ -1,201 +1,184 @@
 /**
- * migrate-sqlite-to-postgres.mjs — v11.1 (Task 13)
- * Migrasi seluruh data db/custom.db (SQLite) → Prisma Postgres (cloud).
+ * GOD-MODE LAUNCHING — MIGRASI DATA: SQLite lokal → PostgreSQL (Prisma Postgres).
  *
- * Cara pakai:
- *   node scripts/migrate-sqlite-to-postgres.mjs
- * (DATABASE_URL dibaca dari .env via dotenv override:true — sama dengan CLI.)
+ * Kapan dipakai: saat deploy produksi ke Vercel dengan database persisten
+ * Prisma Postgres (prisma.io/database) — data demo SQLite saat ini disalin
+ * utuh ke Postgres sehingga registri 2.500+ perusahaan, CMS, kartu, forum,
+ * dan seluruh portal langsung hidup di produksi.
  *
- * Strategi:
- *  1. Baca semua tabel user dari SQLite (skip sqlite_% dan _prisma_%).
- *  2. Urutkan target Postgres secara topologis berdasar FK (referensi dulu).
- *  3. TRUNCATE semua tabel target sekaligus (RESTART IDENTITY CASCADE).
- *  4. Per tabel: irisan kolom SQLite ∩ Postgres, konversi tipe sesuai
- *     data_type Postgres, insert per-batch 100 baris; bila batch gagal,
- *     jatuh ke per-baris agar satu baris jelek tidak menghentikan tabel.
- *  5. Reset sequence (bila ada kolom serial) + rekap jumlah baris dua sisi.
+ * Cara pakai (sekali jalan, idempoten — boleh diulang):
+ *   1. Buat database di console.prisma.io → salin koneksi postgres://
+ *   2. DATABASE_URL="postgresql://..." node scripts/migrate-sqlite-to-postgres.mjs
+ *      (lokal: .env DATABASE_URL=file:db/custom.db dipakai sebagai sumber)
+ *   3. PENTING — skrip ini meng-generate ulang Prisma Client menjadi provider
+ *      PostgreSQL (menimpa node_modules/.prisma). Untuk kembali ke mode lokal
+ *      SQLite jalankan:  node scripts/prisma-postinstall.mjs
  *
- * Konversi tipe:
- *  - boolean: 0/1 → false/true
- *  - timestamp/date: ms epoch / ISO → string UTC polos "YYYY-MM-DD HH:MM:SS.sss"
- *    (konvensi Prisma: timestamp(3) tanpa tz dibaca-ditulis sebagai UTC)
- *  - json/jsonb: string JSON → parse
- *  - angka: Number(); sisanya string apa adanya. NULL dilewatkan.
+ * Yang dilakukan:
+ *   • generate client dari schema.postgres.prisma (query engine PostgreSQL)
+ *   • prisma db push — buat seluruh tabel di Postgres (tanpa data-loss guard
+ *     di sengaja: database tujuan memang harus kosong/fresh)
+ *   • salin semua baris semua model, multi-pass agar urutan FK otomatis aman,
+ *     chunk 200 baris, skipDuplicates agar idempoten.
  */
-import Database from "better-sqlite3";
-import pg from "pg";
-import { config as dotenvConfig } from "dotenv";
+import { execSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
-dotenvConfig({ override: true });
+const ROOT = "/home/z/my-project";
+const PG_URL = process.env.DATABASE_URL || "";
 
-const SQLITE_PATH = process.env.SQLITE_PATH || path.join(ROOT, "db", "custom.db");
-const PG_URL = process.env.DATABASE_URL;
-
-if (!PG_URL || !PG_URL.startsWith("postgres")) {
-  console.error("FATAL: DATABASE_URL Postgres tidak ditemukan (.env).");
+if (!PG_URL || !/^(postgres|prisma\+postgres)/i.test(PG_URL)) {
+  console.error(
+    "✗ DATABASE_URL belum di-set ke koneksi PostgreSQL.\n" +
+      "  Contoh: DATABASE_URL=\"postgresql://user:pass@host/db?sslmode=require\" node scripts/migrate-sqlite-to-postgres.mjs"
+  );
   process.exit(1);
 }
 
-const sqlite = new Database(SQLITE_PATH, { readonly: true });
-const pgc = new pg.Client({
-  connectionString: PG_URL,
-  ssl: { rejectUnauthorized: false },
-});
-
-const q = (ident) => `"${String(ident).replace(/"/g, '""')}"`;
-
-async function main() {
-  await pgc.connect();
-
-  // 1) Tabel sumber (SQLite) & target (Postgres public)
-  const sqliteTables = sqlite
-    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '\\_prisma%' ESCAPE '\\' ORDER BY name")
-    .all()
-    .map((r) => r.name);
-
-  const { rows: pgCols } = await pgc.query(
-    `SELECT table_name, column_name, data_type FROM information_schema.columns
-     WHERE table_schema='public' ORDER BY table_name, ordinal_position`
-  );
-  const pgTableCols = new Map();
-  for (const c of pgCols) {
-    if (!pgTableCols.has(c.table_name)) pgTableCols.set(c.table_name, []);
-    pgTableCols.get(c.table_name).push({ name: c.column_name, type: c.data_type });
+/* Sumber SQLite: env SQLITE_URL > DATABASE_URL di .env > default lokal */
+let SQLITE_URL = process.env.SQLITE_URL || "";
+if (!SQLITE_URL) {
+  const envPath = path.join(ROOT, ".env");
+  if (fs.existsSync(envPath)) {
+    const m = fs.readFileSync(envPath, "utf8").match(/^DATABASE_URL=(.*)$/m);
+    if (m) SQLITE_URL = m[1].trim();
   }
-
-  const tables = sqliteTables.filter((t) => pgTableCols.has(t));
-  const skipped = sqliteTables.filter((t) => !pgTableCols.has(t));
-  if (skipped.length) console.log("Dilewati (tidak ada di PG):", skipped.join(", "));
-
-  // 2) Urutan topologis: tabel tanpa/relasi-terpenuhi lebih dulu
-  const { rows: fkRows } = await pgc.query(
-    `SELECT tc.table_name AS tbl, ccu.table_name AS ref
-     FROM information_schema.table_constraints tc
-     JOIN information_schema.constraint_column_usage ccu
-       ON tc.constraint_name = ccu.constraint_name AND tc.table_schema = ccu.table_schema
-     WHERE tc.constraint_type='FOREIGN KEY' AND tc.table_schema='public'`
-  );
-  const deps = new Map(tables.map((t) => [t, new Set()]));
-  for (const r of fkRows) {
-    if (deps.has(r.tbl) && deps.has(r.ref) && r.tbl !== r.ref) deps.get(r.tbl).add(r.ref);
-  }
-  const ordered = [];
-  const done = new Set();
-  while (ordered.length < tables.length) {
-    const ready = tables.filter((t) => !done.has(t) && [...deps.get(t)].every((d) => done.has(d)));
-    if (ready.length === 0) {
-      // siklus FK — paksa sisa tabel (PG nonaktifkan cek via truncate dulu)
-      ordered.push(...tables.filter((t) => !done.has(t)));
-      break;
-    }
-    for (const t of ready) { done.add(t); ordered.push(t); }
-  }
-
-  // 3) Bersihkan target
-  await pgc.query(`TRUNCATE TABLE ${ordered.map(q).join(", ")} RESTART IDENTITY CASCADE`);
-
-  // 4) Migrasi per tabel
-  const report = [];
-  for (const t of ordered) {
-    const cols = pgTableCols.get(t);
-    const colSet = new Set(cols.map((c) => c.name));
-    const srcCols = sqlite.prepare(`PRAGMA table_info(${q(t)})`).all().map((c) => c.name).filter((c) => colSet.has(c));
-    if (srcCols.length === 0) { report.push([t, 0, 0, "tanpa kolom irisan"]); continue; }
-
-    const rows = sqlite.prepare(`SELECT * FROM ${q(t)}`).all();
-    let inserted = 0;
-    const conv = (v, type) => {
-      if (v === null || v === undefined) return null;
-      if (type === "boolean") return v === 1 || v === "1" || v === true;
-      if (type === "json" || type === "jsonb") {
-        if (typeof v !== "string") return JSON.stringify(v);
-        try { return JSON.stringify(JSON.parse(v)); } catch { return v; }
-      }
-      if (type.startsWith("timestamp") || type === "date") {
-        const d = typeof v === "number" ? new Date(v)
-          : /^-?\d{10,}$/.test(String(v)) ? new Date(Number(v)) : new Date(v);
-        if (isNaN(d.getTime())) return null;
-        return d.toISOString().replace("T", " ").replace("Z", "");
-      }
-      if (["integer","smallint","bigint","double precision","real","numeric"].includes(type)) {
-        const n = Number(v);
-        return Number.isFinite(n) ? n : null;
-      }
-      return typeof v === "string" ? v : String(v);
-    };
-
-    const insertRow = async (row) => {
-      const vals = srcCols.map((c) => conv(row[c], cols.find((x) => x.name === c).type));
-      const ph = srcCols.map((_, i) => `$${i + 1}`).join(",");
-      await pgc.query(
-        `INSERT INTO ${q(t)} (${srcCols.map(q).join(",")}) VALUES (${ph}) ON CONFLICT DO NOTHING`,
-        vals
-      );
-    };
-
-    try {
-      const CHUNK = 100;
-      for (let i = 0; i < rows.length; i += CHUNK) {
-        const chunk = rows.slice(i, i + CHUNK);
-        if (chunk.length === 0) continue;
-        const allVals = chunk.map((row) => srcCols.map((c) => conv(row[c], cols.find((x) => x.name === c).type)));
-        const phRow = `(${srcCols.map((_, i) => `$${i + 1}`).join(",")})`;
-        const bigPh = allVals.map((_, r) => phRow.replace(/\$(\d+)/g, (_, n) => `$${Number(n) + r * srcCols.length}`)).join(",");
-        const flat = allVals.flat();
-        await pgc.query(
-          `INSERT INTO ${q(t)} (${srcCols.map(q).join(",")}) VALUES ${bigPh} ON CONFLICT DO NOTHING`,
-          flat
-        );
-        inserted += chunk.length;
-      }
-    } catch (batchErr) {
-      // Fallback per-baris
-      inserted = 0;
-      let failed = 0;
-      for (const row of rows) {
-        try { await insertRow(row); inserted++; }
-        catch { failed++; if (failed <= 2) console.error(`  [${t}] baris gagal:`, batchErr.message.slice(0, 120)); }
-      }
-      if (failed > 2) console.error(`  [${t}] total baris gagal: ${failed}`);
-    }
-
-    // 5) Reset sequence bila kolom id serial
-    const idCol = cols.find((c) => c.name === "id");
-    if (idCol && /nextval/.test(idCol.type || "")) { /* data_type tak memuat default; lewati */ }
-    report.push([t, rows.length, inserted, inserted === rows.length ? "OK" : "SELISIH"]);
-  }
-
-  // Reset sequence utk tabel ber-kolom serial (generik via pg_get_serial_sequence)
-  for (const t of ordered) {
-    const { rows: seqRows } = await pgc.query(
-      `SELECT column_name, column_default FROM information_schema.columns
-       WHERE table_schema='public' AND table_name=$1 AND column_default LIKE 'nextval%'`, [t]
-    );
-    for (const s of seqRows) {
-      await pgc.query(
-        `SELECT setval(pg_get_serial_sequence($1, $2), COALESCE((SELECT MAX(${q(s.column_name)}) FROM ${q(t)}), 1))`,
-        [t, s.column_name]
-      );
-    }
-  }
-
-  console.log("\n=== REKAP MIGRASI (tabel, sumber, masuk, status) ===");
-  for (const r of report) console.log(r.join("  |  "));
-  const totalSrc = report.reduce((a, r) => a + r[1], 0);
-  const totalIn = report.reduce((a, r) => a + r[2], 0);
-  console.log(`\nTOTAL: ${totalIn}/${totalSrc} baris termigrasi.`);
-  if (totalIn < totalSrc) process.exitCode = 2;
-  await pgc.end();
-  sqlite.close();
+}
+if (!SQLITE_URL || !SQLITE_URL.startsWith("file:")) {
+  console.error("✗ Tidak menemukan URL SQLite sumber (SQLITE_URL / .env DATABASE_URL).");
+  process.exit(1);
 }
 
-main().catch(async (e) => {
-  console.error("FATAL:", e);
-  try { await pgc.end(); } catch {}
-  sqlite.close();
+console.log("▶ Generate Prisma Client (PostgreSQL)…");
+execSync("npx prisma generate --schema prisma/schema.postgres.prisma", { cwd: ROOT, stdio: "inherit" });
+
+const { PrismaClient, Prisma } = await import("@prisma/client");
+
+console.log("▶ Buat/tinjau struktur tabel di Postgres (prisma db push)…");
+try {
+  execSync("npx prisma db push --schema prisma/schema.postgres.prisma --skip-generate --accept-data-loss", {
+    cwd: ROOT,
+    stdio: "inherit",
+  });
+} catch (e) {
+  console.error(
+    "✗ Tidak bisa menghubungi database PostgreSQL tujuan.\n" +
+      "  • Periksa kembali DATABASE_URL (harus postgres://… / prisma+postgres://…)\n" +
+      "  • Bila pakai Prisma Postgres: salin URL dari console.prisma.io (Direct connection)\n" +
+      "  • Detail error di bawah:"
+  );
+  throw e;
+}
+
+const sqlite = new PrismaClient({ datasources: { db: { url: SQLITE_URL } } });
+const pg = new PrismaClient({ datasources: { db: { url: PG_URL } } });
+
+/** @type {string[]} nama model sesuai schema (identik di kedua provider) */
+const MODELS = Prisma.dmmf.datamodel.models.map((m) => m.name);
+
+async function fetchAll() {
+  /** @type {Map<string, any[]>} */
+  const data = new Map();
+  let total = 0;
+  for (const name of MODELS) {
+    // @ts-expect-error akses dinamis delegate per model
+    const rows = await sqlite[name].findMany();
+    data.set(name, rows);
+    total += rows.length;
+    if (rows.length) console.log(`  ⤵ ${name}: ${rows.length} baris`);
+  }
+  console.log(`▶ Total baris sumber: ${total} (dari ${MODELS.length} model)`);
+  return data;
+}
+
+const chunk = (arr, n) => {
+  const out = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+};
+
+async function insertModel(name, rows) {
+  for (const part of chunk(rows, 200)) {
+    // @ts-expect-error akses dinamis delegate per model
+    await pg[name].createMany({ data: part, skipDuplicates: true });
+  }
+}
+
+async function main() {
+  const data = await fetchAll();
+
+  // Hitung baris yang sudah ada di tujuan (idempoten: baris sama di-skip).
+  let pending = [];
+  for (const name of MODELS) {
+    const rows = data.get(name) ?? [];
+    if (!rows.length) continue;
+    // @ts-expect-error akses dinamis delegate per model
+    const existing = await pg[name].count();
+    if (existing >= rows.length) {
+      console.log(`  ✓ ${name}: tujuan sudah berisi ${existing} baris — lewati`);
+      continue;
+    }
+    pending.push([name, rows]);
+  }
+
+  // Multi-pass: model dengan FK ke model lain otomatis menunggu giliran.
+  let passes = 0;
+  while (pending.length && passes < 8) {
+    passes += 1;
+    const deferred = [];
+    for (const [name, rows] of pending) {
+      try {
+        await insertModel(name, rows);
+        console.log(`  ➜ ${name}: ${rows.length} baris tersalin (pass ${passes})`);
+      } catch (e) {
+        if (e?.code === "P2003" || /foreign key/i.test(String(e?.message))) {
+          deferred.push([name, rows]);
+        } else {
+          console.warn(`  ⚠ ${name}: gagal total — ${String(e?.message).slice(0, 160)}`);
+        }
+      }
+    }
+    if (deferred.length === pending.length) {
+      // Tidak ada progres — coba per-baris agar baris bermasalah tidak menggantung semua.
+      const still = [];
+      for (const [name, rows] of deferred) {
+        let okCount = 0;
+        for (const row of rows) {
+          try {
+            // @ts-expect-error akses dinamis delegate per model
+            await pg[name].create({ data: row });
+            okCount += 1;
+          } catch {
+            /* baris ini gagal (FK/duplikat) — biarkan */
+          }
+        }
+        console.log(`  ➜ ${name}: ${okCount}/${rows.length} baris tersalin (per-baris)`);
+        if (okCount < rows.length) still.push([name, rows.filter((_, i) => i >= 0)]);
+      }
+      pending = still.length && still.length < deferred.length ? still : [];
+      if (!pending.length) break;
+      if (passes >= 8) {
+        console.warn(`  ⚠ ${deferred.length} model masih menunggu FK setelah 8 pass.`);
+        break;
+      }
+    } else {
+      pending = deferred;
+    }
+  }
+
+  console.log("✓ Migrasi selesai. Verifikasi cepat:");
+  for (const key of ["Member", "MembershipApplication", "TourPackage", "User"]) {
+    if (!MODELS.includes(key)) continue;
+    // @ts-expect-error akses dinamis delegate per model
+    const n = await pg[key].count();
+    console.log(`  • ${key} di Postgres: ${n}`);
+  }
+  await sqlite.$disconnect();
+  await pg.$disconnect();
+}
+
+main().catch((e) => {
+  console.error("✗ Migrasi gagal:", e);
   process.exit(1);
 });

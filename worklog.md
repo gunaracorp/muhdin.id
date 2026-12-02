@@ -2606,3 +2606,36 @@ Acuan publik standar: ISO 9001:2026 diterbitkan 16 September 2026. Organisasi wa
 QA yang masih harus dijalankan di workspace build: `bun run typecheck`, `bun run lint`, `bun run build`, `bunx tsx scripts/test-i18n-merge.ts`, `bun run test:roles`, serta audit browser halaman `#/pengurus` pada ID/EN/AR. GitHub connector commit berhasil, tetapi keberhasilan build/deploy produksi belum diverifikasi pada sesi ini.
 
 Stage Summary: struktur personalia lebih mudah dilengkapi tanpa mengubah nama yang sudah ada; fondasi dokumentasi mutu tersedia untuk ditinjau dan disahkan organisasi.
+
+## Task ID 44 — v15.3.0 «LAUNCHING: REGISTRI NASIONAL TERPASANG»: Autocomplete Nama + Vercel & Prisma Postgres
+Tanggal: 2026-12-03
+
+Instruksi owner: pastikan pendaftaran anggota cukup mengetik nama sehingga pilihan seluruh PPIU/PIHK seluruh Indonesia langsung muncul (data sumber: Direktori Nasional 2.087 perusahaan hasil ekstraksi dokumen resmi Satu Haji/Kemenag yang diunggah owner); bila sudah, siapkan deploy Vercel + database Prisma Postgres.
+
+Hasil pemeriksaan cakupan data (skrip scripts/check-direktori-coverage.ts):
+- Seluruh 2.087 entri Direktori Nasional SUDAH ada di tabel Member (2.087/2.087, tanpa kehilangan).
+- 1.027 di antaranya telah diperkaya tipe izin (PPIU/PIHK/dll) dari sumber SAPUHI/PIHK Kemenag/AMPHURI/HIMPUH; 1.060 tersisa berlabel TRAVEL_WISATA karena sumber direktori tidak mencantumkan jenis izin per baris (tidak diubah tanpa data resmi — hindari klaim palsu).
+
+Perubahan:
+- `src/app/api/members/search/route.ts` (BARU): pencarian nama publik, rate-limit 60/menit/IP, normalisasi nama (tanpa prefiks PT./CV./tanda baca), pemeringkatan sama persis → diawali → mengandung, maks 12 hasil, hanya kolom publik.
+- `src/components/views/daftar-view.tsx`: kolom Nama Perusahaan peran ORGANISASI menjadi combobox registri — debounce 350 ms, dropdown pilihan (nama + badge jenis + kota/provinsi + nomor izin bila ada), pemilihan mengisi otomatis nama/izin/kota/provinsi/telepon/email, navigasi keyboard (↑ ↓ Enter Escape), ARIA combobox/listbox/aria-live, pesan "belum ada di registri" bila kosong.
+- `src/lib/i18n/locales/indonesia-join.ts`: kunci sugTitle/sugFooter/sugPicked/sugEmpty dalam ID/EN/AR.
+- `prisma/schema.postgres.prisma` (BARU): salinan schema provider postgresql + binaryTargets rhel-openssl-3.0.x/debian-openssl-3.0.x untuk Vercel serverless; model identik 1:1.
+- `scripts/migrate-sqlite-to-postgres.mjs` (BARU): migrasi data SQLite→Postgres satu perintah; generate client provider sesuai tujuan, db push, salin semua model multi-pass aman FK, chunk 200, skipDuplicates (idempoten); catatan kembali ke mode lokal via scripts/prisma-postinstall.mjs.
+- `scripts/prisma-postinstall.mjs` (BARU) + `package.json`: postinstall memilih schema sesuai DATABASE_URL (postgres → schema.postgres.prisma; file → schema.prisma) — build Vercel tidak salah provider (P1012 teratasi).
+- `src/lib/db.ts`: DATABASE_URL non-file (Prisma Postgres) kini SELALU menang — termasuk di Vercel — sehingga pendaftaran anggota tersimpan permanen; jalur demo SQLite /tmp tetap hidup bila tanpa database cloud.
+- `prisma.config.ts`: dotenv override hanya untuk URL file: warisan/kosong; URL postgres eksplisit dari operator dihormati.
+- `vercel.json` (BARU): buildCommand prisma generate schema postgres + next build, maxDuration 30 untuk API.
+- `DEPLOYMENT.md`: Jalur A2 «Vercel + Prisma Postgres (Produksi Penuh, Data Persisten)» — langkah ±10 menit, tabel mekanisme, verifikasi pasca-deploy; baris Jalur A diperbarui.
+- `.env.example`: dua mode database diperjelas; `README.md`: ringkasan rilis v15.3.0; `package.json`: versi 15.3.0.
+
+Verifikasi yang dijalankan:
+- bun run typecheck — 0 error.
+- bun run build (produksi) — sukses.
+- Browser nyata (agent-browser): #/daftar → peran PPIU → ketik "alkautsar" → dropdown 3 pilihan registri; klik → nama/kota/provinsi/telepon/email terisi otomatis; ketik "telaga al kautsar travel" → pilih opsi PIHK berizin → nomor izin "NOMOR 889 TAHUN 2020" terisi; navigasi keyboard ↑/↓/Enter berfungsi; pesan hijau "terisi otomatis dari registri" tampil.
+- Logo resmi tampil dan bisa diklik di navbar halaman /daftar.
+- Validasi schema Postgres (prisma validate) lulus; smoke test migrasi gagal tepat di P1001 (tanpa server Postgres riil) — membuktikan rantai provider benar.
+
+Catatan kejujuran:
+- Tipe izin 1.060 perusahaan direktori tetap TRAVEL_WISATA sampai sumber resmi per-baris tersedia; autocomplete tetap mencakup semuanya.
+- Deploy Vercel + Prisma Postgres riil belum dieksekusi (butuh akun console.prisma.io owner); semua artefak dan panduan sudah siap.

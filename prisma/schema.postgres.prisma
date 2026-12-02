@@ -1,0 +1,1835 @@
+// ============================================================
+// SCHEMA POSTGRES — untuk deploy Vercel + Prisma Postgres.
+// Struktur model 100% identik dengan schema.prisma (SQLite lokal).
+// Pakai:  DATABASE_URL=<koneksi postgres>  di build Vercel:
+//   prisma generate --schema prisma/schema.postgres.prisma && next build
+// Isi data dari SQLite lokal:
+//   DATABASE_URL=<koneksi postgres> node scripts/migrate-sqlite-to-postgres.mjs
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+  // Vercel serverless (Amazon Linux 2023 / openssl 3) + lokal.
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== AUTH ====================
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  password    String
+  name        String
+  role        String    @default("ADMIN") // SUPER_ADMIN | ADMIN | EDITOR
+  isActive    Boolean   @default(true)
+  // v12.3 «AMANAH» — 2FA TOTP (RFC 6238): rahasia base32 + saklar aktif.
+  totpSecret  String?
+  totpEnabled Boolean   @default(false)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  sessions    Session[]
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  // R-077 — Sesi & Device Management: metadata perangkat + logout paksa.
+  userAgent  String?
+  ip         String?
+  device     String    @default("") // ringkas: Chrome · Windows, dsb.
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, revokedAt])
+}
+
+// ==================== KONTEN ====================
+
+model Article {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  excerpt         String
+  content         String
+  category        String   @default("Berita")
+  cover           String?
+  status          String   @default("PUBLISHED")
+  featured        Boolean  @default(false)
+  views           Int      @default(0)
+  author          String   @default("Tim MUHDIN")
+  // R-091 SEO — metadata terarah kata kunci (fallback: title/excerpt)
+  metaTitle       String?
+  metaDescription String?
+  keywords        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Ecosystem {
+  id          String   @id @default(cuid())
+  number      Int      @unique
+  name        String
+  cluster     String
+  scope       String
+  standard    String
+  icon        String   @default("hexagon")
+  color       String   @default("emerald")
+  description String
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model JourneyStep {
+  id       String @id @default(cuid())
+  step     Int    @unique
+  title    String
+  activity String
+  actor    String
+  output   String
+  icon     String @default("circle")
+}
+
+// R-009 — itinerary harian interaktif per paket (hari-ke-hari).
+model ItineraryDay {
+  id        String      @id @default(cuid())
+  packageId String
+  pkg       TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  day       Int // hari ke-1, ke-2, …
+  title     String
+  plan      String // rincian kegiatan (markdown sederhana)
+  location  String      @default("") // Makkah | Madinah | Jeddah | Perjalanan | …
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([packageId, day])
+}
+
+// R-040 — daftar tunggu otomatis saat kursi paket habis.
+model WaitlistEntry {
+  id        String      @id @default(cuid())
+  packageId String
+  pkg       TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  quantity  Int         @default(1)
+  status    String      @default("WAITING") // WAITING | OFFERED | CONFIRMED | CANCELLED
+  offeredAt DateTime?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([packageId, status])
+}
+
+model Roadmap {
+  id           String @id @default(cuid())
+  phase        String
+  period       String
+  focus        String
+  deliverables String
+  order        Int    @default(0)
+}
+
+// v12.2 «99 ROADMAP UPGRADE» — 99 item upgrade granular di bawah 4 fase makro.
+// pillar: JAMAAH | AKADEMI | BISNIS | PLATFORM | KEAMANAN | EKOSISTEM
+// priority: P0 (jalur kritis) .. P3 (nisbah) · effort: S | M | L | XL
+// status: DONE | IN_PROGRESS | PLANNED · target: versi tercatat (v12.2..v20)
+model RoadmapItem {
+  id          String @id @default(cuid())
+  code        String @unique
+  pillar      String
+  title       String
+  description String
+  priority    String @default("P2")
+  effort      String @default("M")
+  status      String @default("PLANNED")
+  target      String @default("v13")
+  order       Int    @default(0)
+}
+
+// ==================== KEANGGOTAAN ====================
+model Member {
+  id             String          @id @default(cuid())
+  name           String
+  type           String
+  city           String
+  province       String
+  licenseNo      String
+  phone          String?
+  email          String?
+  website        String?
+  description    String?
+  rating         Float           @default(4.5)
+  status         String          @default("TERVERIFIKASI")
+  memberSince    Int             @default(2026)
+  // R-047 — skor kualitas vendor (hitung-ulang via /api/vendor-scores)
+  qualityScore   Int?
+  qualityGrade   String? // A | B | C | D
+  qualityUpdatedAt DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  permits        NusukPermit[]
+  packages       TourPackage[]
+  cards          PilgrimCard[]
+  // v6.0 — ekosistem hulu-hilir
+  complianceDocs ComplianceDoc[]
+  seatListings   SeatListing[]   @relation("SeatOwner")
+  seatTakes      SeatListing[]   @relation("SeatTaker")
+  muthowifs      Muthowif[]      @relation("MuthowifAffiliation")
+  passports   HajjPassport[]
+  devices     TrackingDevice[]
+  card        MemberCard?
+  benefits    Benefit[]
+}
+
+model MembershipApplication {
+  id          String    @id @default(cuid())
+  orgName     String
+  type        String
+  contactName String
+  email       String
+  phone       String
+  city        String
+  province    String
+  licenseNo   String
+  message     String?
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  ticketCode  String    @unique @default("") // kode pelacakan publik (Task 18)
+  queueNumber Int?      @unique // nomor urut pendaftaran global, atomik & monoton (Task 53)
+  reviewNote  String? // catatan verifikator (wajib saat menolak)
+  reviewedBy  String? // nama akun verifikator yang memproses
+  reviewedAt  DateTime?
+  referralCode String? // GABUNG v11 — kode referal KTA (opsional); approve menghadiahkan poin ke perujuk
+  // R-078 UU PDP — bukti persetujuan pemrosesan data pribadi (UU 27/2022)
+  pdpConsent  Boolean   @default(false)
+  pdpConsentAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ==================== TUTORIAL ====================
+
+model Tutorial {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  category  String   @default("Umum")
+  level     String   @default("Pemula")
+  duration  Int      @default(10)
+  summary   String
+  content   String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==================== KOMUNIKASI ====================
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("UNREAD")
+  createdAt DateTime @default(now())
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("Umum")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// R-094 — broadcast WhatsApp template terjadwal (audience opt-in).
+model Broadcast {
+  id          String    @id @default(cuid())
+  title       String
+  template    String // {{nama}}, {{tanggal}} diganti saat kirim
+  audience    String    @default("ALL_MEMBERS") // ALL_MEMBERS | KTA_ACTIVE | PENDING_ORDERS
+  status      String    @default("DRAFT") // DRAFT | SCHEDULED | SENDING | SENT | FAILED | CANCELLED
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  sentCount   Int       @default(0)
+  failCount   Int       @default(0)
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// R-078 UU PDP — antrean permintaan hak subjek data pribadi (akses/ekspor & penghapusan).
+model PrivacyRequest {
+  id          String    @id @default(cuid())
+  type        String    // EXPORT | DELETE
+  name        String
+  contact     String    // email atau nomor WA pemohon
+  message     String?
+  status      String    @default("PENDING") // PENDING | PROCESSED | REJECTED
+  result      String?   // catatan penanganan oleh petugas
+  processedBy String?
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  content   String
+  rating    Int      @default(5)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ==================== PROFIL ====================
+
+model Management {
+  id       String  @id @default(cuid())
+  name     String
+  position String
+  bio      String?
+  order    Int     @default(0)
+}
+
+/// Jaringan kepengurusan daerah — DPD/DPC & Branch Office (Task 19).
+/// Contoh: DPD Jawa Barat + Branch Office MUHDIN JABAR Tasikmalaya.
+model RegionalBranch {
+  id          String   @id @default(cuid())
+  name        String // "Dewan Pimpinan Daerah Jawa Barat"
+  code        String   @default("") // "DPD-JABAR"
+  province    String   @default("")
+  city        String   @default("")
+  officeName  String   @default("") // "Branch Office MUHDIN JABAR"
+  address     String   @default("") // alamat lengkap kantor
+  picName     String   @default("") // Person In Charge
+  picPhone    String   @default("") // format bebas, tampil + wa.me link
+  email       String?
+  description String?
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+// ==================== NUSUK INTEGRATION ====================
+
+model NusukConnection {
+  id            String         @id @default(cuid())
+  environment   String         @default("SANDBOX")
+  apiKey        String         @default("")
+  webhookSecret String         @default("")
+  status        String         @default("DISCONNECTED")
+  autoSync      Boolean        @default(true)
+  totalSyncs    Int            @default(0)
+  lastSyncAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  logs          NusukSyncLog[]
+}
+
+model NusukPermit {
+  id         String   @id @default(cuid())
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  type       String
+  permitNo   String   @unique
+  holderName String
+  meta       String?
+  status     String   @default("ACTIVE")
+  issuedAt   DateTime @default(now())
+  expiresAt  DateTime
+  syncedAt   DateTime @default(now())
+}
+
+model NusukSyncLog {
+  id              String           @id @default(cuid())
+  connectionId    String?
+  connection      NusukConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  type            String
+  status          String
+  message         String
+  recordsAffected Int              @default(0)
+  durationMs      Int              @default(0)
+  createdAt       DateTime         @default(now())
+}
+
+// ==================== I18N — TRANSLASI KONTEN (Task 14) ====================
+
+/// Terjemahan konten database (EN/AR). entity = nama model sumber,
+/// entityKey = id/slug baris sumber, field = nama kolom yang diterjemahkan.
+model ContentTranslation {
+  id        String   @id @default(cuid())
+  entity    String
+  entityKey String
+  locale    String // "en" | "ar"
+  field     String
+  value     String
+  engine    String   @default("ai") // "ai" | "manual"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([entity, entityKey, locale, field])
+  @@index([entity, locale])
+  @@index([locale, entityKey])
+}
+
+// ==================== NOTIFIKASI WHATSAPP (Task 15-d) ====================
+
+/// Konfigurasi gateway WhatsApp (baris tunggal — singleton id pertama).
+/// Token tersimpan di DB lokal (bukan SiteSetting) agar tidak bocor lewat
+/// GET /api/settings yang bersifat publik.
+model WhatsAppSetting {
+  id                String    @id @default(cuid())
+  provider          String    @default("FONNTE") // FONNTE | WABLAS | CUSTOM
+  apiUrl            String    @default("") // endpoint khusus untuk CUSTOM
+  token             String    @default("")
+  target            String    @default("") // nomor admin tujuan, format 62xxx (boleh dipisah koma untuk multi-nomor)
+  enabled           Boolean   @default(false) // saklar induk notifikasi
+  notifyContact     Boolean   @default(true) // pesan kontak baru
+  notifyApplication Boolean   @default(true) // pendaftaran anggota baru
+  lastTestAt        DateTime?
+  lastTestStatus    String    @default("")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  notifyAcademy     Boolean   @default(true) // pendaftaran kursus & kelulusan/sertifikat
+  notifyBooking     Boolean   @default(true) // booking slot layanan (BKG)
+  notifyBenefit     Boolean   @default(true) // penebusan benefit mitra (BNF)
+  notifyCompliance  Boolean   @default(true) // v12.1 — audit kepatuhan izin (temuan kritis/kedaluwarsa)
+  botEnabled        Boolean   @default(true) // saklar balasan otomatis AI (Task WA-AI)
+  botWebhookSecret  String    @default("") // rahasia bersama verifikasi webhook (header X-Webhook-Token)
+}
+
+// ==================== NOTIFIKASI EMAIL (Task 60) ====================
+
+/// Konfigurasi SMTP untuk notifikasi email formulir publik (singleton).
+/// Default tujuan: asosiasi.muhdin@gmail.com & muhdin.indonesia@gmail.com.
+/// Password = Gmail App Password (bukan password login biasa).
+/// Fallback env: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS bila kolom kosong.
+model EmailSetting {
+  id                String    @id @default(cuid())
+  smtpHost          String    @default("smtp.gmail.com")
+  smtpPort          Int       @default(465)
+  smtpSecure        Boolean   @default(true) // 465 = implicit TLS; 587 = STARTTLS (secure=false)
+  smtpUser          String    @default("") // akun Gmail pengirim
+  smtpPass          String    @default("") // App Password 16 karakter
+  fromName          String    @default("MUHDIN — Portal Asosiasi")
+  recipients        String    @default("asosiasi.muhdin@gmail.com,muhdin.indonesia@gmail.com") // dipisah koma
+  enabled           Boolean   @default(false) // saklar induk kirim email nyata
+  notifyContact     Boolean   @default(true)
+  notifyApplication Boolean   @default(true)
+  notifyComplaint   Boolean   @default(true)
+  notifySubscriber  Boolean   @default(true)
+  notifyTestimonial Boolean   @default(true)
+  lastTestAt        DateTime?
+  lastTestStatus    String    @default("")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  notifyAcademy     Boolean   @default(true) // pendaftaran kursus & kelulusan/sertifikat
+  notifyBooking     Boolean   @default(true) // booking slot layanan (BKG)
+  notifyBenefit     Boolean   @default(true) // penebusan benefit mitra (BNF)
+  notifyCompliance  Boolean   @default(true) // v12.1 — audit kepatuhan izin (temuan kritis/kedaluwarsa)
+}
+
+/// Audit semua upaya notifikasi (email & WhatsApp) — agar admin dapat
+/// membuktikan bahwa setiap formulir benar-benar diteruskan ke sekretariat.
+model NotificationLog {
+  id        String   @id @default(cuid())
+  channel   String // EMAIL | WHATSAPP
+  eventType String // CONTACT | APPLICATION | COMPLAINT | SUBSCRIBER | TESTIMONIAL | TEST
+  status    String // SENT | FAILED | SKIPPED
+  recipient String   @default("") // email tujuan / nomor WA
+  subject   String   @default("") // subjek email / judul event
+  detail    String   @default("") // respons gateway / alasan gagal
+  refId     String? // id baris formulir asal (ContactMessage, MembershipApplication, dst.)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([channel, status])
+}
+
+// ==================== KELENGKAPAN PORTAL (Task 18) ====================
+
+/// Galeri kegiatan/dokumentasi — tampil di halaman publik #/galeri.
+model Gallery {
+  id        String   @id @default(cuid())
+  title     String
+  caption   String?
+  category  String   @default("Kegiatan") // Kegiatan | Perjalanan | Manasik | Fasilitas
+  imageUrl  String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Agenda kegiatan mendatang & lampau — #/agenda.
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  location    String
+  startsAt    DateTime
+  endsAt      DateTime?
+  category    String    @default("Kegiatan") // Kegiatan | Pelatihan | Rakernas | Safari
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/// Pusat unduhan — formulir, panduan, dokumen resmi. #/unduhan
+model Resource {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  category    String   @default("Formulir") // Formulir | Panduan | Kebijakan | Lainnya
+  fileUrl     String
+  fileType    String   @default("PDF")
+  published   Boolean  @default(true)
+  downloads   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Pelanggan berlangganan kabar/newsletter (footer publik).
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/// Pengaduan/laporan jamaah terhadap penyelenggara anggota. #/lapor
+model Complaint {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  targetMember String? // nama penyelenggara yang dilaporkan (opsional)
+  category     String    @default("Pelayanan") // Pelayanan | Pembayaran | Itinerary | Lainnya
+  content      String
+  status       String    @default("UNREAD") // UNREAD | PROCESSED | CLOSED
+  responseNote String? // tindak lanjut admin
+  respondedBy  String?
+  respondedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// Log aktivitas admin (jejak audit) — hanya Super Admin yang melihat.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userName  String   @default("sistem")
+  role      String   @default("")
+  action    String // LOGIN | APPROVE | REJECT | CREATE | UPDATE | DELETE | SYNC | EXPORT | ...
+  entity    String // Application | Member | Article | ...
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, action])
+}
+
+// ==================== MARKETPLACE PAKET (v5.0) ====================
+
+/// Paket perjalanan ibadah yang ditawarkan anggota terverifikasi — #/paket.
+/// Harga dalam IDR per jamaah; slot berkurang otomatis saat ada booking baru.
+model TourPackage {
+  id            String           @id @default(cuid())
+  memberId      String
+  member        Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  title         String
+  type          String           @default("UMROH") // UMROH | HAJI | ZIARAH | WISATA_ISLAMI
+  city          String           @default("") // kota keberangkatan
+  description   String
+  price         Int              @default(0) // IDR per jamaah
+  durationDays  Int              @default(9)
+  departureDate DateTime?
+  slots         Int              @default(40)
+  slotsTaken    Int              @default(0)
+  hotelMakkah   String           @default("")
+  hotelMadinah  String           @default("")
+  airline       String           @default("")
+  status        String           @default("PUBLISHED") // PUBLISHED | DRAFT | CLOSED
+  featured      Boolean          @default(false)
+  // R-057 SEO — URL landing terindeks mesin pencari + kartu visual
+  slug          String?          @unique
+  image         String?
+  metaDescription String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  bookings      PackageBooking[]
+  reviews       PilgrimReview[]
+  seatListings  SeatListing[]
+  itinerary     ItineraryDay[]
+  waitlist      WaitlistEntry[]
+  travelGroups  TravelGroup[]
+  priceRules    PriceRule[]
+}
+
+/// Booking/permintaan jadwal jamaah terhadap sebuah paket (pipeline panitia).
+model PackageBooking {
+  id        String      @id @default(cuid())
+  packageId String
+  pkg       TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  email     String?
+  pilgrims  Int         @default(1)
+  note      String?
+  status    String      @default("NEW") // NEW | CONTACTED | CONFIRMED | CANCELLED
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+// ==================== FORUM JAMAAH (v5.0) ====================
+
+/// Diskusi antar jamaah (tanya jawab ibadah) dengan moderasi CMS — #/forum.
+/// Thread baru masuk sebagai PENDING dan tampil publik setelah disetujui.
+model ForumThread {
+  id            String       @id @default(cuid())
+  title         String
+  body          String
+  authorName    String
+  authorContact String       @default("") // email/WA pribadi — tidak tampil publik
+  category      String       @default("Umum") // Manasik | Dokumen | Perjalanan | Akomodasi | Biaya | Lainnya
+  status        String       @default("PENDING") // PENDING | APPROVED | REJECTED | LOCKED
+  // R-082 anti-spam — skor & alasan filter otomatis (konteks moderasi)
+  spamScore     Int          @default(0)
+  spamReasons   String?
+  // R-025 v14.1 — Forum Diskusi Per-Kelas: thread terikat kelas Akademi live,
+  // terpisah dari forum jamaah umum, dimoderasi mentor.
+  kelasId       String?
+  kelas         LiveClass?   @relation(fields: [kelasId], references: [id], onDelete: SetNull)
+  pinned        Boolean      @default(false)
+  views         Int          @default(0)
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  replies       ForumReply[]
+}
+
+/// Balasan diskusi — juga melalui moderasi (PENDING → APPROVED).
+model ForumReply {
+  id         String      @id @default(cuid())
+  threadId   String
+  thread     ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorName String
+  body       String
+  status     String      @default("PENDING") // PENDING | APPROVED | REJECTED
+  // R-082 anti-spam — skor & alasan filter otomatis
+  spamScore  Int         @default(0)
+  spamReasons String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+// ==================== KARTU JAMAAH DIGITAL (v5.0) ====================
+
+/// Kartu identitas jamaah digital ber-QR — terbit via CMS, verifikasi publik #/kartu.
+/// Nomor kartu dibangkitkan otomatis: MHD-JM-2026-0001 (naik berurutan).
+model PilgrimCard {
+  id         String      @id @default(cuid())
+  cardNo     String      @unique
+  fullName   String
+  phone      String      @default("")
+  type       String      @default("JAMAAH") // JAMAAH | PENDAMPING | PETUGAS
+  memberId   String?
+  member     Member?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  groupName  String      @default("") // nama rombongan
+  status     String      @default("ACTIVE") // ACTIVE | SUSPENDED | EXPIRED
+  validUntil DateTime?
+  issuedBy   String      @default("")
+  note       String?
+  scans      Int         @default(0)
+  lastScanAt DateTime?
+  docs       JamaahDoc[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+// ==================== V6.0 — EKOSISTEM HULU-HILIR ====================
+// Rantai nilai lengkap: hulu (vendor, kepatuhan, muthowif, bursa kursi)
+// → proses (brankas dokumen, darurat) → hilir (ulasan terverifikasi, AI composer).
+
+/// Jaringan vendor ekosistem — hotel, transportasi, katering, handler Saudi,
+/// aviasi, TPA/asuransi, pembiayaan. Direktori lintas penyelenggara #/bisnis.
+model Vendor {
+  id        String   @id @default(cuid())
+  name      String
+  category  String   @default("HOTEL_MAKKAH") // HOTEL_MAKKAH | HOTEL_MADINAH | TRANSPORT | CATERING | HANDLER | AVIATION | TPA | FINANCE
+  city      String   @default("") // kota domisili (Makkah/Jeddah/Madinah/Jakarta…)
+  country   String   @default("SA") // SA | ID | lainnya
+  contact   String   @default("") // nama narahubung
+  phone     String   @default("")
+  email     String?
+  website   String?
+  services  String   @default("") // ringkasan layanan
+  rating    Float    @default(0) // 0–5, dirawat CMS
+  verified  Boolean  @default(false)
+  status    String   @default("ACTIVE") // ACTIVE | SUSPENDED
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Dokumen kepatuhan anggota penyelenggara (PPIU/PIHK/BPW) — SIUJK, COP, PTA,
+/// SKAI, asuransi, rencana kerja. Kedaluwarsa otomatis terdeteksi (EXPIRING ≤90 hari).
+model ComplianceDoc {
+  id        String    @id @default(cuid())
+  memberId  String
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  kind      String    @default("SIUJK") // SIUJK | COP | PTA | SKAI | ASURANSI | RENCANA_KERJA | NPWP | AKTA
+  docNo     String    @default("")
+  issuedBy  String    @default("") // penerbit (Kemenag, dll.)
+  issuedAt  DateTime?
+  expiresAt DateTime?
+  fileUrl   String?
+  verified  Boolean   @default(false)
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// Bursa kursi B2B antar penyelenggara — jual (OFFER) / cari (WANTED) sisa
+/// kursi rombongan. Pipeline: OPEN → RESERVED → DEAL / CLOSED.
+model SeatListing {
+  id            String       @id @default(cuid())
+  memberId      String
+  member        Member       @relation("SeatOwner", fields: [memberId], references: [id], onDelete: Cascade)
+  packageId     String?
+  pkg           TourPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  side          String       @default("OFFER") // OFFER (jual sisa kursi) | WANTED (mencari kursi)
+  seats         Int          @default(10)
+  pricePerSeat  Int          @default(0) // IDR — 0 untuk WANTED (nego)
+  departureDate DateTime?
+  route         String       @default("") // mis. Jakarta–Jeddah
+  note          String?
+  status        String       @default("OPEN") // OPEN | RESERVED | DEAL | CLOSED
+  takerMemberId String? // anggota yang mengambil (RESERVED/DEAL)
+  taker         Member?      @relation("SeatTaker", fields: [takerMemberId], references: [id], onDelete: SetNull)
+  takerNote     String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+/// Kolam muthowif/pembimbing ibadah — sertifikat, bahasa, spesialisasi, rating.
+model Muthowif {
+  id              String   @id @default(cuid())
+  fullName        String
+  certNo          String   @default("") // no. sertifikat muthowif (Kemenag/lembaga)
+  agency          String   @default("") // lembaga penerbit / afiliasi
+  languages       String   @default("ID") // CSV: ID,AR,EN
+  specialties     String   @default("") // mis. Manasik Wanita, Elderly Care
+  experienceYears Int      @default(1)
+  phone           String   @default("")
+  rating          Float    @default(0)
+  availability    String   @default("AVAILABLE") // AVAILABLE | ASSIGNED | UNAVAILABLE
+  memberId        String?
+  member          Member?  @relation("MuthowifAffiliation", fields: [memberId], references: [id], onDelete: SetNull)
+  certs           MuthawwifCert[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+/// Brankas dokumen jamaah — paspor, visa, vaksin, tiket, asuransi menempel
+/// pada kartu jamaah. Diajukan jamaah (PENDING) → diverifikasi CMS.
+model JamaahDoc {
+  id            String      @id @default(cuid())
+  pilgrimCardId String
+  card          PilgrimCard @relation(fields: [pilgrimCardId], references: [id], onDelete: Cascade)
+  kind          String      @default("PASPOR") // PASPOR | VISA | VAKSIN | TIKET | ASURANSI | LAINNYA
+  docNo         String      @default("")
+  issueDate     DateTime?
+  expiryDate    DateTime?
+  fileUrl       String?
+  verifyStatus  String      @default("PENDING") // PENDING | VERIFIED | REJECTED
+  note          String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+/// Ulasan pasca-perjalanan TERVERIFIKASI — hanya pemegang kartu jamaah aktif
+/// yang dapat mengulas (POST memvalidasi cardNo). Moderasi CMS.
+model PilgrimReview {
+  id            String      @id @default(cuid())
+  packageId     String
+  pkg           TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  cardNo        String      @default("") // bukti keanggotaan jamaah (tidak tampil penuh di publik)
+  authorName    String
+  rating        Int         @default(5) // 1–5
+  hotelRate     Int         @default(5)
+  transportRate Int         @default(5)
+  guideRate     Int         @default(5)
+  body          String
+  status        String      @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+/// Direktori layanan darurat Tanah Suci & Indonesia — KJRI, KKI, rumah sakit,
+/// nomor darurat Saudi (999 polisi / 997 ambulans). Publik #/darurat.
+model SosPoint {
+  id        String   @id @default(cuid())
+  category  String   @default("HOSPITAL") // HOSPITAL | CLINIC | EMBASSY | CONSULATE | CONSUL_HAJJ | POLICE | EMERGENCY | KKI
+  name      String
+  city      String   @default("") // Makkah | Madinah | Jeddah | Riyadh | Jakarta…
+  country   String   @default("SA") // SA | ID
+  address   String   @default("")
+  phone     String   @default("")
+  phone2    String?
+  hours     String   @default("24 jam")
+  note      String?
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==================== V7.0 — PINDAI IZIN 360° ====================
+// Registri perusahaan (NIB → dossier kelengkapan izin BPW/PPIU/PIHK).
+// Publik memindai via #/pindai; CMS merawat registri di admin-bisnis.
+
+/// Perusahaan pada registri pemindaian — diidentifikasi NIB unik.
+model RegistryCompany {
+  id          String              @id @default(cuid())
+  nib         String              @unique // Nomor Induk Berusaha (OSS-RBA)
+  name        String
+  legalEntity String              @default("PT") // PT | CV | KOPERASI | UD | YAYASAN
+  city        String              @default("")
+  province    String              @default("")
+  phone       String              @default("")
+  website     String?
+  note        String?
+  docs        RegistryDoc[]
+  findings    ComplianceFinding[] // v12.1 — god-mode compliance checker
+  scores      ComplianceScore[] // v12.1 — riwayat skor kepatuhan
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+/// Dokumen izin/sertifikasi perusahaan — satu baris per syarat katalog
+/// (requirementKey = kunci katalog izin a–l, mis. PPIU, PPIU_AKREDITASI, IATA).
+model RegistryDoc {
+  id             String          @id @default(cuid())
+  companyId      String
+  company        RegistryCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  requirementKey String // NIB | AKTA | NPWP | BPW | PPIU | PPIU_AKREDITASI | PIHK | PIHK_ESCROW | IATA | MUTHOWIF_SDM | ASURANSI | DIGITAL
+  docNo          String          @default("")
+  issuedBy       String          @default("")
+  validUntil     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+/// v12.1 — GOD-MODE IZIN COMPLIANCE CHECKER.
+/// Satu eksekusi audit menilai SELURUH RegistryCompany dengan engine Pindai
+/// Izin 360°, lalu menyimpan agregat, temuan berprioritas, dan snapshot skor
+/// (riwayat tren). Temuan kritis memicu notifikasi Email sekretariat + WhatsApp.
+model ComplianceAudit {
+  id           String              @id @default(cuid())
+  scope        String              @default("ALL") // ALL | (cadangan: CLASS:BPW, dst.)
+  triggeredBy  String              @default("system") // email admin pelaksana | "system"
+  total        Int                 @default(0) // perusahaan dinilai
+  passed       Int                 @default(0) // grade A–B (skor ≥ 80)
+  warnings     Int                 @default(0) // grade C–D (skor 60–79)
+  critical     Int                 @default(0) // grade E (skor < 60)
+  avgScore     Float               @default(0)
+  expiredDocs  Int                 @default(0) // dokumen WAJIB kedaluwarsa
+  expiringDocs Int                 @default(0) // dokumen WAJIB ≤ 90 hari
+  missingDocs  Int                 @default(0) // dokumen WAJIB belum direkam
+  notified     Boolean             @default(false)
+  note         String?
+  startedAt    DateTime            @default(now())
+  finishedAt   DateTime?
+  findings     ComplianceFinding[]
+}
+
+/// Satu temuan audit — per perusahaan per syarat katalog (a–l) yang bermasalah.
+/// Hanya item non-VALID terekam; urutan prioritas = tier engine (0 darurat … 4 bonus).
+model ComplianceFinding {
+  id             String          @id @default(cuid())
+  auditId        String
+  audit          ComplianceAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  companyId      String
+  company        RegistryCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyName    String          @default("") // snapshot nama — temuan tetap terbaca bila perusahaan berubah
+  companyNib     String          @default("") // snapshot NIB
+  requirementKey String
+  letter         String          @default("")
+  category       String          @default("")
+  relevance      String          @default("WAJIB") // WAJIB | JALUR | BONUS
+  status         String          @default("MISSING") // EXPIRED | EXPIRING | MISSING
+  tier           Int             @default(2) // 0 darurat … 4 nilai tambah
+  severity       String          @default("INFO") // KRITIS | PERINGATAN | INFO
+  message        String          @default("")
+  createdAt      DateTime        @default(now())
+}
+
+/// Snapshot skor kepatuhan per perusahaan per audit — sumber riwayat tren.
+model ComplianceScore {
+  id            String          @id @default(cuid())
+  companyId     String
+  company       RegistryCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  score         Int             @default(0)
+  grade         String          @default("E") // A ≥90 | B ≥80 | C ≥70 | D ≥60 | E <60
+  risk          String          @default("SEDANG") // RENDAH | SEDANG | TINGGI | KRITIS
+  heldClasses   String          @default("") // JSON array kelas dipegang, mis. ["PPIU"]
+  currentClass  String?
+  validCount    Int             @default(0)
+  expiringCount Int             @default(0)
+  expiredCount  Int             @default(0)
+  missingCount  Int             @default(0)
+  checkedAt     DateTime        @default(now())
+}
+
+model AcademyCourse {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String // JSON trilingual {"id","en","ar"}
+  summary      String // JSON trilingual
+  category     String   @default("MANASIK") // MANASIK | KOMPETENSI | SYARIAH | DIGITAL
+  level        String   @default("DASAR") // DASAR | MENENGAH | LANJUT
+  durationMin  Int      @default(60)
+  modules      Int      @default(4)
+  quiz         String   @default("[]") // JSON [{q,options[4],answer}]
+  // R-027 v14.1 — Kurikulum Builder Drag-and-Drop: silabus JSON
+  // [{title,type:MODUL|KUIS|SERTIFIKASI,desc}] tersusun lewat dnd-kit di CMS.
+  syllabus     String   @default("[]")
+  passScore    Int      @default(70)
+  rewardPoints Int      @default(30)
+  icon         String   @default("book-open")
+  color        String   @default("emerald")
+  order        Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  enrollments  AcademyEnrollment[]
+
+  @@index([active, order])
+}
+
+model AcademyEnrollment {
+  id            String        @id @default(cuid())
+  courseSlug    String
+  course        AcademyCourse @relation(fields: [courseSlug], references: [slug], onDelete: Cascade)
+  name          String
+  email         String
+  score         Int?
+  status        String        @default("ONGOING") // ONGOING | COMPLETED | FAILED
+  certificateId String?       @unique
+  certificate   Certificate?  @relation(fields: [certificateId], references: [id], onDelete: SetNull)
+  startedAt     DateTime      @default(now())
+  completedAt   DateTime?
+
+  @@index([courseSlug, status])
+  @@index([email])
+}
+
+model AiChatLog {
+  id        String   @id @default(cuid())
+  channel   String   @default("PORTAL") // PORTAL | WHATSAPP
+  locale    String   @default("id") // id | en | ar
+  question  String
+  answer    String   @default("")
+  userHash  String   @default("") // hash pengirim (IP / nomor WA) — bukan identitas mentah
+  latencyMs Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([channel, createdAt])
+}
+
+model Benefit {
+  id           String              @id @default(cuid())
+  title        String
+  partnerName  String
+  memberId     String?
+  member       Member?             @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  category     String              @default("LAINNYA") // HOTEL | TRANSPORT | VAKSIN | UMRAH_PAKET | EDUKASI | LAINNYA
+  description  String
+  discountText String              @default("")
+  pointsCost   Int                 @default(0)
+  quota        Int?
+  claimed      Int                 @default(0)
+  validUntil   DateTime?
+  active       Boolean             @default(true)
+  icon         String              @default("gift")
+  color        String              @default("emerald")
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  redemptions  BenefitRedemption[]
+
+  @@index([active, category])
+}
+
+model BenefitRedemption {
+  id         String     @id @default(cuid())
+  code       String     @unique // BNF-XXXXXX
+  benefitId  String
+  benefit    Benefit    @relation(fields: [benefitId], references: [id], onDelete: Cascade)
+  cardId     String
+  card       MemberCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  holderName String
+  status     String     @default("ISSUED") // ISSUED | USED | EXPIRED
+  createdAt  DateTime   @default(now())
+  usedAt     DateTime?
+
+  @@index([benefitId, status])
+  @@index([cardId])
+}
+
+model Certificate {
+  id                String             @id @default(cuid())
+  code              String             @unique // SERT-2026-00001
+  holderName        String
+  courseSlug        String
+  courseTitle       String // snapshot judul kursus saat terbit
+  score             Int
+  issuedAt          DateTime           @default(now())
+  verificationCount Int                @default(0)
+  lastVerifiedAt    DateTime?
+  enrollment        AcademyEnrollment?
+
+  @@index([courseSlug])
+}
+
+model GpsPing {
+  id         String         @id @default(cuid())
+  deviceId   String
+  device     TrackingDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  lat        Float
+  lng        Float
+  speedKph   Float          @default(0)
+  recordedAt DateTime       @default(now())
+
+  @@index([deviceId, recordedAt])
+}
+
+model HajjPassport {
+  id                String    @id @default(cuid())
+  passportNo        String    @unique
+  holderName        String
+  type              String    @default("UMRAH") // HAJI | UMRAH
+  gender            String    @default("M") // M | F
+  nationality       String    @default("IDN")
+  rombongan         String? // nama rombongan / kelompok terbang
+  memberId          String?
+  member            Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  status            String    @default("ACTIVE") // ACTIVE | EXPIRED | REVOKED | LOST
+  issuedAt          DateTime  @default(now())
+  expiresAt         DateTime
+  verificationCount Int       @default(0)
+  lastVerifiedAt    DateTime?
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status])
+  @@index([memberId])
+}
+
+model MemberCard {
+  id                String    @id @default(cuid())
+  cardNo            String    @unique // KTA-2026-00001
+  memberId          String    @unique
+  member            Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tier              String    @default("KLASIK") // KLASIK | VERIFIED | PLATINUM
+  points            Int       @default(0)
+  referralCode      String    @unique // MHD-REF-XXXXXX
+  status            String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  verificationCount Int       @default(0)
+  lastVerifiedAt    DateTime?
+  issuedAt          DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  ledger            PointLedger[]
+  redemptions       BenefitRedemption[]
+
+  @@index([tier])
+  @@index([status])
+}
+
+model PointLedger {
+  id           String     @id @default(cuid())
+  cardId       String
+  card         MemberCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  delta        Int // +50 REGISTER, +100 REFERRAL, +30 ACADEMY, -cost REDEEM
+  reason       String // REGISTER | REFERRAL | ACADEMY | BOOKING | REDEEM | ADMIN
+  note         String?
+  balanceAfter Int
+  createdAt    DateTime   @default(now())
+
+  @@index([cardId, createdAt])
+}
+
+model ServiceSlot {
+  id          String        @id @default(cuid())
+  service     String // KELAS_MANASIK | KONSULTASI_SYARIAH | KLINIK_VAKSIN
+  title       String
+  city        String
+  venue       String
+  startsAt    DateTime
+  durationMin Int           @default(90)
+  capacity    Int           @default(30)
+  booked      Int           @default(0)
+  active      Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  bookings    SlotBooking[]
+
+  @@index([service, startsAt])
+  @@index([active])
+}
+
+model SlotBooking {
+  id          String      @id @default(cuid())
+  code        String      @unique // BKG-XXXXXX
+  slotId      String
+  slot        ServiceSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String
+  pax         Int         @default(1)
+  status      String      @default("BOOKED") // BOOKED | CHECKED_IN | CANCELLED
+  notes       String?
+  createdAt   DateTime    @default(now())
+  checkedInAt DateTime?
+
+  @@index([slotId, status])
+  @@index([phone])
+}
+
+model TourScene {
+  id          String   @id @default(cuid())
+  slug        String   @unique // makkah | madinah | mina | arafah | muzdalifah | jeddah
+  site        String   @default("MAKKAH") // MAKKAH | MADINAH | MINA | ARAFAH | MUZDALIFAH | JEDDAH
+  image       String // path publik, mis. /tour/makkah.jpg
+  name        String // JSON trilingual
+  description String // JSON trilingual
+  initialView String   @default("{}") // {"yaw":0,"pitch":0,"hfov":100}
+  hotspots    String   @default("[]") // [{type,yaw,pitch,target?,title?,text?,icon?}]
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  viewCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, order])
+}
+
+model TrackingDevice {
+  id         String   @id @default(cuid())
+  code       String   @unique // GPS-001
+  groupName  String
+  leader     String
+  pax        Int      @default(40) // jumlah jamaah dalam rombongan
+  memberId   String?
+  member     Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  site       String   @default("MAKKAH") // MAKKAH | MADINAH | JEDDAH | MINA | ARAFAH | MUZDALIFAH
+  lat        Float
+  lng        Float
+  speedKph   Float    @default(0)
+  heading    Float    @default(0) // derajat 0-359
+  battery    Int      @default(90) // persen baterai perangkat
+  status     String   @default("ONLINE") // ONLINE | IDLE | OFFLINE
+  lastPingAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  pings      GpsPing[]
+
+  @@index([site])
+  @@index([status])
+}
+
+// ==================== CHECKOUT & PEMBAYARAN (v12.4 «LUNAS») ====================
+
+/// Pesanan checkout jamaah atas sebuah paket marketplace.
+/// Data paket/penyelenggara di-SNAPSHOT (tanpa FK) agar bukti transaksi
+/// tetap utuh walaupun paket atau anggota dihapus dari katalog.
+model Order {
+  id              String    @id @default(cuid())
+  number          String    @unique // ORD-YYYYMMDD-XXXX
+  packageId       String?
+  packageTitle    String
+  memberName      String    @default("") // snapshot nama travel penyelenggara
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  quantity        Int       @default(1)
+  unitPrice       Int // IDR per jamaah saat dipesan
+  amount          Int // total = unitPrice × quantity
+  status          String    @default("PENDING") // PENDING | PAID | CANCELLED | REFUNDED | EXPIRED
+  paymentProvider String    @default("SANDBOX") // SANDBOX | MIDTRANS | XENDIT | …
+  paymentRef      String? // referensi intent dari provider
+  discountAmount  Int       @default(0) // R-042 potongan kupon (≤ amount)
+  couponCode      String? // R-042 kode kupon yang terpakai (tebusan saat LUNAS)
+  insuranceCode   String? // R-048 kode paket asuransi add-on (opsional)
+  insurancePremium Int      @default(0) // R-048 total premi asuransi (premi × qty)
+  paidAt          DateTime?
+  notes           String?
+  pdpConsent      Boolean   @default(false) // R-078 UU PDP — persetujuan pemrosesan data saat checkout
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  payments        Payment[]
+  invoice         Invoice?
+
+  @@index([status, createdAt])
+  @@index([customerPhone])
+}
+
+/// Kepala pembayaran per intent/callback provider — audit trail transaksi.
+model Payment {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String   @default("SANDBOX")
+  providerRef String?
+  amount      Int
+  method      String   @default("SANDBOX") // SANDBOX | QRIS | VA | EWALLET
+  status      String   @default("INITIATED") // INITIATED | SUCCESS | FAILED
+  payload     String? // JSON snapshot callback (bukti, non-PII)
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+}
+
+/// Invoice bernomor seri — dibuat otomatis saat order LUNAS (idempoten).
+model Invoice {
+  id       String   @id @default(cuid())
+  orderId  String   @unique
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  number   String   @unique // INV-YYYYMMDD-XXXX
+  amount   Int
+  issuedAt DateTime @default(now())
+}
+
+
+// ==================== R-089 — LANDING KAMPANYE MUSIMAN (v13.0) ====================
+
+/// Kampanye pemasaran musiman (Ramadan, liburan, awal tahun hijriah…) —
+/// landing page SSR /kampanye/[slug] ber-metadata + pelacakan konversi lead.
+model Campaign {
+  id          String         @id @default(cuid())
+  slug        String         @unique // kampanye-ramadan-2026
+  title       String
+  season      String         @default("RAMADAN") // RAMADAN | HAJI | LIBURAN | HIJRIAH | LAINNYA
+  subtitle    String         @default("")
+  description String         @default("")
+  heroImage   String?
+  ctaText     String         @default("Daftar Sekarang")
+  accent      String         @default("gold") // gold | forest | mint
+  active      Boolean        @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  leads       CampaignLead[]
+
+  @@index([active, season])
+}
+
+/// Lead konversi kampanye — data kontak minimum + sumber (utm) utk evaluasi iklan.
+model CampaignLead {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  email      String?
+  source     String   @default("") // utm_source / kanal (ig, wa, google…)
+  message    String?
+  status     String   @default("NEW") // NEW | CONTACTED | CONVERTED | INVALID
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([status])
+}
+
+// ==================== v13.1 «PANEN & PANTAU» ====================
+
+/// R-096 Duty Officer 24/7 — jadwal piket petugas darurat dengan eskalasi berjenjang.
+/// shiftDays = hari aktif piket (0=Minggu … 6=Sabtu), dipisah koma: "1,2,3,4,5".
+model DutyOfficer {
+  id            String   @id @default(cuid())
+  name          String
+  phone         String // format internasional tanpa + (62812…) — dipakai tel: & wa.me
+  role          String   @default("KOORDINATOR") // KOORDINATOR | MARSHAL | MEDIS | IT_SUPPORT
+  shiftDays     String   @default("0,1,2,3,4,5,6")
+  escalationMin Int      @default(15) // menit sebelum naik ke petugas berikutnya
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0) // urutan eskalasi (1 = pertama)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([role, active])
+  @@index([sortOrder])
+}
+
+/// R-092 Survei NPS Pasca-Perjalanan — skor 0-10 dari jamaah; NPS = %promoter − %detractor.
+model NpsResponse {
+  id        String   @id @default(cuid())
+  score     Int // 0-10 (9-10 promoter, 7-8 passive, 0-6 detractor)
+  comment   String?
+  cardNo    String? // nomor kartu jamaah (opsional, identitas terverifikasi)
+  source    String  @default("TRACKING") // TRACKING | ORDER | WA | CMS
+  createdAt DateTime @default(now())
+
+  @@index([score])
+  @@index([createdAt])
+}
+
+/// R-093 Analitik Funnel Pendaftaran — jejak langkah calon anggota/jamaah
+/// dari lihat paket → buka form → kirim → disetujui → KTA terbit.
+/// Event client di-track publik (rate-limited); event server dicatat otomatis
+/// di route terkait. Tanpa data pribadi — hanya stage + referensi anonim.
+model FunnelEvent {
+  id        String   @id @default(cuid())
+  stage     String // VIEW_PAKET | VIEW_DAFTAR | DAFTAR_SUBMIT | APP_APPROVED | KTA_ISSUED
+  refId     String? // referensi anonim (slug paket / ticketCode / cardNo)
+  source    String   @default("WEB") // WEB | API
+  createdAt DateTime @default(now())
+
+  @@index([stage, createdAt])
+  @@index([createdAt])
+}
+
+/// R-011 Web Push — langganan notifikasi keberangkatan jamaah (PWA push).
+/// Endpoint unik per perangkat; opsional dikaitkan ke kartu jamaah agar
+/// pengumuman keberangkatan H-3 bisa terarah. Tanpa isi pesan pribadi.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique // URL endpoint push service (FCM/Mozilla autopush)
+  p256dh    String // kunci publik enkripsi pesan (keys.p256dh)
+  auth      String // rahasia enkripsi pesan (keys.auth)
+  cardNo    String? // nomor kartu jamaah (opsional, terverifikasi lewat kartu)
+  userAgent String?
+  createdAt DateTime @default(now())
+  lastSentAt DateTime?
+
+  @@index([cardNo])
+  @@index([createdAt])
+}
+
+
+
+/// R-097 Papan Status Layanan Publik — riwayat sampel kesehatan (dibatasi 200 terakhir).
+model StatusCheck {
+  id          String   @id @default(cuid())
+  dbLatencyMs Int
+  uptimeSec   Int
+  memoryMb    Int
+  ok          Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ==================== v13.3 «JENJANG & BRANKAS» ====================
+
+/// R-012 Grup Perjalanan Digital — ruang khusus per rombongan: daftar anggota,
+/// chat singkat, jadwal kumpul, dan kontak marshal. Bergabung memakai kode grup.
+model TravelGroup {
+  id            String       @id @default(cuid())
+  code          String       @unique // kode bergabung, mis. MHD-GR-8F3K
+  name          String
+  packageId     String? // opsional terikat paket keberangkatan
+  pkg           TourPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  departureDate DateTime?
+  marshalName   String       @default("") // nama marshal (pemandu rombongan)
+  marshalPhone  String       @default("") // kontak marshal (WA)
+  notes         String?
+  status        String       @default("ACTIVE") // ACTIVE | ARCHIVED
+  members       GroupMember[]
+  messages      GroupMessage[]
+  schedules     GroupSchedule[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status])
+}
+
+/// Anggota rombongan — masuk via kode grup (jamaah) atau diundur CMS.
+model GroupMember {
+  id       String      @id @default(cuid())
+  groupId  String
+  group    TravelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  cardNo   String? // opsional tautan kartu jamaah
+  fullName String
+  phone    String      @default("")
+  role     String      @default("ANGGOTA") // MARSHAL | ANGGOTA
+  joinedAt DateTime    @default(now())
+
+  @@index([groupId])
+}
+
+/// Chat singkat per grup — ringan, tanpa lampiran; moderasi via CMS hapus.
+model GroupMessage {
+  id         String      @id @default(cuid())
+  groupId    String
+  group      TravelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  authorName String
+  body       String
+  createdAt  DateTime    @default(now())
+
+  @@index([groupId, createdAt])
+}
+
+/// Jadwal kumpul rombongan — titik, waktu, dan catatan singkat.
+model GroupSchedule {
+  id       String      @id @default(cuid())
+  groupId  String
+  group    TravelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  title    String
+  location String      @default("")
+  startsAt DateTime
+  note     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([groupId, startsAt])
+}
+
+/// R-021 Jalur Sertifikasi Muthawwif Berjenjang — DASAR → LANJUTAN → MENTOR
+/// dengan syarat jam pelayanan + skor ujian per jenjang (lib/muthawwif-cert.ts).
+model MuthawwifCert {
+  id           String    @id @default(cuid())
+  muthowifId   String
+  muthowif     Muthowif  @relation(fields: [muthowifId], references: [id], onDelete: Cascade)
+  level        String    @default("DASAR") // DASAR | LANJUTAN | MENTOR
+  serviceHours Int       @default(0) // jam pelayanan tercatat
+  examScore    Int       @default(0) // 0–100 ujian jenjang
+  status       String    @default("CANDIDATE") // CANDIDATE | PASSED | FAILED
+  certNo       String?   @unique // terisi saat PASSED: MHD-MT-<jenjang>-<tahun>-####
+  issuedAt     DateTime?
+  expiresAt    DateTime?
+  reviewer     String?
+  note         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([muthowifId, level])
+}
+
+/// R-023 Bank Soal Manasik Berjenjang — butir soal terkurasi per level;
+/// pengacakan soal + opsi dilakukan server-side saat sesi latihan.
+model SoalManasik {
+  id          String  @id @default(cuid())
+  level       String  @default("DASAR") // DASAR | LANJUTAN | MENTOR
+  category    String  @default("UMUM") // UMUM | RUKUN | LARANGAN | DOA | WAKTU | WANITA
+  question    String
+  options     String  @default("[]") // JSON array 4 opsi
+  answerIdx   Int     @default(0) // indeks jawaban benar pada array opsi asli
+  explanation String  @default("") // pembahasan singkat
+  active      Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([level, active])
+}
+
+/// R-042 v14.0 «KAMPANYE & KAWAL» — Voucher & kupon kampanye: kode diskon
+/// berbatas waktu, kuota, dan segmen minimum belanja untuk checkout marketplace.
+model Coupon {
+  id           String   @id @default(cuid())
+  code         String   @unique // disimpan UPPERCASE tanpa spasi
+  discountType String   @default("PERCENT") // PERCENT | FIXED
+  value        Int // persen (1–100) atau rupiah tetap
+  minAmount    Int      @default(0) // subtotal minimum untuk berlaku
+  maxDiscount  Int? // batas atas diskon PERCENT (opsional)
+  startsAt     DateTime? // jendela kampanye (opsional)
+  endsAt       DateTime?
+  usageLimit   Int? // kuota total pemakaian (opsional)
+  usedCount    Int      @default(0)
+  perPhoneLimit Int     @default(1) // maksimum pemakaian per nomor WhatsApp
+  active       Boolean  @default(true)
+  description  String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  redemptions CouponRedemption[]
+
+  @@index([active, endsAt])
+}
+
+/// Tebusan kupon: tercatat satu kali per order saat order LUNAS (idempoten).
+model CouponRedemption {
+  id          String   @id @default(cuid())
+  couponId    String
+  coupon      Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  orderId     String   @unique
+  orderNumber String
+  code        String // snapshot kode saat dipakai
+  amount      Int // nominal diskon yang diberikan
+  customerPhone String @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([couponId, createdAt])
+}
+
+// ==================== v14.1.0 «AKADEMI & MITRA» ====================
+
+/// R-024 v14.1 «AKADEMI & MITRA» — Kelas Live & Webinar Terjadwal:
+/// agenda kelas daring dengan pendaftaran publik, pengingat dua kanal
+/// (WA + push saat keberangkatan), dan rekaman tersimpan setelah kelas.
+model LiveClass {
+  id           String   @id @default(cuid())
+  title        String
+  description  String   @default("")
+  instructor   String
+  level        String   @default("UMUM") // UMUM | DASAR | LANJUTAN | MENTOR
+  startsAt     DateTime
+  durationMin  Int      @default(90)
+  platform     String   @default("ZOOM") // ZOOM | MEET | OTHER
+  joinUrl      String   @default("") // tampil hanya setelah registrasi
+  capacity     Int      @default(100)
+  status       String   @default("SCHEDULED") // SCHEDULED | LIVE | DONE | CANCELLED
+  recordingUrl String? // rekaman tersimpan setelah kelas selesai
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  registrations LiveClassRegistration[]
+  forumThreads  ForumThread[]
+
+  @@index([status, startsAt])
+}
+
+/// Pendaftaran kelas live — unik per kelas per nomor WhatsApp (anti ganda).
+model LiveClassRegistration {
+  id             String   @id @default(cuid())
+  classId        String
+  liveClass      LiveClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String
+  attended       Boolean  @default(false) // dicatat mentor/panitia
+  mentorFeedback String? // R-026 umpan balik mentor per murid
+  createdAt      DateTime @default(now())
+
+  @@unique([classId, phone])
+  @@index([phone])
+}
+
+/// R-043 v14.1 — Harga Musiman & Early Bird: aturan harga per paket yang
+/// DIHITUNG ULANG SERVER-SIDE di checkout (klien tidak pernah dipercaya).
+/// SEASONAL  → potongan bila bulan keberangkatan jatuh di jendela musim.
+/// EARLYBIRD → potongan bila checkout sebelum deadline pemesan awal.
+model PriceRule {
+  id         String     @id @default(cuid())
+  packageId  String
+  tourPackage TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  kind       String     @default("SEASONAL") // SEASONAL | EARLYBIRD
+  monthFrom  Int? // 1–12 (SEASONAL, rentang boleh memutar tahun)
+  monthTo    Int?
+  deadline   DateTime? // EARLYBIRD
+  adjustType String     @default("PERCENT") // PERCENT | FIXED (potongan)
+  value      Int // persen 1–100 atau rupiah tetap
+  label      String     @default("")
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([packageId, active])
+}
+
+/// R-044 v14.1 — Refund & Pembatalan Berjenjang: kebijakan bertahap berdasar
+/// sisa hari menuju keberangkatan, SLA diproses ≤7 hari kerja, setiap keputusan
+/// panitia tercatat di jejak audit.
+model RefundRequest {
+  id             String    @id @default(cuid())
+  orderNumber    String    @unique
+  customerName   String
+  customerPhone  String
+  packageTitle   String    @default("")
+  departureDate  DateTime?
+  amountPaid     Int       @default(0)
+  tier           String    @default("T2") // kode tier kebijakan (lib/refund.ts)
+  percentApproved Int      @default(0)
+  approvedAmount Int       @default(0)
+  reason         String    @default("")
+  status         String    @default("PENDING") // PENDING | APPROVED | REJECTED | PAID | CANCELLED
+  adminNote      String    @default("")
+  decidedBy      String?
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// R-045 v14.1 — Pendaftaran Rombongan B2B: koordinator mengunggah anggota
+/// massal (satu nama per baris) dan menerima SATU tagihan group order.
+model GroupOrder {
+  id               String    @id @default(cuid())
+  code             String    @unique // MHD-B2B-XXXX
+  groupName        String
+  coordinatorName  String
+  coordinatorPhone String
+  packageTitle     String
+  departureDate    DateTime?
+  memberNames      String    @default("[]") // JSON array nama anggota
+  memberCount      Int       @default(0)
+  unitPrice        Int       @default(0) // harga per jamaah saat order
+  totalAmount      Int       @default(0)
+  status           String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED
+  notes            String    @default("")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// R-029 v14.1 — Merchant Partner Benefit KTA: diskon & fasilitas merchant
+/// mitra yang dapat ditukar langsung dengan kartu KTA di lokasi mitra.
+model MerchantPartner {
+  id           String    @id @default(cuid())
+  name         String
+  category     String    @default("UMUM") // RITEL | HOTEL | TRANSPORTASI | PAKAIAN | ELEKTRONIK | KULINER | UMUM
+  discountText String
+  city         String    @default("")
+  address      String    @default("")
+  phone        String    @default("")
+  minTier      String    @default("KLASIK") // KLASIK | VERIFIED | PLATINUM
+  validUntil   DateTime?
+  active       Boolean   @default(true)
+  description  String    @default("")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  redemptions MerchantRedemption[]
+
+  @@index([active, category])
+}
+
+/// Tebusan offer merchant dengan kartu KTA — dicatat panitia/mitra saat kasir.
+model MerchantRedemption {
+  id         String         @id @default(cuid())
+  merchantId String
+  merchant   MerchantPartner @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  cardNo     String
+  holderName String         @default("")
+  note       String         @default("")
+  createdAt  DateTime       @default(now())
+
+  @@index([merchantId, createdAt])
+}
+
+/// R-065 v14.1 — API Publik v1 untuk Mitra: kunci API (disimpan hash),
+/// kuota harian, dan webhook tanda tangan HMAC agar mitra integrasi mandiri.
+model ApiPartner {
+  id                String    @id @default(cuid())
+  name              String
+  email             String    @default("")
+  keyHash           String    @unique // sha256 hex dari kunci penuh
+  keyPrefix         String // 8 karakter pertama (identifikasi di CMS)
+  quotaDaily        Int       @default(1000)
+  callsToday        Int       @default(0)
+  lastCallAt        DateTime?
+  webhookUrl        String    @default("")
+  webhookSecretHash String    @default("")
+  active            Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([active])
+}
+
+/// R-090 v14.1 — Portal Kemitraan Masjid & Komunitas: masjid/komunitas daftar
+/// jadi mitra penjangkauan dengan kode relasi sendiri + dashboard aktivitas.
+model MosquePartner {
+  id        String   @id @default(cuid())
+  code      String   @unique // MHD-MP-XXXX
+  name      String
+  type      String   @default("MASJID") // MASJID | KOMUNITAS | SEKOLAH | YAYASAN
+  city      String   @default("")
+  province  String   @default("")
+  address   String   @default("")
+  picName   String
+  phone     String
+  reach     Int      @default(0) // estimasi jangkauan jamaah per bulan
+  status    String   @default("PENDING") // PENDING | ACTIVE | SUSPENDED
+  program   String   @default("KAJIAN") // KAJIAN | TABARRUJ | UMRAH
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activities PartnerActivity[]
+
+  @@index([status, createdAt])
+}
+
+/// Log aktivitas kemitraan (kajian, tabarru, pelatihan, umrah bersama).
+model PartnerActivity {
+  id         String        @id @default(cuid())
+  partnerId  String
+  partner    MosquePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  type       String        @default("KAJIAN") // KAJIAN | TABARRUJ | PELATIHAN | UMRAH_BERSAMA
+  title      String
+  date       DateTime
+  attendance Int           @default(0)
+  notes      String        @default("")
+  createdAt  DateTime      @default(now())
+
+  @@index([partnerId, date])
+}
+
+/* ============================================================
+ * v15.0.0 «GOD MODE» — R-018/R-032/R-034/R-046/R-048/R-049/R-050/R-098
+ * ============================================================ */
+
+/// R-018 — Anggota keluarga dalam satu akun pengampu: satu penanggung
+/// jawab (nomor WA pengampu) mengelola data & status anggota keluarganya
+/// (anak, orang tua, lansia) dalam satu layar.
+model FamilyMember {
+  id            String   @id @default(cuid())
+  guardianPhone String // nomor WhatsApp pengampu (kunci akses perangkat)
+  name          String
+  relation      String   @default("ANAK") // ANAK | ORANG_TUA | LANSIA | PASANGAN | LAINNYA
+  birthYear     Int?
+  passportNo    String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  @@index([guardianPhone])
+}
+
+/// R-032 — Lencana capaian: penghargaan digital atas kelulusan akademi,
+/// kehadiran kelas, kontribusi forum, kelengkapan dokumen, dan transaksi.
+model UserBadge {
+  id        String   @id @default(cuid())
+  ownerKey  String // identitas pemilik (nomor WA / email — device-local friendly)
+  code      String // kode definisi lencana, mis. BADGE-KELAS-3
+  source    String   @default("GENERAL") // KELAS | KUIS | FORUM | DOKUMEN | TRANSAKSI | GENERAL
+  awardedAt DateTime @default(now())
+
+  @@unique([ownerKey, code])
+  @@index([ownerKey])
+}
+
+/// R-034 — Evaluasi instruktur: umpan balik tertutup murid per kelas
+/// (satu evaluasi per peserta per kelas), dirangkum untuk panitia.
+model InstructorReview {
+  id         String   @id @default(cuid())
+  classId    String
+  classTitle String // snapshot judul kelas
+  phone      String // identitas peserta (unik per kelas)
+  rating     Int // 1..5
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([classId, phone])
+  @@index([classId])
+}
+
+/// R-046 — Lapak mitra: onboarding merchant marketplace (verifikasi izin
+/// manual oleh panitia, kelola produk sendiri via CMS).
+model MerchantStore {
+  id        String           @id @default(cuid())
+  slug      String           @unique
+  storeName String
+  ownerName String
+  phone     String
+  city      String
+  category  String           @default("OLEH_OLEH") // PROVISION | ATK | OLEH_OLEH | JASA | LAINNYA
+  nib       String? // nomor induk usaha (diverifikasi panitia)
+  status    String           @default("PENDING") // PENDING | ACTIVE | SUSPENDED
+  note      String?
+  createdAt DateTime         @default(now())
+  products  MerchantProduct[]
+
+  @@index([status])
+}
+
+/// R-046 — Produk lapak mitra.
+model MerchantProduct {
+  id      String        @id @default(cuid())
+  storeId String
+  store   MerchantStore @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name    String
+  price   Int // IDR
+  unit    String        @default("paket")
+  desc    String?
+  active  Boolean       @default(true)
+
+  @@index([storeId, active])
+}
+
+/// R-048 — Paket asuransi perjalanan add-on (premi per jamaah, dihitung
+/// ulang server-side di checkout).
+model InsurancePlan {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  provider  String
+  coverage  String // ringkasan perlindungan
+  premium   Int // IDR per jamaah
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/// R-049 — Kas rombongan: pencatatan iuran & pengeluaran grup dengan
+/// laporan transparan ke seluruh anggota (gerbang kode grup).
+model GroupLedgerEntry {
+  id        String   @id @default(cuid())
+  groupId   String
+  kind      String // INCOME | EXPENSE
+  amount    Int // IDR, > 0
+  note      String
+  byName    String
+  createdAt DateTime @default(now())
+
+  @@index([groupId, createdAt])
+}
+
+/// R-050 — Escrow pembayaran: dana pesanan LUNAS ditahan (HELD) sampai
+/// layanan terverifikasi selesai (RELEASED) atau dikembalikan (REFUNDED).
+model EscrowEvent {
+  id          String   @id @default(cuid())
+  orderNumber String   @unique // satu siklus escrow per pesanan
+  amount      Int
+  state       String   @default("HELD") // HELD | RELEASED | REFUNDED
+  reason      String?
+  actor       String? // panitia/sistem yang memutuskan
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([state])
+}
+
+/// R-098 — Register kendali ISO 27001:2022 (Annex A): status implementasi
+/// & bukti tiap kendali ISMS — dasar kesiapan audit sertifikasi.
+model ISMSControl {
+  id        String   @id @default(cuid())
+  code      String   @unique // A.5.1 … A.17.x
+  title     String
+  category  String   @default("Teknologi") // Organisasi | Manusia | Fisik | Teknologi
+  status    String   @default("PLANNED") // PLANNED | IMPLEMENTED | VERIFIED
+  evidence  String? // tautan/bukti singkat
+  updatedAt DateTime @updatedAt
+
+  @@index([category, status])
+}

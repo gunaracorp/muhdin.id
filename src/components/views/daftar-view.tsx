@@ -233,6 +233,76 @@ export function DaftarView() {
     if (licTimer.current) clearTimeout(licTimer.current);
     licTimer.current = setTimeout(() => autoIsiLicense(value), 600);
   };
+
+  /* GOD-MODE LAUNCHING — AUTOCOMPLETE NAMA REGISTRI: ketik nama organisasi
+   * → pilihan dari seluruh registri 2.500+ perusahaan (Direktori Nasional
+   * 2.087 + anggota berizin) muncul; satu klik mengisi semua kolom otomatis. */
+  type Sug = {
+    name: string; type: string; city: string; province: string;
+    licenseNo: string; phone: string | null; email: string | null;
+  };
+  const [sug, setSug] = useState<{ open: boolean; empty: boolean; list: Sug[]; hi: number }>(
+    { open: false, empty: false, list: [], hi: -1 }
+  );
+  const [nameAuto, setNameAuto] = useState<{ state: "idle" | "ok"; name?: string }>({ state: "idle" });
+  const nameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pilihSug = (s: Sug) => {
+    setProfile((p) => ({
+      ...p,
+      name: s.name,
+      licenseNo: s.licenseNo || p.licenseNo,
+      city: s.city || p.city,
+      province: s.province || p.province,
+      phone: s.phone || p.phone,
+      email: s.email || p.email,
+    }));
+    setNameAuto({ state: "ok", name: s.name });
+    setSug({ open: false, empty: false, list: [], hi: -1 });
+  };
+
+  const onNameChange = (value: string) => {
+    setProfile((p) => ({ ...p, name: value }));
+    setNameAuto({ state: "idle" });
+    setErrors((prev) => {
+      if (!prev.name) return prev;
+      const next = { ...prev };
+      delete next.name;
+      return next;
+    });
+    if (nameTimer.current) clearTimeout(nameTimer.current);
+    const v = value.trim();
+    if (v.length < 3) {
+      setSug({ open: false, empty: false, list: [], hi: -1 });
+      return;
+    }
+    nameTimer.current = setTimeout(() => {
+      fetch(`/api/members/search?q=${encodeURIComponent(v)}`)
+        .then((r) => r.json())
+        .then((d: { found: boolean; results?: Sug[] }) => {
+          const list = (d?.results ?? []) as Sug[];
+          if (list.length > 0) setSug({ open: true, empty: false, list, hi: 0 });
+          else setSug({ open: false, empty: true, list: [], hi: -1 });
+        })
+        .catch(() => setSug({ open: false, empty: false, list: [], hi: -1 }));
+    }, 350);
+  };
+
+  const onNameKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!sug.open || sug.list.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSug((s) => ({ ...s, hi: Math.min(s.hi + 1, s.list.length - 1) }));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSug((s) => ({ ...s, hi: Math.max(s.hi - 1, 0) }));
+    } else if (e.key === "Enter" && sug.hi >= 0) {
+      e.preventDefault();
+      pilihSug(sug.list[sug.hi]);
+    } else if (e.key === "Escape") {
+      setSug((s) => ({ ...s, open: false }));
+    }
+  };
   const [queue, setQueue] = useState<number | null>(null); // Task 53 — nomor urut realtime
 
   /* Turunan dari peran terpilih */
@@ -676,6 +746,68 @@ export function DaftarView() {
                   aria-required={f.required || undefined}
                   className="min-h-11"
                 />
+              ) : f.id === "name" && kind === "org" ? (
+                /* Autocomplete registri — nama organisasi dicocokkan ke seluruh
+                 * PPIU/PIHK/direktori nasional; navigasi penuh keyboard + ARIA. */
+                <div className="relative">
+                  <Input
+                    id={id}
+                    value={profile[key]}
+                    onChange={(e) => onNameChange(e.target.value)}
+                    onKeyDown={onNameKey}
+                    onBlur={() => window.setTimeout(() => setSug((s) => ({ ...s, open: false })), 150)}
+                    placeholder={t(`${NS}.${phKey(f.id)}`)}
+                    type="text"
+                    autoComplete="off"
+                    role="combobox"
+                    aria-expanded={sug.open}
+                    aria-controls="sug-registri"
+                    aria-autocomplete="list"
+                    aria-label={t(`${NS}.${labelKey(f.id)}`)}
+                    aria-invalid={!!errors[f.id]}
+                    aria-required={f.required || undefined}
+                  />
+                  {sug.open && sug.list.length > 0 && (
+                    <ul
+                      id="sug-registri"
+                      role="listbox"
+                      aria-label={t(`${NS}.sugTitle`)}
+                      className="absolute z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border bg-card p-1 shadow-xl"
+                    >
+                      {sug.list.map((s, i) => (
+                        <li key={`${s.name}-${i}`} role="option" aria-selected={i === sug.hi}>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => pilihSug(s)}
+                            className={cn(
+                              "flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-start text-sm transition-colors",
+                              i === sug.hi ? "bg-primary/10" : "hover:bg-muted/60"
+                            )}
+                          >
+                            <span className="flex items-center gap-2 font-semibold leading-snug">
+                              <Icon name="map-pin" className="h-3.5 w-3.5 shrink-0 text-gold-deep" />
+                              <span className="truncate">{s.name}</span>
+                            </span>
+                            <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                              <Badge variant="outline" className="border-gold/40 bg-gold/10 px-1.5 py-0 text-[10px] text-gold-deep">
+                                {s.type}
+                              </Badge>
+                              {s.city && <span>{s.city}</span>}
+                              {s.province && <span>· {s.province}</span>}
+                              {s.licenseNo && (
+                                <span className="font-semibold text-emerald-600 dark:text-emerald-400">✓ {s.licenseNo}</span>
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                      <li aria-hidden="true" className="px-3 pb-1 pt-1.5 text-[10px] text-muted-foreground">
+                        {t(`${NS}.sugFooter`)}
+                      </li>
+                    </ul>
+                  )}
+                </div>
               ) : (
                 <Input
                   id={id}
@@ -689,7 +821,7 @@ export function DaftarView() {
                       ? "email"
                       : f.id === "phone"
                         ? "tel"
-                        : f.id === "name" || f.id === "contact"
+                        : f.id === "contact"
                           ? "name"
                           : "off"
                   }
@@ -697,6 +829,14 @@ export function DaftarView() {
                   aria-invalid={!!errors[f.id]}
                   aria-required={f.required || undefined}
                 />
+              )}
+              {f.id === "name" && kind === "org" && nameAuto.state === "ok" && (
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" aria-live="polite">
+                  ✓ {t(`${NS}.sugPicked`)} — {nameAuto.name}
+                </p>
+              )}
+              {f.id === "name" && kind === "org" && sug.empty && (
+                <p className="text-[11px] text-muted-foreground" aria-live="polite">{t(`${NS}.sugEmpty`)}</p>
               )}
               {f.id === "license" && (
                 <p className="text-[11px] leading-relaxed text-muted-foreground">

@@ -28,10 +28,10 @@ apa pun; semua otomatisasi ada di kode:
 
 | Tahap | Mekanisme (sumber nyata di repo) |
 |---|---|
-| Saat install | `postinstall: "prisma generate"` (`package.json`) — Prisma Client selalu ter-generate |
+| Saat install | `postinstall: "node scripts/prisma-postinstall.mjs"` (`package.json`) — memilih schema sesuai `DATABASE_URL` (postgres → `schema.postgres.prisma`, file → `schema.prisma`), Prisma Client selalu ter-generate |
 | Saat build | `VERCEL=1` membuat `next.config.ts` **tidak** memakai `output: "standalone"` (Vercel punya packaging sendiri); `scripts/post-build.mjs` keluar sukses (exit 0) tanpa folder standalone |
 | Bawaan artefak | `outputFileTracingIncludes` membawa `./node_modules/.prisma/**` (query engine multi-platform) **dan** `./db/custom.db` ke dalam fungsi serverless |
-| Saat runtime | `src/lib/db.ts` mendeteksi `VERCEL=1`, menyalin database ter-bundle ke `/tmp/muhdin.db` (satu-satunya path writable), lalu mengarahkan Prisma ke sana; `DATABASE_URL` warisan yang menunjuk file yang tidak ada diabaikan dengan anggun |
+| Saat runtime | `src/lib/db.ts` mendeteksi `VERCEL=1`, menyalin database ter-bundle ke `/tmp/muhdin.db` (satu-satunya path writable), lalu mengarahkan Prisma ke sana — **kecuali `DATABASE_URL` berupa URL postgres** (Jalur A2), yang selalu diprioritaskan; `DATABASE_URL` warisan yang menunjuk file yang tidak ada diabaikan dengan anggun |
 
 ### Langkah
 
@@ -55,8 +55,52 @@ instance dingin mendapat salinan database segar dari repo. Artinya:
 - **Data yang ditulis melalui CMS (login, pendaftaran anggota, audit log) TIDAK permanen** di Vercel.
 - Untuk **portal publik, demo, preview, staging**: sepenuhnya memadai — seluruh halaman,
   login CMS demo, dan API baca bekerja normal.
-- Untuk **data tulis yang harus tetap ada**: gunakan Jalur B atau C, di mana database
-  menetap di disk yang persisten.
+- Untuk **data tulis yang harus tetap ada**: gunakan **Jalur A2** (Vercel + Prisma Postgres),
+  atau Jalur B/C, di mana database menetap di tempat persisten.
+
+---
+
+## Jalur A2 — Vercel + Prisma Postgres (Produksi Penuh, Data Persisten) ★
+
+Sejak v15.3.0 ini adalah **jalur produksi yang disarankan**: tampilan serverless Vercel +
+database cloud **Prisma Postgres** (prisma.io/database). Seluruh pendaftaran anggota,
+CMS, kartu, forum — semuanya **tersimpan permanen**. Model yang dipakai 100% sama dengan
+schema lokal; yang berbeda hanya provider datasource (`prisma/schema.postgres.prisma`).
+
+Otomatisasi yang sudah tertanam di repo (terverifikasi):
+
+| Tahap | Mekanisme (sumber nyata di repo) |
+|---|---|
+| Saat install | `postinstall: "node scripts/prisma-postinstall.mjs"` — membaca `DATABASE_URL`: URL postgres → generate client dari `prisma/schema.postgres.prisma`; URL file → schema SQLite. Build Vercel tidak pernah salah provider lagi (P1012 teratasi) |
+| Saat build | `vercel.json` → `prisma generate --schema prisma/schema.postgres.prisma && next build`; `VERCEL=1` tanpa `output: standalone` |
+| Saat runtime | `src/lib/db.ts` — **DATABASE_URL postgres selalu menang** (sebelum jalur SQLite /tmp), jadi produksi tersimpan permanen; tanpa URL postgres jalur demo SQLite lama tetap hidup |
+| Prisma CLI | `prisma.config.ts` — .env tidak lagi menimpa URL postgres yang dikirim operator (dotenv `override` hanya untuk URL `file:` warisan) |
+
+### Langkah (±10 menit)
+
+1. **Buat database**: buka [console.prisma.io](https://console.prisma.io) →
+   **New project → Prisma Postgres** (region: Singapore) → salin **connection string**
+   `postgresql://…db.prisma.io…` (Direct connection; `prisma+postgres://…` juga didukung).
+2. **Isi data dari SQLite lokal** (registrasi 2.500+ perusahaan, CMS, dsb. langsung hidup):
+   ```bash
+   DATABASE_URL="postgresql://…kamu…" node scripts/migrate-sqlite-to-postgres.mjs
+   ```
+   Skrip: generate client Postgres → `db push` buat semua tabel → salin seluruh baris
+   (multi-pass aman FK, chunk 200, idempoten — boleh diulang).
+3. **Deploy Vercel**: import repo di [vercel.com/new](https://vercel.com/new) →
+   sebelum Deploy, buka **Environment Variables** → tambahkan
+   `DATABASE_URL` = koneksi Prisma Postgres kamu → **Deploy**.
+4. **Selesai.** Registrasi anggota, kirim formulir `/daftar`, login CMS — semuanya
+   tersimpan permanen di Prisma Postgres.
+
+Alternatif CLI: `vercel --prod` setelah `vercel link` + `vercel env add DATABASE_URL`.
+
+### Memverifikasi
+
+- Buka `/daftar` → pilih PPIU → ketik nama perusahaan (mis. `alkautsar`) →
+  pilihan registri muncul → pilih → data terisi otomatis → kirim →
+  cek di CMS (login verifikator) bahwa pendaftaran masuk **dan tetap ada** setelah redeploy.
+- Vercel Dashboard → Functions → tidak ada error P1001/P2021.
 
 ---
 

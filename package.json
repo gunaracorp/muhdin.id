@@ -1,6 +1,6 @@
 {
   "name": "nextjs_tailwind_shadcn_ts",
-  "version": "15.2.2",
+  "version": "15.3.0",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -9,7 +9,7 @@
     "dev": "NODE_OPTIONS=--max-old-space-size=1300 next dev -p 3000 2>&1 | tee dev.log",
     "dev:clean": "rm -rf .next && next dev -p 3000 2>&1 | tee dev.log",
     "build": "prisma generate && next build && node scripts/post-build.mjs",
-    "postinstall": "prisma generate",
+    "postinstall": "node scripts/prisma-postinstall.mjs",
     "hosting:pack": "node scripts/pack-shared-hosting.mjs",
     "hosting:build": "node scripts/build-shared-hosting.mjs",
     "mobile:pack": "node scripts/pack-capacitor.mjs",

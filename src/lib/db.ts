@@ -5,20 +5,33 @@ import path from 'node:path'
 /**
  * Resolusi DATABASE_URL saat runtime — self-healing & Vercel-ready.
  *
- * Urutan keputusan:
- * 1. Di Vercel/serverless (filesystem read-only, kecuali /tmp):
- *    salin database SQLite yang ter-bundle (db/custom.db) ke /tmp
+ * Urutan keputusan (GOD-MODE LAUNCHING):
+ * 1. DATABASE_URL bukan file: (mis. Prisma Postgres postgres://) → hormati
+ *    SEKETIKA, bahkan di Vercel. Database cloud persisten selalu menang —
+ *    inilah jalur produksi penuh: pendaftaran anggota tersimpan permanen.
+ * 2. Di Vercel/serverless TANPA database cloud (filesystem read-only,
+ *    kecuali /tmp): salin database SQLite ter-bundle (db/custom.db) ke /tmp
  *    lalu gunakan salinan itu (SQLite butuh akses tulis meski hanya membaca).
- * 2. Hormati DATABASE_URL eksplisit (.env / env var) SELAMA file-nya nyata ada.
+ * 3. Hormati DATABASE_URL file: eksplisit SELAMA file-nya nyata ada.
  *    Path warisan yang tidak ada (mis. path absolut komputer lain) diabaikan
  *    dengan anggun — inilah yang membuat deploy berpindah mesin tetap hidup.
- * 3. Lokal/VPS: gunakan db/custom.db di root proyek (path absolut dari cwd).
+ * 4. Lokal/VPS: gunakan db/custom.db di root proyek (path absolut dari cwd).
  *
  * Dipanggil SEBELUM PrismaClient dibuat — Prisma membaca env saat instansiasi.
+ * Catatan: Prisma Client yang dipakai di Vercel di-generate dari
+ * prisma/schema.postgres.prisma (lihat vercel.json buildCommand), sehingga
+ * provider sesuai dengan URL yang dipilih di sini.
  */
 function resolveDatabaseUrl(): string {
   const bundled = path.join(process.cwd(), 'db', 'custom.db')
 
+  const explicit = process.env.DATABASE_URL
+
+  // 1. Database cloud (Postgres / Prisma Postgres) selalu menang —
+  //    sebelum jalur SQLite Vercel agar produksi tersimpan permanen.
+  if (explicit && !explicit.startsWith('file:')) return explicit
+
+  // 2. Vercel tanpa database cloud → SQLite ter-bundle disalin ke /tmp.
   if (process.env.VERCEL === '1') {
     const tmpDb = '/tmp/muhdin.db'
     try {
@@ -30,9 +43,8 @@ function resolveDatabaseUrl(): string {
     if (existsSync(tmpDb)) return 'file:/tmp/muhdin.db'
   }
 
-  const explicit = process.env.DATABASE_URL
+  // 3. DATABASE_URL file: eksplisit — hormati selama file-nya ada.
   if (explicit) {
-    if (!explicit.startsWith('file:')) return explicit // provider lain — serahkan ke Prisma
     const candidate = explicit.slice('file:'.length)
     const abs = path.isAbsolute(candidate)
       ? candidate
@@ -40,6 +52,7 @@ function resolveDatabaseUrl(): string {
     if (existsSync(abs)) return explicit
   }
 
+  // 4. Fallback: SQLite lokal di root proyek.
   return `file:${bundled}`
 }
 
