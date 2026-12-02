@@ -50,10 +50,41 @@ if (!SQLITE_URL || !SQLITE_URL.startsWith("file:")) {
   process.exit(1);
 }
 
-console.log("▶ Generate Prisma Client (PostgreSQL)…");
+console.log("▶ Generate Prisma Client (PostgreSQL → @prisma/client)…");
 execSync("npx prisma generate --schema prisma/schema.postgres.prisma", { cwd: ROOT, stdio: "inherit" });
 
-const { PrismaClient, Prisma } = await import("@prisma/client");
+// Dua klien, dua dunia: client PostgreSQL menolak URL file:, client SQLite menolak
+// URL postgres — jadi klien SQLite di-generate ke folder khusus (tidak menimpa
+// @prisma/client). Bug lama: satu client taxikan untuk dua provider →
+// "URL must start with the protocol postgresql://" saat membaca sumber SQLite.
+const SQLITE_CLIENT_DIR = path.join(ROOT, "node_modules/.prisma-client-sqlite-migrasi");
+console.log("▶ Generate Prisma Client (SQLite → folder khusus migrasi)…");
+// Prisma 6 tidak menerima --output di CLI: output harus di blok generator schema.
+// Kita buat salinan schema sementara dengan output folder khusus, lalu hapus.
+const SCHEMA_TMP = path.join(ROOT, "prisma/schema.migrasi-sqlite.prisma");
+const baseSchema = fs.readFileSync(path.join(ROOT, "prisma/schema.prisma"), "utf8");
+if (!/generator\s+client\s*\{/.test(baseSchema)) {
+  console.error("✗ Blok 'generator client' tidak ditemukan di prisma/schema.prisma");
+  process.exit(1);
+}
+const patchedSchema = baseSchema.replace(
+  /generator\s+client\s*\{/,
+  (m) => `${m}\n  output    = "${SQLITE_CLIENT_DIR}"`
+);
+fs.writeFileSync(SCHEMA_TMP, patchedSchema);
+try {
+  execSync(`npx prisma generate --schema "${SCHEMA_TMP}"`, { cwd: ROOT, stdio: "inherit" });
+} finally {
+  fs.rmSync(SCHEMA_TMP, { force: true });
+}
+
+const { PrismaClient: PgClient, Prisma } = await import("@prisma/client");
+const sqliteMod = await import(path.join(SQLITE_CLIENT_DIR, "index.js"));
+const SqliteClient = sqliteMod.PrismaClient ?? sqliteMod.default?.PrismaClient;
+if (!SqliteClient) {
+  console.error("✗ Client SQLite khusus migrasi tidak bisa di-import dari " + SQLITE_CLIENT_DIR);
+  process.exit(1);
+}
 
 console.log("▶ Buat/tinjau struktur tabel di Postgres (prisma db push)…");
 try {
@@ -71,8 +102,8 @@ try {
   throw e;
 }
 
-const sqlite = new PrismaClient({ datasources: { db: { url: SQLITE_URL } } });
-const pg = new PrismaClient({ datasources: { db: { url: PG_URL } } });
+const sqlite = new SqliteClient({ datasources: { db: { url: SQLITE_URL } } });
+const pg = new PgClient({ datasources: { db: { url: PG_URL } } });
 
 /** @type {string[]} nama model sesuai schema (identik di kedua provider) */
 const MODELS = Prisma.dmmf.datamodel.models.map((m) => m.name);
