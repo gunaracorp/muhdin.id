@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.3.0 «LAUNCHING: REGISTRI NASIONAL TERPASANG»
+# 🕋 MUHDIN.ID — v15.4.0 «DUA RUMAH: VERCEL + SHARED HOSTING»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -16,6 +16,8 @@
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
 
+> **v15.4.0 «DUA RUMAH: VERCEL + SHARED HOSTING»** — arsitektur resmi dua rumah ([PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md)): **Vercel = portal utama** (Prisma Postgres), **shared hosting = brankas + surat + gudang + mirror darurat**. Baru: `scripts/backup-snapshot.mjs` (snapshot JSON+SQL seluruh 101 model dari SQLite maupun Postgres, kirim FTP, retensi otomatis), `scripts/restore-snapshot.mjs` (pemulihan satu perintah, multi-pass aman FK), `.github/workflows/backup.yml` (backup harian otomatis jam 00:00 WIB ke shared hosting via secrets), dan proteksi `.htaccess` folder brankas. Pelajaran insiden: database lokal pernah tertimpa versi kosong saat sesi kerja berganti — **seluruh 2.519 anggota berhasil dibangun ulang 100%** dari CSV resmi (`panen-gabung-28`) + seed; kini kejadian serupa tidak lagi menakutkan karena snapshot harian.
+
 > **v15.3.0 «LAUNCHING: REGISTRI NASIONAL TERPASANG»** — pendaftaran anggota kini cukup **mengetik nama perusahaan**: pilihan langsung muncul dari registri **2.500+ PPIU/PIHK/KBIHU/travel seluruh Indonesia** (termasuk Direktori Nasional 2.087 perusahaan hasil ekstraksi data resmi — terverifikasi **2.087/2.087 tersimpan**), satu klik mengisi otomatis nama, nomor izin, kota, provinsi, telepon, dan email (mouse + keyboard, ARIA lengkap, 3 bahasa). Vercel + **Prisma Postgres** kini jalur produksi penuh (Jalur A2 di DEPLOYMENT.md): `schema.postgres.prisma`, postinstall cerdas pilih provider sesuai `DATABASE_URL`, migrasi data SQLite→Postgres satu perintah (`scripts/migrate-sqlite-to-postgres.mjs`), dan `db.ts` memprioritaskan database cloud — **pendaftaran tersimpan permanen**.
 
 > **v15.2.2 «GOVERNANCE & QUALITY»** — slot personalia Ketua Bidang dan koordinator subbidang kini tampil eksplisit sebagai **Belum Ditetapkan** pada 15 bidang strategis agar mudah dilengkapi tanpa mengubah nama pengurus yang sudah tercatat; label tersedia dalam ID/EN/AR. Ditambahkan [Kerangka QMS MUHDIN berbasis ISO 9001:2026](docs/muhdin-qms-iso9001-2026.md), termasuk peta proses, risiko, register dokumen, kompetensi, audit internal, KPI, tinjauan manajemen, dan rencana implementasi 90 hari. Ini adalah kerangka kesiapan internal, **bukan klaim sertifikasi**.
@@ -27,6 +29,7 @@
 [![Prisma 6](https://img.shields.io/badge/Prisma_6-101_model-2D3748?logo=prisma)](https://prisma.io)
 [![API](https://img.shields.io/badge/API-209_route_handler-black)](#-peta-api)
 [![SQLite](https://img.shields.io/badge/DB-SQLite_↔_Postgres_ready-003B57?logo=sqlite)](#-strategi-database)
+[![Backup](https://img.shields.io/badge/Brankas_Cadangan-harian_↔_FTP-056CA8?logo=githubactions)](PANDUAN-DUA-RUMAH.md)
 [![i18n](https://img.shields.io/badge/i18n-ID_·_EN_·_AR_RTL-16a34a)](#-internasionalisasi)
 [![RBAC](https://img.shields.io/badge/RBAC-4_peran_·_57_modul_CMS-d97706)](#-keamanan-dan-rbac)
 [![PWA](https://img.shields.io/badge/PWA-installable_+_offline-5A0FC8?logo=pwa)](#-tema-gelap-pwa-dan-animasi)

@@ -1,0 +1,12 @@
+# ================================= MUHDIN — BRANKAS CADANGAN =================================
+# Salin berkas ini ke folder backup di cPanel (mis. ~/backups-brankas/.htaccess)
+# supaya snapshot database TIDAK bisa dibuka/diunduh dari internet.
+#
+# Pemulihan tetap mudah: masuk cPanel → File Manager → unduh berkas snapshot
+# → jalankan node scripts/restore-snapshot.mjs --file <berkas>.json
+
+# Tolak SEMUA akses dari web (file hanya bisa diambil lewat cPanel/FTP)
+Require all denied
+
+# Larang daftar isi (lapisan kedua, untuk Apache lama)
+Options -Indexes

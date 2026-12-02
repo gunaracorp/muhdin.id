@@ -2639,3 +2639,26 @@ Verifikasi yang dijalankan:
 Catatan kejujuran:
 - Tipe izin 1.060 perusahaan direktori tetap TRAVEL_WISATA sampai sumber resmi per-baris tersedia; autocomplete tetap mencakup semuanya.
 - Deploy Vercel + Prisma Postgres riil belum dieksekusi (butuh akun console.prisma.io owner); semua artefak dan panduan sudah siap.
+
+## Task ID 45 — v15.4.0 «DUA RUMAH»: Vercel Portal Utama + Shared Hosting Brankas
+Tanggal: 2026-12-03
+
+Instruksi owner: push dengan token baru; shared hosting muhdin.id ikut terpakai tanpa mengubah arsitektur TypeScript/JavaScript; keluarkan dan terapkan ide terbaik untuk pemanfaatan shared hosting; beri masukan (owner pemula web).
+
+Insiden & pemulihan (dicatat untuk kejujuran penuh):
+- Saat sesi kerja berganti, db/custom.db lokal tertimpa salinan kosong (0 baris; file tidak ter-track git).
+- Seluruh data dibangun ulang 100% dari sumber resmi yang tersimpan di git: seed dasar + panen-gabung-28 (SAPUHI, PIHK Kemenag, Satu Haji Jateng, HIMPUH, AMPHURI, Direktori Nasional 2.087) + seed-fitur v5/v6/v7 + seed Nusuk + DutyOfficer.
+- Verifikasi pasca-pemulihan: Member 2519 (PPIU=975, PIHK=479, TRAVEL_WISATA=1062, KBIHU=2, IPHI=1; 38 provinsi), TourPackage 8, ForumThread 7, PilgrimCard 8, SosPoint 14, RegistryCompany 8, Tutorial 13; /api/health ok; autocomplete nama berfungsi.
+- Pelajaran: kebutuhan snapshot harian mendesak — ditutup oleh fitur Brankas Cadangan di rilis ini.
+
+Perubahan «Dua Rumah»:
+- `scripts/backup-snapshot.mjs` (BARU): snapshot seluruh 101 model dari DATABASE_URL aktif (SQLite maupun Postgres) → JSON utuh + SQL portabel (INSERT ON CONFLICT DO NOTHING, dialect Postgres) → kirim via FTP (curl) bila FTP_* terisi → retensi BACKUP_KEEP.
+- `scripts/restore-snapshot.mjs` (BARU): pemulihan satu perintah dari snapshot JSON ke database aktif; multi-pass aman FK; idempoten (skipDuplicates).
+- `.github/workflows/backup.yml` (BARU): backup harian otomatis 00:00 WIB dari Prisma Postgres → FTP shared hosting + artefak GitHub 30 hari; secrets: MUHDIN_DATABASE_URL, FTP_HOST, FTP_USER, FTP_PASS, FTP_REMOTE_DIR.
+- `shared-hosting/brankas-cadangan/.htaccess` (BARU): proteksi folder brankas (Require all denied + -Indexes) — snapshot tak bisa diunduh dari internet.
+- `PANDUAN-DUA-RUMAH.md` (BARU): strategi pemanfaatan penuh dua rumah untuk pemula — Vercel (portal utama) + shared hosting (brankas cadangan, email resmi @muhdin.id + SMTP portal, gudang berkas, mirror darurat Jalur C, panggung uji, arsip kedua phpPgAdmin); catatan jujur PostgreSQL cPanel tidak layak jadi database utama (pintu remote ditutup host), dipakai sebagai arsip kedua.
+- `.env.example`: blok FTP_* untuk backup lokal; README: rilis + badge Brankas Cadangan; package.json: 15.4.0.
+
+Push: commit Task 44 (v15.3.0) terlebih dahulu sukses ke GitHub dengan token baru owner; Task 45 mengikuti di commit berikutnya.
+
+Stage Summary: MUHDIN kini punya rumah depan (Vercel — portal hidup) dan rumah belakang (shared hosting — brankas, surat, gudang, mirror); musibah data lokal terbukti bisa pulih total dari sumber resmi, dan mulai hari ini snapshot harian otomatis mencegahnya terulang.

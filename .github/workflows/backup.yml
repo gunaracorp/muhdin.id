@@ -1,0 +1,52 @@
+# GOD-MODE «DUA RUMAH» — Brankas Cadangan Harian MUHDIN
+# Setiap jam 00:00 WIB: snapshot seluruh database (dari Prisma Postgres cloud)
+# → JSON + SQL portabel → dikirim ke shared hosting (brankas cadangan).
+#
+# Sekali pasang di GitHub (lihat PANDUAN-DUA-RUMAH.md Bagian 3):
+# Settings → Secrets and variables → Actions → New repository secret:
+#   MUHDIN_DATABASE_URL : URL Prisma Postgres (postgres://…db.prisma.io…)
+#   FTP_HOST            : host FTP cPanel   (mis. muhdin.id atau ftp.muhdin.id)
+#   FTP_USER            : akun FTP khusus brankas (mis. brankas@muhdin.id)
+#   FTP_PASS            : kata sandi akun FTP
+#   FTP_REMOTE_DIR      : folder tujuan di hosting (mis. /backups-brankas)
+#
+# Bisa juga dijalankan manual: tab Actions → pilih workflow → Run workflow.
+
+name: Brankas Cadangan Harian
+
+on:
+  schedule:
+    - cron: "0 17 * * *" # UTC 17:00 = 00:00 WIB (indukkan jam Jakarta)
+  workflow_dispatch: {}
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install + generate Prisma Client (provider mengikuti DATABASE_URL)
+        run: npm install --no-audit --no-fund
+        env:
+          DATABASE_URL: ${{ secrets.MUHDIN_DATABASE_URL }}
+
+      - name: Snapshot + kirim ke shared hosting (FTP)
+        run: node scripts/backup-snapshot.mjs
+        env:
+          DATABASE_URL: ${{ secrets.MUHDIN_DATABASE_URL }}
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+          BACKUP_KEEP: "7"
+
+      - name: Simpan salinan di GitHub (jaring pengaman kedua)
+        uses: actions/upload-artifact@v4
+        with:
+          name: muhdin-snapshot
+          path: backups/snapshot/muhdin-snapshot-*.json
+          retention-days: 30
