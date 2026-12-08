@@ -2662,3 +2662,28 @@ Perubahan «Dua Rumah»:
 Push: commit Task 44 (v15.3.0) terlebih dahulu sukses ke GitHub dengan token baru owner; Task 45 mengikuti di commit berikutnya.
 
 Stage Summary: MUHDIN kini punya rumah depan (Vercel — portal hidup) dan rumah belakang (shared hosting — brankas, surat, gudang, mirror); musibah data lokal terbukti bisa pulih total dari sumber resmi, dan mulai hari ini snapshot harian otomatis mencegahnya terulang.
+
+## Task ID 47 — v15.4.1 «REGISTRI BEBAS CATATAN»: Impor 2.135 PPIU Kemenag S-56/BN.4/2026
+Tanggal: 2026-12-08
+
+Instruksi owner: masukkan seluruh data PPIU dari lampiran resmi Surat Kemenag S-56/BN.4/2026 (PDF 79 halaman) ke sistem, agar saat pendaftaran calon anggota cukup pilih PPIU dari dropdown, atau tulis manual bila belum terdaftar.
+
+Sumber data (resmi, nol karangan):
+- PDF «Data PPIU Yang Tidak Memiliki Catatan» — lampiran Surat Direktorat Bina Haji Khusus dan Umrah No. S-56/BN.4/2026, 6 Desember 2026: hasil verifikasi 3.634 PPIU, 2.135 (58,75%) bebas catatan; kolom entri: No, Nama PPIU, Asosiasi, Nilai Akreditasi, Akreditasi.
+- Validasi silang parser vs REKAPITULASI resmi di akhir lampiran: 2.135 baris utuh (nomor 1–2135 kontinu, tanpa duplikat nama ternormalisasi), keanggotaan asosiasi 14/14 cocok (AMPHURI 447, HIMPUH 249, ASPHIRASI 194, SAPUHI 77, KESTHURI 70, ASPHURINDO 65, BERSHATU 40, BERPAHALA 39, ATHHARI 28, ASPHURI 26, GAPHURA 22, MUTIARA HAJI 22, ASTAGATRA 15, Tanpa asosiasi 841), akreditasi A 723 / B 466 / C 18 / kosong 928, berakreditasi 1.207 — 100% cocok.
+- Kejujuran data: kota/provinsi/nomor izin/kontak kosong (tidak ada di sumber, tidak ditebak); nilai «169,00» (entri #256, PT. SYAWARIFIYYAH) dipertahankan apa adanya — mustahil untuk skala 0–100, kemungkinan salah ketik sumber untuk 69,00; tidak dikoreksi sendiri.
+
+Perubahan:
+- `scripts/data/ppiu-tanpa-catatan-kemenag-2135.csv` (BARU): CSV resmi kontrak /api/import type=members — ikut repo sesuai prinsip pemulihan Task 45 (data resmi tersimpan di git).
+- `scripts/import-ppiu-tanpa-catatan.mts` (BARU): impor idempoten ke tabel Member; dedup nama ternormalisasi (fungsi norm identik /api/members/search) — baris baru dibuat, nama yang sudah ada diperkaya sitasi sumber, deskripsi ber-sitasi dilewati; path CSV default repo, bisa override argv, fallback path workspace.
+- `src/lib/i18n/locales/indonesia-join.ts`: sugFooter ID+EN menyebut sumber baru («PPIU bebas catatan Kemenag S-56/BN.4/2026») — provenance terlihat pengguna.
+- README: judul rilis + paragraf v15.4.1; package.json: 15.4.1.
+
+Verifikasi:
+- Impor: 2.135 dibuat, 0 duplikat (jalankan ulang → dilewati 2.135, total tetap); registri Member 2.147 (PPIU=2140, PIHK=2, KBIHU=2, IPHI=1, TRAVEL_WISATA=2) pada DB bootstrap baru (12 anggota demo seed + 2.135 impor).
+- API: /api/members/search?q=NAMIRAH|al-mabrur|RIDHA SAFARI → hasil sesuai sumber.
+- UI (agent-browser): /daftar → peran PPIU → ketik «NAMIRAH» → pilihan «PT. NAMIRAH ANGKASA JAYATAMA» muncul, satu klik terisi otomatis; ketik nama tak terdaftar → pesan «Nama belum ada di registri — silakan isi data secara manual» muncul, input bebas tetap diterima.
+
+Catatan: DB lokal sesi ini adalah bootstrap baru (12 demo), bukan warisan 2.519 anggota Task 45 — sesi kerja berganti; registri penuh dipulihkan via seed + panen-gabung-28 + impor ini (semuanya kini di git, idempoten, aman dijalankan berurutan).
+
+Stage Summary: dropdown pendaftaran kini berbasis verifikasi resmi terbaru Kemenag — 2.135 PPIU bebas catatan masuk registri dengan validasi silang 100% terhadap rekap resmi sumber; data ikut repo dan importer idempoten, sehingga penerapan/pemulihan di Vercel-Postgres cukup satu perintah setelah migrasi.
