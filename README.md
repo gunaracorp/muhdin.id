@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.4.1 «REGISTRI BEBAS CATATAN: DATA RESMI KEMENAG S-56/BN.4/2026»
+# 🕋 MUHDIN.ID — v15.4.2 «BRANDING PERIZINAN: PT TOP KONSULTAN INTERNASIONAL»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -11,11 +11,13 @@
 *The Digital Home for Indonesia's Umrah & Hajj Ecosystem — From Indonesia to the Holy Land*
 *المنصة الرقمية لمنظومة العمرة والحج الإندونيسية — من إندونيسيا إلى الأرض المقدسة*
 
-*Terakhir diperbarui: 20 November 2026*
+*Terakhir diperbarui: 10 Desember 2026*
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
 
+> **v15.4.2 «BRANDING PERIZINAN»** — chip footer «Bangga Buatan Indonesia» diganti chip **Perizinan oleh PT Top Konsultan Internasional · pusatperizinan.com** (tautan resmi ke pusatperizinan.com) di dua titik: signature panel developer & bar bawah footer. Tersedia 3 bahasa (ID/EN/AR — «Perizinan oleh» / «Licensing by» / «الترخيص عبر»), RTL aman (nama PT & domain terkunci dir=ltr), ikon timbangan, dan tooltip lengkap — mitra pengurusan legalitas & licensing MUHDIN kini tampil resmi di portal.
+>
 > **v15.4.1 «REGISTRI BEBAS CATATAN»** — registri pendaftaran bertambah **2.135 PPIU bebas catatan** hasil verifikasi resmi Kementerian Haji dan Umrah RI (lampiran Surat **S-56/BN.4/2026**, 6 Desember 2026: dari 3.634 PPIU diverifikasi, 2.135 tanpa catatan — validasi silang **100% cocok** dengan rekap resmi: 14 asosiasi, akreditasi A 723 / B 466 / C 18 / kosong 928, berakreditasi 1.207). Dropdown autocomplete di `/daftar` kini mencakup keduanya: pilih dari registri (nama, asosiasi, nilai akreditasi terbawa di deskripsi) **atau** tulis manual bila belum terdaftar. CSV resmi ikut repo (`scripts/data/ppiu-tanpa-catatan-kemenag-2135.csv`) + impor idempoten satu perintah (`bun scripts/import-ppiu-tanpa-catatan.mts`) — prinsip pemulihan Task 45: data resmi selalu tersimpan di git.
 
 > **v15.4.0 «DUA RUMAH: VERCEL + SHARED HOSTING»** — arsitektur resmi dua rumah ([PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md)): **Vercel = portal utama** (Prisma Postgres), **shared hosting = brankas + surat + gudang + mirror darurat**. Baru: `scripts/backup-snapshot.mjs` (snapshot JSON+SQL seluruh 101 model dari SQLite maupun Postgres, kirim FTP, retensi otomatis), `scripts/restore-snapshot.mjs` (pemulihan satu perintah, multi-pass aman FK), `.github/workflows/backup.yml` (backup harian otomatis jam 00:00 WIB ke shared hosting via secrets), dan proteksi `.htaccess` folder brankas. Pelajaran insiden: database lokal pernah tertimpa versi kosong saat sesi kerja berganti — **seluruh 2.519 anggota berhasil dibangun ulang 100%** dari CSV resmi (`panen-gabung-28`) + seed; kini kejadian serupa tidak lagi menakutkan karena snapshot harian.

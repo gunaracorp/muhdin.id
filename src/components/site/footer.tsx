@@ -14,7 +14,8 @@
  *     digiman.id, kredit JuraganWeb + baris "crafted". Sapuan cahaya (sweep).
  *  6. Bar kepercayaan (PWA, 3 Bahasa, Ter-Audit, Nusuk).
  *  7. Bar bawah: legal (kini i18n ×3), tombol kembali ke atas, chip
- *     "Dirancang oleh digiman.id" + "Bangga Buatan Indonesia".
+ *     "Dirancang oleh digiman.id" + chip Perizinan (PT Top Konsultan
+ *     Internasional — pusatperizinan.com).
  *
  * RTL aman penuh (start/end/ms/me + dir="ltr" untuk watermark, wordmark,
  * chip stack & nomor). Semua animasi CSS murni + guard prefers-reduced-motion.
@@ -123,6 +124,10 @@ const STACK_CHIPS = ["NEXT.JS 16", "REACT 19", "TAILWIND 4", "PWA", "RTL READY"]
 
 /** URL resmi developer — ditampilkan & ditautkan di signature panel + bar bawah. */
 const DIGIMAN_URL = "https://digiman.id";
+
+/** Mitra perizinan & licensing — pengurusan legalitas MUHDIN (branding partner). */
+const PERIZINAN_URL = "https://pusatperizinan.com";
+const PERIZINAN_CO = "PT Top Konsultan Internasional";
 
 /** Normalisasi nomor WA menjadi format internasional untuk tautan wa.me. */
 function waDigits(raw: string): string {
@@ -405,6 +410,35 @@ function CtaBand({ go }: { go: (path: string) => void }) {
 }
 
 /**
+ * CHIP PERIZINAN — mitra pengurusan legalitas & licensing MUHDIN:
+ * PT Top Konsultan Internasional (pusatperizinan.com). Dipakai di
+ * signature panel & bar bawah, menggantikan chip "Bangga Buatan Indonesia".
+ */
+function LicensingChip() {
+  const { t } = useT();
+  return (
+    <a
+      href={PERIZINAN_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`${t("footer.licensingLabel")} ${PERIZINAN_CO} — pusatperizinan.com`}
+      className="group inline-flex flex-wrap items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-100/80 transition-colors hover:bg-emerald-400/20"
+    >
+      <Icon name="scale" className="h-3 w-3 shrink-0 text-gold" aria-hidden />
+      <span>
+        {t("footer.licensingLabel")}{" "}
+        <span dir="ltr" className="font-extrabold text-emerald-100">
+          {PERIZINAN_CO}
+        </span>
+        <span dir="ltr" className="font-bold text-gold transition-colors group-hover:text-gold">
+          {" · "}pusatperizinan.com
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/**
  * SIGNATURE PANEL — panggung developer: digiman.id (PT Digital Bisnis
  * Manajemen). Logo + wordmark gradasi + chip stack + tombol kunjungi situs,
  * ditutup baris kredit "crafted" & support system JuraganWeb.
@@ -468,10 +502,7 @@ function SignaturePanel() {
                 <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
                   {t("footer.develTag")}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-semibold text-emerald-100/70">
-                  <Icon name="map-pin" className="h-3 w-3 text-gold" aria-hidden />
-                  {t("footer.madeIn")}
-                </span>
+                <LicensingChip />
               </div>
             </div>
 
@@ -779,10 +810,7 @@ export function Footer() {
                   digiman.id
                 </span>
               </a>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-emerald-100/70">
-                <Icon name="map-pin" className="h-3 w-3 text-gold" aria-hidden />
-                {t("footer.madeIn")}
-              </span>
+              <LicensingChip />
             </div>
           </div>
         </div>

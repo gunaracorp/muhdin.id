@@ -2687,3 +2687,17 @@ Verifikasi:
 Catatan: DB lokal sesi ini adalah bootstrap baru (12 demo), bukan warisan 2.519 anggota Task 45 — sesi kerja berganti; registri penuh dipulihkan via seed + panen-gabung-28 + impor ini (semuanya kini di git, idempoten, aman dijalankan berurutan).
 
 Stage Summary: dropdown pendaftaran kini berbasis verifikasi resmi terbaru Kemenag — 2.135 PPIU bebas catatan masuk registri dengan validasi silang 100% terhadap rekap resmi sumber; data ikut repo dan importer idempoten, sehingga penerapan/pemulihan di Vercel-Postgres cukup satu perintah setelah migrasi.
+
+---
+Task ID: 51 (v15.4.2 «Branding Perizinan»)
+Agent: Z.ai Code (main orchestrator)
+Task: Ganti chip footer «Bangga Buatan Indonesia» → branding perizinan PT Top Konsultan Internasional (pusatperizinan.com) — permintaan langsung pemilik
+
+Work Log:
+- Grep "Bangga Buatan|madeIn" repo-wide: hanya dipakai footer.tsx (2 chip: signature panel + bar bawah) & footer.ts (3 locale); tidak dirujuk test-i18n-merge maupun skrip lain
+- footer.ts ×3: key `madeIn` diganti `licensingLabel` («Perizinan oleh» / «Licensing by» / «الترخيص عبر»)
+- footer.tsx: konstanta PERIZINAN_URL=https://pusatperizinan.com + PERIZINAN_CO="PT Top Konsultan Internasional"; komponen baru `LicensingChip` (chip link emerald, ikon `scale`, tooltip/aria lengkap, nama PT & domain terkunci dir=ltr agar RTL aman); terpasang di SignaturePanel & bar bawah menggantikan chip map-pin lama; komentar header diperbarui
+- Verifikasi: npx tsc --noEmit → 0 error; curl / → HTML memuat href pusatperizinan.com ×2, teks "Perizinan oleh" ×4, nama PT ×4, "Bangga Buatan" ×0; dev.log tanpa error
+- package.json 15.4.1→15.4.2; README: judul rilis + paragraf v15.4.2 + tanggal 10 Desember 2026
+
+Stage Summary: footer menampilkan branding mitra perizinan resmi PT Top Konsultan Internasional (pusatperizinan.com) di dua titik, 3 bahasa, RTL aman, typecheck bersih, ter-push ke GitHub.
