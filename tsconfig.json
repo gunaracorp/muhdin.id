@@ -40,6 +40,11 @@
     "node_modules",
     "examples",
     "mini-services",
-    "skills"
+    "skills",
+    ".next/chunks",
+    ".next/cache",
+    ".next/server",
+    ".next/static",
+    ".next/standalone"
   ]
 }

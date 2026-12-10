@@ -31,8 +31,19 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
           reviewedAt: new Date(),
         },
       });
-      // Buat anggota otomatis dari pendaftaran yang disetujui
-      const existing = await db.member.findFirst({ where: { licenseNo: app.licenseNo } });
+      // Buat anggota otomatis dari pendaftaran yang disetujui — idempoten.
+      // Bugfix: sebelumnya dedup SELALU by licenseNo, sehingga jenis mitra
+      // tanpa nomor izin (IPHI/TRAVEL_WISATA/penyedia/teknologi, licenseNo "")
+      // yang kedua & berikutnya tidak pernah menjadi anggota (approve sukses
+      // tapi anggota hilang) dan approve-berulang bisa menggandakan anggota.
+      // Sekarang:
+      //   • jenis berizin    → dedup by licenseNo (bila terisi)
+      //   • jenis tanpa izin → dedup by nama organisasi + jenis
+      const existing = await db.member.findFirst({
+        where: app.licenseNo
+          ? { licenseNo: app.licenseNo }
+          : { name: app.orgName, type: app.type },
+      });
       if (!existing) {
         await db.member.create({
           data: {

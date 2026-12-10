@@ -37,6 +37,10 @@ try {
   // berkala gagal 404 pada DB bootstrap baru.
   execSync("bun prisma/seed-fitur-v5.ts", { stdio: "inherit" });
   execSync("bun prisma/seed-fitur-v6.ts", { stdio: "inherit" });
+  // Bugfix first-run: seksi portal «99 ROADMAP» (#/tentang) mengambil data
+  // RoadmapItem — tanpa seed ini grid kosong pada instalasi baru (E2E
+  // portal.spec "seksi 99 Roadmap" gagal di DB fresh). Seed idempoten.
+  execSync("bunx tsx scripts/seed-roadmap99.ts", { stdio: "inherit" });
 } catch (err) {
   console.error("[setup-db] Bootstrap gagal. Pastikan `bun` ter-install (https://bun.sh).");
   console.error(err?.message ?? err);

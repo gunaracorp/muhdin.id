@@ -283,25 +283,39 @@ export async function POST(req: NextRequest) {
           errors.push(`Baris ${n + 2}: email tidak valid`);
           continue;
         }
-        await db.membershipApplication.create({
-          data: {
-            orgName: cell(row, ix.orgName),
-            type: ["PPIU", "PIHK", "KBIHU", "IPHI", "TRAVEL_WISATA"].includes(cell(row, ix.type))
-              ? cell(row, ix.type)
-              : "TRAVEL_WISATA",
-            contactName: cell(row, ix.contactName),
-            email,
-            phone: cell(row, ix.phone),
-            city: cell(row, ix.city),
-            province: ix.province >= 0 ? cell(row, ix.province) : "",
-            licenseNo: ix.licenseNo >= 0 ? cell(row, ix.licenseNo) : "",
-            message: ix.message >= 0 && cell(row, ix.message) ? cell(row, ix.message) : null,
-            ticketCode: newTicketCode(), // v12.6 — tiket unik per baris (sebelumnya "" unik → baris ke-2 selalu gagal)
-            pdpConsent: true, // impor oleh admin atas dasar perjanjian data mitra
-            pdpConsentAt: new Date(),
-          },
-        });
-        inserted++;
+        // Bugfix: satu baris gagal (mis. tabrakan kode tiket unik P2002 pada
+        // impor besar) tidak boleh menggagalkan seluruh batch — coba buat
+        // ulang kode tiket hingga 4×, sisanya dilaporkan per baris.
+        let stored = false;
+        for (let attempt = 0; attempt < 4 && !stored; attempt++) {
+          try {
+            await db.membershipApplication.create({
+              data: {
+                orgName: cell(row, ix.orgName),
+                type: ["PPIU", "PIHK", "KBIHU", "IPHI", "TRAVEL_WISATA"].includes(cell(row, ix.type))
+                  ? cell(row, ix.type)
+                  : "TRAVEL_WISATA",
+                contactName: cell(row, ix.contactName),
+                email,
+                phone: cell(row, ix.phone),
+                city: cell(row, ix.city),
+                province: ix.province >= 0 ? cell(row, ix.province) : "",
+                licenseNo: ix.licenseNo >= 0 ? cell(row, ix.licenseNo) : "",
+                message: ix.message >= 0 && cell(row, ix.message) ? cell(row, ix.message) : null,
+                ticketCode: newTicketCode(), // v12.6 — tiket unik per baris (sebelumnya "" unik → baris ke-2 selalu gagal)
+                pdpConsent: true, // impor oleh admin atas dasar perjanjian data mitra
+                pdpConsentAt: new Date(),
+              },
+            });
+            stored = true;
+            inserted++;
+          } catch (e) {
+            const pcode = (e as { code?: string })?.code;
+            if (pcode === "P2002") continue; // kode tiket bentrok — regenerasi
+            throw e;
+          }
+        }
+        if (!stored) errors.push(`Baris ${n + 2}: gagal membuat kode tiket unik (coba ulangi impor)`);
       }
     } else if (type === "messages") {
       const iName = idx("name");
