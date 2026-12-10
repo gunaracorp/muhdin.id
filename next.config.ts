@@ -22,6 +22,9 @@ const buildOutput = isStatic
 
 const nextConfig: NextConfig = {
   ...buildOutput,
+  // Izinkan akses dev dari domain preview sandbox (menghilangkan warning
+  // "Cross origin request detected" pada /_next/* saat dibuka via preview).
+  allowedDevOrigins: ["*.space-z.ai"],
   typescript: {
     // Typecheck ketat: error TS harus diperbaiki sebelum build (sebelumnya true,
     // 56 error tersembunyi ikut ter-ship — semua sudah dibersihkan).
