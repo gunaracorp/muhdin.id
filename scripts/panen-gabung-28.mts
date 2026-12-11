@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const db = new PrismaClient();
-const DIR = "/home/z/my-project/download/data-resmi";
+const DIR = process.env.PANEN_DIR ?? "/home/z/my-project/muhdin.id/download/data-resmi";
 
 const SOURCES: { file: string; label: string }[] = [
   { file: "anggota-resmi.csv", label: "SAPUHI + PIHK Kemenag (Task 22)" },

@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.4.3 «DUA DOMAIN: MUHDIN.ID PUBLIK · MUHDIN.WEB.ID INTERNAL»
+# 🕋 MUHDIN.ID — v15.4.4 «REGISTRI PPIU LENGKAP: 2.570 NAMA DI DROPDOWN»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -24,6 +24,8 @@
 > | **MUHDIN.WEB.ID** | **Sistem internal** | Jalur belakang untuk pengurus & sekretariat: CMS verifikasi keanggotaan, brankas cadangan, gudang berkas, panggung uji, mirror darurat (shared hosting), serta seluruh surat/kontak resmi internal (`*@muhdin.web.id`: admin, info, dpo, etik, security). |
 >
 > Keduanya satu kode yang sama (repo ini) dengan konfigurasi berbeda — lihat [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md). Email `*@muhdin.web.id` **tetap** dipakai untuk urusan internal; URL yang menghadap masyarakat (SEO, QR invoice, pesan go-live) mengarah ke **muhdin.id**.
+
+> **v15.4.4 «REGISTRI PPIU LENGKAP»** — dropdown pendaftaran di `/daftar` kini mencakup **2.570 nama PPIU unik** hasil penyatuan **8 sumber resmi** (Kemenag S-56/BN.4/2026 2.135 · AMPHURI 493 · HIMPUH 195 · SATU HAJI Jateng 126 · Direktori Nasional 223 · SAPUHI+PIHK 18, plus demo seed). Perbaikan kualitas data: **757 entri dikoreksi tipenya** ke PPIU (sebelumnya salah masuk PIHK/TRAVEL_WISATA dari panen lama — sumber resmi terbaru menang) dan **9 duplikat varian nama** diperkaya serta ditandai tanpa dihapus (aman FK). Posisi resmi yang jujur: Kemenag memverifikasi **3.634 PPIU = 2.135 bebas catatan (100% ada di registri) + 1.499 memiliki catatan** — daftar nama 1.499 itu **tidak dipublikasi terbuka**, sehingga ±1.069 di antaranya belum terdokumentasi; bila ketum memperoleh daftar resminya, isi [Template-Impor-Registri-Izin.csv](download/Template-Impor-Registri-Izin.csv) lalu impor (idempoten). Sementara itu calon anggota **selalu bisa input manual** — hint «Nama belum ada di registri» muncul otomatis dan tim verifikasi memeriksa. Jalur pemulihan/penerapan satu urutan: `bun scripts/panen-gabung-28.mts` → `bun scripts/import-ppiu-tanpa-catatan.mts` → `bun scripts/sinkron-tipe-ppi-u.mts` (semuanya idempoten, CSV resmi ikut repo).
 
 > **v15.4.3 «DUA DOMAIN»** — penamaan domain resmi diperjelas dan diberlakukan konsisten: fallback URL publik di kode (`SITE_URL` SEO/og di `src/lib/constants.ts`, link lacak pesanan di invoice PDF `#/pesanan`, dan teks keamanan akun admin «go-live») kini default ke **https://muhdin.id**, sedangkan **muhdin.web.id** dikhususkan sebagai sistem internal (CMS/brankas/surat). `.env.example` diperbarui dengan komentar aturan dua domain agar operator tidak salah arah.
 

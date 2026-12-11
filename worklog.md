@@ -2723,3 +2723,28 @@ Audit bug penuh (clone segar + bootstrap dari nol):
 - Catatan kejujuran: `bun run setup` pertama menyisakan keanehan dua file SQLite (`prisma/db/custom.db` berisi data — resolusi URL file: Prisma relatif folder schema; `db/custom.db` 0 byte decoy) — perilaku lama sejak Task 45, TIDAK diubah di rilis ini (berisiko ke konvensi deploy yang sudah teruji); `db.ts` self-healing + guard setup-db mengarah ke file yang benar secara efektif.
 
 Stage Summary: aturan dua domain kini tertulis resmi di README dan diberlakukan di kode (fallback URL publik → muhdin.id, internal → muhdin.web.id); audit penuh lint+typecheck+build+runtime bersih tanpa bug baru; repo ter-push ke GitHub.
+
+## Task ID 49 — v15.4.4 «REGISTRI PPIU LENGKAP»: 2.570 Nama di Dropdown + Sinkronisasi Tipe Resmi
+Tanggal: 2026-12-11
+
+Instruksi owner: pastikan SEMUA data PPIU sudah masuk — ketum ingin saat calon anggota mengisi nama PPIU di `/daftar`, semua PPIU tinggal pilih (total ±3.700, baru ±2.000-an terdaftar); input manual dan otomatis harus sama-sama jalan.
+
+Pemetaan data resmi (web + dokumen):
+- Fakta resmi: Kemenag memverifikasi **3.634 PPIU = 2.135 bebas catatan + 1.499 memiliki catatan (41,25%)** — konfirmasi lintas sumber (haji.go.id, amphuri.org, pikiran-rakyat, republika).
+- Daftar NAMA 1.499 «memiliki catatan» **tidak dipublikasi terbuka** (berita hanya angka; halaman resmi tidak me-render isi via HTML statis) → tidak bisa diimpor tanpa mengarang; dicatat jujur sebagai gap.
+- Inventarisasi 8 sumber resmi di repo (parser CSV benar + norm ala /api/members/search): union **2.565 nama PPIU unik** (2.135 Kemenag + 493 AMPHURI + 195 HIMPUH + 126 SATU HAJI Jateng + 223 Direktori Nasional + 18 SAPUHI/PIHK; overlap tinggi antar sumber).
+
+Perubahan:
+- `scripts/panen-gabung-28.mts`: DIR kini env-overridable dengan default repo (`download/data-resmi`) — clone-portable.
+- `scripts/import-ppiu-tanpa-catatan.mts`: dijalankan atas DB baru — 862 dibuat, 1.273 pengayaan dedup.
+- `scripts/sinkron-tipe-ppi-u.mts` (BARU): retype + dedup lembut berbasis 8 sumber; norm IDENTIK /api/members/search (word-boundary prefix, non-alfanumerik dibuang) sehingga varian «PT.MAULANA…» vs «PT MAULANA…» menyatu; **757 entri dikoreksi tipe → PPIU** (717 PIHK/TRAVEL_WISATA + 40 varian), **9 duplikat varian** diperkaya & diberi penunjuk (TIDAK dihapus — Member punya FK memberId: SeatOwner, dll); idempoten.
+- README: judul + paragraf rilis v15.4.4 (angka jujur + jalur melengkapi 1.069 sisa via Template-Impor-Registri-Izin.csv); package.json: 15.4.4.
+
+Verifikasi:
+- DB akhir: total 3.381 member — PPIU 2.594 baris = **2.570 kunci nama unik** (2.565 resmi + 5 demo), PIHK 224, TRAVEL_WISATA 560, KBIHU 2, IPHI 1.
+- API `/api/members/search?q=maulana babul` → PT. MAULANA BABUL JANNAH bertipe PPIU + kontak terisi (kasus varian tanpa spasi lolos dedup lama — kini tertangkap); `?q=alkariim` → PPIU + nomor izin terisi.
+- `/daftar`: dropdown autocomplete (badge tipe + kota + ✓ izin), pilih = auto-isi (sugPicked), tanpa hasil = hint «Nama belum ada di registri — silakan isi data secara manual» (sugEmpty, aria-live) + input bebas diterima.
+
+Sisa yang jujur belum masuk: **±1.069 nama** (3.634 − 2.565) — semuanya dari kelompok 1.499 memiliki catatan yang daftar namanya tak dipublikasi. Jalur menutupnya: ketum minta berkas resmi ke Kemenag/SIMPU → isi `download/Template-Impor-Registri-Izin.csv` → impor idempoten. Sementara itu pendaftar tetap bisa manual + diverifikasi tim.
+
+Stage Summary: dropdown /daftar kini berisi 2.570 PPIU unik dari 8 sumber resmi (naik dari 975), 757 salah tipe dikoreksi, 9 duplikat varian dirapikan tanpa menghapus baris ber-FK; gap 1.069 terdokumentasi jujur dengan jalur penutupan resmi; repo ter-push ke GitHub.
