@@ -413,6 +413,8 @@ function CtaBand({ go }: { go: (path: string) => void }) {
  * CHIP PERIZINAN — mitra pengurusan legalitas & licensing MUHDIN:
  * PT Top Konsultan Internasional (pusatperizinan.com). Dipakai di
  * signature panel & bar bawah, menggantikan chip "Bangga Buatan Indonesia".
+ * Task 50: naik kelas menjadi chip MITRA RESMI (badge emas) — interconnecting
+ * dua arah dengan /kemitraan (blok Mitra Resmi) & pusatperizinan.com.
  */
 function LicensingChip() {
   const { t } = useT();
@@ -421,9 +423,13 @@ function LicensingChip() {
       href={PERIZINAN_URL}
       target="_blank"
       rel="noopener noreferrer"
-      title={`${t("footer.licensingLabel")} ${PERIZINAN_CO} — pusatperizinan.com`}
+      title={`${t("footer.partnerLabel")} — ${t("footer.licensingLabel")} ${PERIZINAN_CO} (pusatperizinan.com)`}
       className="group inline-flex flex-wrap items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-100/80 transition-colors hover:bg-emerald-400/20"
     >
+      <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-[#3d2b00]">
+        <Icon name="badge-check" className="h-3 w-3" aria-hidden />
+        {t("footer.partnerLabel")}
+      </span>
       <Icon name="scale" className="h-3 w-3 shrink-0 text-gold" aria-hidden />
       <span>
         {t("footer.licensingLabel")}{" "}

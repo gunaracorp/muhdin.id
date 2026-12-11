@@ -2748,3 +2748,23 @@ Verifikasi:
 Sisa yang jujur belum masuk: **±1.069 nama** (3.634 − 2.565) — semuanya dari kelompok 1.499 memiliki catatan yang daftar namanya tak dipublikasi. Jalur menutupnya: ketum minta berkas resmi ke Kemenag/SIMPU → isi `download/Template-Impor-Registri-Izin.csv` → impor idempoten. Sementara itu pendaftar tetap bisa manual + diverifikasi tim.
 
 Stage Summary: dropdown /daftar kini berisi 2.570 PPIU unik dari 8 sumber resmi (naik dari 975), 757 salah tipe dikoreksi, 9 duplikat varian dirapikan tanpa menghapus baris ber-FK; gap 1.069 terdokumentasi jujur dengan jalur penutupan resmi; repo ter-push ke GitHub.
+
+## Task ID 50 — v15.5.0 «MITRA RESMI & PILOT PROJECT»: Interconnecting pusatperizinan.com + 2 Anggota Pilot
+Tanggal: 2026-12-11
+
+Instruksi owner: (1) daftarkan PPIU PT ASAFEER INDONESIA (punya rekan) dan SOLUSI INDONESIA sebagai pilot project member MUHDIN; (2) buat branding & interconnecting dengan pusatperizinan.com sebagai official partner.
+
+Anggota pilot (scripts/seed-pilot-ppi-u.mts — BARU, idempoten, upsert by norm):
+- **PT ASAFEER INDONESIA** (PPIU): ternyata sudah ada di registri dari panen Direktori Nasional 2.087 (Tangerang Selatan, Banten, direktur MIFTAH AL JANNAH, telepon & email terisi) → baris dinormalisasi ke pilot: tipe PPIU, status PENDING, catatan [Task 50] ditambahkan tanpa menghapus deskripsi asli. Verifikasi API `/api/members/search?q=asafeer` → ditemukan dengan data lengkap.
+- **SOLUSI INDONESIA** (PPIU): dibuat baru (cuid cmxishn4g…), status PENDING. Verifikasi API `?q=solusi indonesia` → ditemukan.
+- Prinsip kejujuran: status **PENDING** (bukan TERVERIFIKASI) karena nomor izin belum diverifikasi tim; tidak ada data yang dikarang; admin cukup melengkapi lalu set TERVERIFIKASI. Total registri: 3.382.
+
+Branding & interconnecting pusatperizinan.com:
+- `src/components/site/footer.tsx`: chip perizinan naik kelas jadi **chip MITRA RESMI** — badge emas `bg-gold` + ikon badge-check + teks `footer.partnerLabel` di depan teks perizinan; title tooltip diperbarui; tetap 2 titik (signature panel + bar bawah), `rel="noopener noreferrer"` terjaga.
+- `src/components/views/kemitraan-view.tsx`: blok pembuka **«0. MITRA RESMI»** di atas 4 pilar — kartu emas (border-gold/50, gradient, dark-mode & RTL aman: nama PT & domain terkunci dir=ltr) berisi badge, nama PT Top Konsultan Internasional, judul/deskripsi `official*` dan CTA ke https://pusatperizinan.com.
+- i18n 3 bahasa: `footer.partnerLabel` (Mitra Resmi / Official Partner / شريك رسمي) di footer.ts; `audit13.kemitraan.officialBadge|officialTitle|officialDesc|officialCta` di audit13.ts (ID/EN/AR).
+- `download/Snippet-Link-Mitra-MUHDIN-untuk-pusatperizinan.html`: dokumen untuk tim pusatperizinan.com — 2 opsi snippet (chip kecil & kartu partner) + catatan pemasangan, agar tautan balik (backlink) dua arah tuntas.
+
+Verifikasi: eslint ✓, tsc --noEmit ✓, `bun run build` ✓ (Compiled successfully 37.2s, post-build standalone ✓); runtime: beranda 200 + footer memuat 6× pusatperizinan.com & 4× badge «Mitra Resmi» + 4× badge-check; /api/health ok (service muhdin.id, database ok).
+
+Stage Summary: dua anggota pilot terdaftar jujur (PENDING, verifikasi menyusul) dan terbukti lewat API; branding mitra resmi pusatperizinan.com kini tampil di footer (badge emas) dan halaman kemitraan (blok pembuka) dengan 3 bahasa + RTL; snippet resiprokal disiapkan untuk tim partner; lint+typecheck+build bersih; repo ter-push ke GitHub.

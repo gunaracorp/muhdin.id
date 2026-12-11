@@ -101,6 +101,11 @@ export const audit13Dict = {
         t4l: "Perputaran ekonomi ekosistem / tahun",
         t5v: "5+",
         t5l: "Provinsi ekspansi (multi-wilayah)",
+        officialBadge: "Mitra Resmi",
+        officialTitle: "Perizinan & Legalitas Resmi MUHDIN",
+        officialDesc:
+          "MUHDIN bermitra resmi dengan PT Top Konsultan Internasional (pusatperizinan.com) untuk seluruh kebutuhan perizinan anggota: pendirian badan usaha, izin PPIU/PIHK, akreditasi Kemenag, hingga pemeliharaan legalitas tahunan.",
+        officialCta: "Kunjungi pusatperizinan.com",
         legalTitle: "Basis Hukum Ekosistem",
         legalDesc:
           "Rujukan regulasi yang memayungi kemitraan \u2014 daftar lengkap & tautan resmi tersedia di Pusat Regulasi.",
@@ -533,6 +538,11 @@ export const audit13Dict = {
         t4l: "Ecosystem economic turnover / year",
         t5v: "5+",
         t5l: "Expansion provinces (multi-region)",
+        officialBadge: "Official Partner",
+        officialTitle: "MUHDIN's Official Licensing & Legalization Partner",
+        officialDesc:
+          "MUHDIN partners officially with PT Top Konsultan Internasional (pusatperizinan.com) for all member licensing needs: company establishment, PPIU/PIHK permits, Kemenag accreditation, and annual license maintenance.",
+        officialCta: "Visit pusatperizinan.com",
         legalTitle: "Legal Basis of the Ecosystem",
         legalDesc:
           "The regulations underpinning the partnership \u2014 the full list & official links are available at the Regulation Hub.",
@@ -962,6 +972,11 @@ export const audit13Dict = {
         t4l: "دورة اقتصاد المنظومة سنوياً",
         t5v: "+5",
         t5l: "مقاطعات التوسع (متعددة المناطق)",
+        officialBadge: "شريك رسمي",
+        officialTitle: "الشريك الرسمي للترخيص والتأسيس في مؤدّين",
+        officialDesc:
+          "تتعاون مؤدّين رسمياً مع شركة PT Top Konsultan Internasional (pusatperizinan.com) لجميع احتياجات ترخيص الأعضاء: تأسيس الكيانات، تصاريح PPIU/PIHK، اعتماد وزارة الحج والعمرة، وتجديد التراخيص السنوية.",
+        officialCta: "زيارة pusatperizinan.com",
         legalTitle: "الأساس القانوني للمنظومة",
         legalDesc:
           "اللوائح التي تحكم الشراكة \u2014 القائمة الكاملة والروابط الرسمية متاحة في مركز اللوائح.",

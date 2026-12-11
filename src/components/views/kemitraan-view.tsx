@@ -71,6 +71,34 @@ export function KemitraanView() {
 
       <section aria-label={t("audit13.kemitraan.hero.title")} className="py-12">
         <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+          {/* 0. MITRA RESMI — PT Top Konsultan Internasional (pusatperizinan.com)
+           * Task 50: mitra perizinan & legalitas resmi MUHDIN — badge emas,
+           * tautan saling menghubungkan (interconnecting), RTL & dark-mode aman. */}
+          <div className="relative overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/15 via-card to-card p-6 shadow-sm sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#3d2b00]">
+                <Icon name="badge-check" className="h-3.5 w-3.5" aria-hidden />
+                {t("audit13.kemitraan.officialBadge")}
+              </span>
+              <span dir="ltr" className="text-sm font-extrabold text-foreground/90">
+                PT Top Konsultan Internasional
+              </span>
+            </div>
+            <h3 className="mt-3 text-lg font-extrabold sm:text-xl">{t("audit13.kemitraan.officialTitle")}</h3>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/80">
+              {t("audit13.kemitraan.officialDesc")}
+            </p>
+            <a
+              href="https://pusatperizinan.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-[#3d2b00] transition-opacity hover:opacity-90"
+            >
+              <span dir="ltr">{t("audit13.kemitraan.officialCta")}</span>
+              <Icon name="external-link" className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
+
           {/* 1. Empat pilar kemitraan */}
           <TrustSection icon="handshake" title={t("audit13.kemitraan.partnerTitle")} desc={t("audit13.kemitraan.partnerDesc")}>
             <div className="grid gap-4 sm:grid-cols-2">

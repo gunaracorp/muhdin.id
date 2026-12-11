@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.4.4 «REGISTRI PPIU LENGKAP: 2.570 NAMA DI DROPDOWN»
+# 🕋 MUHDIN.ID — v15.5.0 «MITRA RESMI & PILOT PROJECT»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -15,6 +15,8 @@
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **v15.5.0 «MITRA RESMI & PILOT PROJECT»** — dua pemberkasan resmi: (1) **Interconnecting pusatperizinan.com**: chip footer naik kelas jadi chip **MITRA RESMI** (badge emas + ikon badge-check) di dua titik, halaman [kemitraan](#/kemitraan) kini membuka blok **Mitra Resmi — Perizinan & Legalitas** untuk PT Top Konsultan Internasional (tautan langsung pusatperizinan.com, 3 bahasa + RTL aman), dan snippet tautan resiprokal untuk tim pusatperizinan.com tersedia di [Snippet-Link-Mitra-MUHDIN-untuk-pusatperizinan.html](download/Snippet-Link-Mitra-MUHDIN-untuk-pusatperizinan.html) agar interconnecting dua arah tuntas. (2) **Anggota pilot project**: `scripts/seed-pilot-ppi-u.mts` mendaftarkan **PT ASAFEER INDONESIA** (PPIU rekan pengurus — baris Direktori lama dinormalisasi jadi pilot, kota/telepon/email otomatis terisi) dan **SOLUSI INDONESIA** (pilot project member) dengan status **PENDING yang jujur** — data izin menyusul verifikasi tim, tidak ada yang dikarang.
 
 > **Aturan Dua Domain (berlaku sejak v15.4.3)** — satu asosiasi, dua pintu:
 >
