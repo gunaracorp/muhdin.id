@@ -73,6 +73,9 @@ node_modules/
 
 # Database lokal (runtime, berisi hash password — jangan pernah ke GitHub)
 /db/
+# v15.4.3 — DB hasil `bun run setup`/runtime juga bisa muncul di prisma/db/
+# (resolusi URL file: Prisma relatif folder schema) — sama-sama larangan.
+/prisma/db/
 .merge-v11/
 src/generated/
 .merge-v6/

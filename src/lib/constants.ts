@@ -26,7 +26,9 @@ export const BRAND = {
 
 // ====== SEO (Task 19 / R-057) — URL kanonik untuk metadata, sitemap & JSON-LD ======
 // Digunakan halaman landing SSR (/paket/[slug], /artikel/[slug]) dan og route.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://muhdin.web.id";
+// v15.4.3 «DUA DOMAIN» — domain publik adalah muhdin.id; muhdin.web.id khusus
+// sistem internal (CMS, brankas, surat @muhdin.web.id). Jangan menukar.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://muhdin.id";
 
 // ====== COUNTER PENDAFTAR GRATIS (Task 44 → 52; promo "200 anggota pertama" dihapus) ======
 // Kuota promo live: dihitung dari pendaftar valid (status != REJECTED) di DB

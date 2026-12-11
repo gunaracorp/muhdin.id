@@ -2024,7 +2024,7 @@ export function AdminSecurityCard() {
           <h3 className="font-bold leading-tight">Keamanan Akun</h3>
           <p className="text-xs text-muted-foreground">
             Ganti password bawaan (lihat <code className="font-mono">prisma/seed.ts</code>) segera setelah situs
-            go-live di muhdin.web.id. Perangkat lain akan otomatis dikeluarkan.
+            go-live di muhdin.id. Perangkat lain akan otomatis dikeluarkan.
           </p>
         </div>
       </div>

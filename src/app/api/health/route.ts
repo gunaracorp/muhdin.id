@@ -29,7 +29,10 @@ export async function GET() {
 
   const payload = {
     ok: dbOk,
-    service: "muhdin.web.id",
+    // v15.4.3 «DUA DOMAIN» — label ikut env (public portal: muhdin.id),
+    // default tetap domain internal karena endpoint ini dulunya alat
+    // verifikasi pasca-upload shared hosting (PANDUAN-SHARED-HOSTING.md).
+    service: (process.env.NEXT_PUBLIC_APP_URL || "https://muhdin.web.id").replace(/^https?:\/\//, ""),
     checks: {
       database: { ok: dbOk, latencyMs: dbLatencyMs, error: dbError },
     },

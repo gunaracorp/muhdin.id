@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.4.2 «BRANDING PERIZINAN: PT TOP KONSULTAN INTERNASIONAL»
+# 🕋 MUHDIN.ID — v15.4.3 «DUA DOMAIN: MUHDIN.ID PUBLIK · MUHDIN.WEB.ID INTERNAL»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -11,10 +11,21 @@
 *The Digital Home for Indonesia's Umrah & Hajj Ecosystem — From Indonesia to the Holy Land*
 *المنصة الرقمية لمنظومة العمرة والحج الإندونيسية — من إندونيسيا إلى الأرض المقدسة*
 
-*Terakhir diperbarui: 10 Desember 2026*
+*Terakhir diperbarui: 11 Desember 2026*
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **Aturan Dua Domain (berlaku sejak v15.4.3)** — satu asosiasi, dua pintu:
+>
+> | Domain | Peran | Isi |
+> |---|---|---|
+> | **MUHDIN.ID** | **Publik** — portal utama | Muka depan ekosistem untuk jamaah, calon anggota, mitra, dan masyarakat: pendaftaran (`/daftar`), direktori, paket ibadah, marketplace, akademi, Nusuk. Berjalan di Vercel (Prisma Postgres). Dipakai juga sebagai URL kanonik SEO, link lacak invoice/QR, dan target go-live. |
+> | **MUHDIN.WEB.ID** | **Sistem internal** | Jalur belakang untuk pengurus & sekretariat: CMS verifikasi keanggotaan, brankas cadangan, gudang berkas, panggung uji, mirror darurat (shared hosting), serta seluruh surat/kontak resmi internal (`*@muhdin.web.id`: admin, info, dpo, etik, security). |
+>
+> Keduanya satu kode yang sama (repo ini) dengan konfigurasi berbeda — lihat [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md). Email `*@muhdin.web.id` **tetap** dipakai untuk urusan internal; URL yang menghadap masyarakat (SEO, QR invoice, pesan go-live) mengarah ke **muhdin.id**.
+
+> **v15.4.3 «DUA DOMAIN»** — penamaan domain resmi diperjelas dan diberlakukan konsisten: fallback URL publik di kode (`SITE_URL` SEO/og di `src/lib/constants.ts`, link lacak pesanan di invoice PDF `#/pesanan`, dan teks keamanan akun admin «go-live») kini default ke **https://muhdin.id**, sedangkan **muhdin.web.id** dikhususkan sebagai sistem internal (CMS/brankas/surat). `.env.example` diperbarui dengan komentar aturan dua domain agar operator tidak salah arah.
 
 > **v15.4.2 «BRANDING PERIZINAN»** — chip footer «Bangga Buatan Indonesia» diganti chip **Perizinan oleh PT Top Konsultan Internasional · pusatperizinan.com** (tautan resmi ke pusatperizinan.com) di dua titik: signature panel developer & bar bawah footer. Tersedia 3 bahasa (ID/EN/AR — «Perizinan oleh» / «Licensing by» / «الترخيص عبر»), RTL aman (nama PT & domain terkunci dir=ltr), ikon timbangan, dan tooltip lengkap — mitra pengurusan legalitas & licensing MUHDIN kini tampil resmi di portal.
 >

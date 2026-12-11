@@ -65,7 +65,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ number: str
         paymentMethod: invoice.order.paymentProvider,
         paymentProvider: invoice.order.paymentRef ? invoice.order.paymentRef : undefined,
       },
-      trackUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://muhdin.web.id"}/#/pesanan?no=${invoice.order.number}`,
+      trackUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://muhdin.id"}/#/pesanan?no=${invoice.order.number}`,
     });
 
     return new NextResponse(pdf as BodyInit, {

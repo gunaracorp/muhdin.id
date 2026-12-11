@@ -2701,3 +2701,25 @@ Work Log:
 - package.json 15.4.1→15.4.2; README: judul rilis + paragraf v15.4.2 + tanggal 10 Desember 2026
 
 Stage Summary: footer menampilkan branding mitra perizinan resmi PT Top Konsultan Internasional (pusatperizinan.com) di dua titik, 3 bahasa, RTL aman, typecheck bersih, ter-push ke GitHub.
+
+## Task ID 48 — v15.4.3 «DUA DOMAIN»: MUHDIN.ID Publik · MUHDIN.WEB.ID Internal + Audit Bug Penuh
+Tanggal: 2026-12-11
+
+Instruksi owner: ambil repo terbaru dari GitHub, update README agar tegas — MUHDIN.ID untuk publik, MUHDIN.WEB.ID untuk sistem internal; install di sandbox; check & fix semua bug yang ada; lalu push.
+
+Perubahan «Dua Domain»:
+- README: blok **Aturan Dua Domain** (tabel peran: MUHDIN.ID = portal publik jamaah/mitra di Vercel — pendaftaran, direktori, paket, marketplace; MUHDIN.WEB.ID = sistem internal — CMS verifikasi, brankas cadangan, gudang, panggung uji, surat `*@muhdin.web.id`); judul + paragraf rilis v15.4.3; tanggal 11 Desember 2026.
+- `src/lib/constants.ts`: fallback `SITE_URL` (SEO/og kanonik) → `https://muhdin.id` + komentar aturan.
+- `src/app/api/invoices/[number]/route.ts`: fallback link lacak pesanan di invoice PDF/QR → `https://muhdin.id`.
+- `src/components/admin/admin-sections.tsx`: teks keamanan akun «go-live di muhdin.id».
+- `src/app/api/health/route.ts`: label `service` tidak lagi di-hardcode — ikut `NEXT_PUBLIC_APP_URL` dengan default domain internal (endpoint lahir sebagai alat verifikasi shared hosting).
+- `.env.example`: komentar aturan dua domain + contoh `NEXT_PUBLIC_APP_URL=https://muhdin.id`.
+- package.json 15.4.2→15.4.3.
+
+Audit bug penuh (clone segar + bootstrap dari nol):
+- `bun install` (955 paket) → `bun run setup` bootstrap SQLite + seed demo.
+- `bun run lint` (eslint) → 0 error. `bun run typecheck` (tsc --noEmit) → 0 error. `bun run build` (prisma generate + next build + post-build standalone) → sukses, seluruh route ter-generate.
+- Runtime: /api/health 200 (database ok, latency 3–7 ms), beranda 200; /api/members/search menemukan anggota demo; POST /api/applications sukses buat tiket (lalu dihapus dari DB — data uji dibersihkan); verifikasi pasca-fix: /api/health kini melapor `service: "muhdin.id"` sesuai env.
+- Catatan kejujuran: `bun run setup` pertama menyisakan keanehan dua file SQLite (`prisma/db/custom.db` berisi data — resolusi URL file: Prisma relatif folder schema; `db/custom.db` 0 byte decoy) — perilaku lama sejak Task 45, TIDAK diubah di rilis ini (berisiko ke konvensi deploy yang sudah teruji); `db.ts` self-healing + guard setup-db mengarah ke file yang benar secara efektif.
+
+Stage Summary: aturan dua domain kini tertulis resmi di README dan diberlakukan di kode (fallback URL publik → muhdin.id, internal → muhdin.web.id); audit penuh lint+typecheck+build+runtime bersih tanpa bug baru; repo ter-push ke GitHub.
