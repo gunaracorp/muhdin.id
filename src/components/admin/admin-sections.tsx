@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ImportCsvButton } from "@/components/admin/import-csv-button";
 import { apiGet, apiSend, formatDate, formatDateTime, maskKey, timeAgo, withPort } from "@/lib/client-api";
 import { Icon } from "@/components/site/icon";
+import { Flag } from "@/components/site/flags";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -2153,9 +2154,10 @@ const TRANSLATOR_ENTITY_LABELS: Record<string, string> = {
   SiteSetting: "Pengaturan Situs",
 };
 
-const TRANSLATOR_LOCALES: { code: TranslatorLocale; name: string; flag: string; aria: string }[] = [
-  { code: "en", name: "English", flag: "🇬🇧", aria: "Inggris" },
-  { code: "ar", name: "العربية", flag: "🇸🇦", aria: "Arab" },
+// v15.6.0 — bendera SVG inline (emoji bendera tidak dirender di Windows/sebagian Android)
+const TRANSLATOR_LOCALES: { code: TranslatorLocale; name: string; aria: string }[] = [
+  { code: "en", name: "English", aria: "Inggris" },
+  { code: "ar", name: "العربية", aria: "Arab" },
 ];
 
 /** Persen cakupan 0-100 (total 0 dianggap lengkap). */
@@ -2360,8 +2362,8 @@ export function AdminTranslator() {
               return (
                 <section key={l.code} aria-label={`Cakupan terjemahan ${l.name}`} className="rounded-2xl border bg-card p-5 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <span className="h-10 w-10 rounded-xl bg-muted/60 grid place-items-center text-2xl shrink-0" aria-hidden>
-                      {l.flag}
+                    <span className="h-10 w-10 rounded-xl bg-muted/60 grid place-items-center shrink-0" aria-hidden>
+                      <Flag code={l.code} size={26} shape="square" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="font-bold leading-tight">{l.name}</h3>

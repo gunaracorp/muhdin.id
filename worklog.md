@@ -2768,3 +2768,29 @@ Branding & interconnecting pusatperizinan.com:
 Verifikasi: eslint ✓, tsc --noEmit ✓, `bun run build` ✓ (Compiled successfully 37.2s, post-build standalone ✓); runtime: beranda 200 + footer memuat 6× pusatperizinan.com & 4× badge «Mitra Resmi» + 4× badge-check; /api/health ok (service muhdin.id, database ok).
 
 Stage Summary: dua anggota pilot terdaftar jujur (PENDING, verifikasi menyusul) dan terbukti lewat API; branding mitra resmi pusatperizinan.com kini tampil di footer (badge emas) dan halaman kemitraan (blok pembuka) dengan 3 bahasa + RTL; snippet resiprokal disiapkan untuk tim partner; lint+typecheck+build bersih; repo ter-push ke GitHub.
+
+
+## Task ID 53 — v15.6.0 «Bendera SVG — Switcher Bahasa Terlihat di Semua Device»
+Tanggal: 2026-12-12
+
+Instruksi owner: perbaiki semua bug; ganti pemilih bahasa berbasis bendera agar TERLIHAT di mobile web & semua device (emoji bendera tidak dirender di Windows/sebagian Android), tampil di beranda, dan tampil keren.
+
+Akar masalah (bug utama):
+- Emoji bendera 🇺🇦-gaya (🇮🇩🇬🇧🇸🇦) TIDAK punya glyph di Windows (Chrome/Edge/Firefox menampilkan kode "ID"/"GB"/"SA") dan sebagian Android → pengguna melihat huruf, bukan bendera.
+- LocaleSwitcher hanya dirender di breakpoint `xl:` (≥1280 px); di mobile ia tersembunyi di dalam Sheet → beranda mobile tanpa switcher bahasa yang terlihat.
+- FAB melayang (WhatsApp + AI concierge) memakai z-[60] sehingga MENUTUPI konten Sheet/diálogo (z-50) — bendera العربية di menu mobile tertutup tombol WA.
+
+Perbaikan & fitur:
+- `src/components/site/flags.tsx` (BARU): bendera SVG inline vektor murni digambar dari konstruksi resmi — FlagID (merah-putih), FlagGB (Union Jack: St George cross + counterchange St Andrew/St Patrick, clipPath unik via useId agar aman multi-instansi), FlagSA (hijau lamu + kaligrafi syahada bergaya + pedang, disederhanakan agar terbaca 16–44 px). Komponen `Flag` (chip bulat/square + ring inset) — tampil identik tajam di semua device/DPI, tanpa request jaringan, bebas masalah font emoji.
+- `src/components/site/locale-switcher.tsx` (REDESIGN): 3 varian — desktop (pill bendera + dropdown kaya: bendera 26 px + nama asli + subnama EN + ceklis emas), mobile (grid 3 kartu bendera 40 px, label pendek "Indonesia/English/العربية" anti-terpotong 320 px, kartu aktif ring emas), **compact** (BARU: bar 3 bendera bulat satu-klik, aktif ring-gold glow, nonaktif opacity-60 + hover zoom — dipakai navbar & footer).
+- `src/components/site/navbar.tsx`: bar compact `xl:hidden` di baris atas → beranda mobile/tablet kini SELALU memperlihatkan 3 bendera tanpa membuka menu.
+- `src/components/site/footer.tsx`: bar compact onDark di bar bawah (berdampingan BackToTop) → switcher juga terlihat di dasar semua halaman.
+- `src/components/site/wa-fab.tsx` + `ai-concierge.tsx`: z-[60] → z-40 (di bawah Sheet/Dialog z-50, tetap di atas konten) — bendera menu mobile tidak lagi tertutup FAB.
+- Emoji bendera dibersihkan total: `i18n/index.tsx` (field `flag` dihapus dari LOCALES), panel admin translator (`admin-sections.tsx` → Flag square), `darurat-view.tsx` (eyebrow 🇮🇩 → "RI").
+
+Verifikasi:
+- eslint ✓, tsc --noEmit ✓, `bun run build` ✓ (exit 0, standalone post-build ✓).
+- Runtime browser (Playwright): beranda mobile 375 px — 3 bendera bulat tampak di navbar atas beranda, aktif ring-gold; klik bendera EN → html lang=en + cookie muhdin-locale=en; klik SA → lang=ar dir=rtl + layout bercermin; dropdown desktop menampilkan 3 bendera + nama asli; footer onDark tampak; menu mobile: label utuh + FAB tidak menutup bendera lagi; console & page error bersih.
+- 500 pada /api/articles & /api/settings di sandbox HANYA karena DATABASE_URL tidak diset di sandbox (fail JSON rapi 500 oleh try/catch — perilaku benar; produksi menyediakan DB).
+
+Stage Summary: switcher bahasa berbendera SVG kini TERLIHAT DI SEMUA DEVICE (navbar beranda mobile + footer + menu mobile + dropdown desktop), satu klik langsung ganti bahasa, RTL aman; emoji bendera yang tak dirender Windows/Android dihapus dari seluruh UI; bug z-index FAB menutupi menu mobile diperbaiki; lint+typecheck+build bersih; repo ter-push ke GitHub.

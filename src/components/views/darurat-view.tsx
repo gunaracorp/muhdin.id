@@ -418,7 +418,7 @@ export function DaruratView() {
           <div>
             <SectionHeading
               align="left"
-              eyebrow="🇮🇩"
+              eyebrow="RI"
               title={t("darurat.rep.title")}
               subtitle={t("darurat.rep.desc")}
             />

@@ -13,10 +13,12 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 
 export type Locale = "id" | "en" | "ar";
 
-export const LOCALES: { code: Locale; native: string; flag: string; dir: "ltr" | "rtl" }[] = [
-  { code: "id", native: "Bahasa Indonesia", flag: "🇮🇩", dir: "ltr" },
-  { code: "en", native: "English", flag: "🇬🇧", dir: "ltr" },
-  { code: "ar", native: "العربية", flag: "🇸🇦", dir: "rtl" },
+// v15.6.0 — bendera bukan lagi emoji (tidak dirender di Windows/sebagian
+// Android); bendera SVG per locale ada di components/site/flags.tsx (Flag).
+export const LOCALES: { code: Locale; native: string; dir: "ltr" | "rtl" }[] = [
+  { code: "id", native: "Bahasa Indonesia", dir: "ltr" },
+  { code: "en", native: "English", dir: "ltr" },
+  { code: "ar", native: "العربية", dir: "rtl" },
 ];
 
 const COOKIE_KEY = "muhdin-locale";

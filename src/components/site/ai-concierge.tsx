@@ -341,7 +341,7 @@ export function SahabatMuhdin() {
         aria-label={open ? c.closeAria : c.openAria}
         aria-expanded={open}
         className={cn(
-          "group fixed bottom-24 end-5 z-[60] flex items-center gap-0 rounded-full text-white shadow-[0_12px_32px_-8px_oklch(0.55_0.13_75/0.55)] transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2",
+          "group fixed bottom-24 end-5 z-40 flex items-center gap-0 rounded-full text-white shadow-[0_12px_32px_-8px_oklch(0.55_0.13_75/0.55)] transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2",
           open ? "bg-forest" : "bg-gradient-to-br from-gold-deep to-primary hover:shadow-[0_18px_40px_-10px_oklch(0.55_0.13_75/0.65)]"
         )}
       >

@@ -24,7 +24,7 @@ export function WaFab() {
       rel="noopener noreferrer"
       title={`WhatsApp ${BRAND.whatsappDisplay}`}
       aria-label={`${t("common.ariaWaFab")} — ${BRAND.whatsappDisplay}`}
-      className="group fixed bottom-5 end-5 z-[60] flex items-center gap-0 rounded-full bg-primary text-white shadow-[0_12px_32px_-8px_oklch(0.51_0.125_158/0.65)] transition-all duration-300 hover:-translate-y-1 hover:bg-forest hover:shadow-[0_18px_40px_-10px_oklch(0.34_0.088_163/0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+      className="group fixed bottom-5 end-5 z-40 flex items-center gap-0 rounded-full bg-primary text-white shadow-[0_12px_32px_-8px_oklch(0.51_0.125_158/0.65)] transition-all duration-300 hover:-translate-y-1 hover:bg-forest hover:shadow-[0_18px_40px_-10px_oklch(0.34_0.088_163/0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
       {/* Denyut hijau "online" — telinga admin selalu menyala */}
       <span className="absolute -top-0.5 -end-0.5 flex h-3.5 w-3.5" aria-hidden>

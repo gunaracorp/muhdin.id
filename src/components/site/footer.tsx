@@ -28,6 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiGet, apiSend } from "@/lib/client-api";
 import { MuhdinBrand } from "@/components/site/logo";
 import { Icon } from "@/components/site/icon";
+import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { BRAND } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -797,7 +798,11 @@ export function Footer() {
                 </button>
               ))}
             </nav>
-            <BackToTop label={t("footer.backTop")} />
+            {/* v15.6.0 — switcher bahasa bendera juga di footer (onDark) */}
+            <div className="flex items-center gap-3">
+              <LocaleSwitcher variant="compact" onDark />
+              <BackToTop label={t("footer.backTop")} />
+            </div>
           </div>
           <div className="flex flex-col items-center justify-between gap-3 text-xs text-emerald-100/60 sm:flex-row">
             <p className="text-center sm:text-start">

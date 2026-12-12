@@ -260,6 +260,13 @@ export function Navbar() {
             </Button>
           </div>
 
+          {/* v15.6.0 — switcher bahasa bendera SELALU TERLIHAT di < xl:
+              beranda mobile/tablet memperlihatkan 3 bendera bulat tanpa
+              harus membuka menu; ≥ xl memakai LocaleSwitcher dropdown penuh. */}
+          <div className="xl:hidden">
+            <LocaleSwitcher variant="compact" />
+          </div>
+
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="xl:hidden" aria-label={t("navbar.aria.menu")}>
