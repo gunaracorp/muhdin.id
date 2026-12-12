@@ -1,8 +1,15 @@
-# 🏠🏠 PANDUAN DUA RUMAH — MUHDIN (Vercel + Shared Hosting muhdin.id)
+# 🏠🏠 PANDUAN DUA RUMAH — MUHDIN (Vercel `muhdin.id` + Shared Hosting `muhdin.web.id`)
 
 > Ditulis untuk pemula — tanpa istilah rumit. Satu prinsip:
 > **Vercel itu "rumah depan" (toko buka untuk umum), shared hosting itu "rumah belakang"
 > (gudang, brankas, kantor surat, dan ruang latihan).** Dua-duanya dipakai, tidak ada yang nganggur.
+>
+> 🧭 **Kaidah Dua Domain (v15.4.3, ditegaskan pemilik pada v15.6.1)** — satu asosiasi, dua pintu:
+> **`muhdin.id` = PUBLIK** (portal yang menghadap jamaah & masyarakat — SEO, QR, go-live),
+> **`muhdin.web.id` = SISTEM INTERNAL** (brankas, surat kantor `*@muhdin.web.id`, gudang, mirror,
+> panggung uji). Dokumen ini sudah disesuaikan: SEMUA alamat di bawah memakai domain internal
+> untuk fungsi internal. *(Catatan operator: jika akun cPanel kamu terikat host/domain lain,
+> sesuaikan `FTP_HOST` — prinsipnya tidak berubah: aset internal berdiam di domain internal.)*
 
 ---
 
@@ -11,7 +18,9 @@
 ```
                             Pengunjung & Anggota
                                      │
-                    https://muhdin.id  (domain utama)
+       https://muhdin.id  (domain PUBLIK)   https://muhdin.web.id  (INTERNAL)
+                    │                              │
+                    └──────────────┬───────────────┘
                                      │
         ┌────────────────────────────┴────────────────────────────┐
         │              RUMAH DEPAN — VERCEL (portal utama)        │
@@ -21,9 +30,9 @@
                         │  setiap malam otomatis      │  email notifikasi
                         ▼                             ▼
         ┌───────────────────────────────────────────────────────────┐
-        │           RUMAH BELAKANG — SHARED HOSTING (cPanel)        │
+        │           RUMAH BELAKANG — SHARED HOSTING (cPanel, domain internal muhdin.web.id)        │
         │  1. BRANKAS CADANGAN : snapshot database harian via FTP   │
-        │  2. SURAT KANTOR     : email resmi @muhdin.id             │
+        │  2. SURAT KANTOR     : email resmi @muhdin.web.id         │
         │  3. GUDANG BERKAS    : galeri, dokumen PDF, sertifikat    │
         │  4. MIRROR DARURAT   : salinan statis portal (read-only)  │
         │  5. PANGGUNG UJI     : tempat mencoba fitur baru dulu     │
@@ -45,7 +54,7 @@
 | # | Fungsi di shared hosting | Status | Berguna untuk |
 |---|---|---|---|
 | 1 | **Brankas Cadangan** — snapshot database tiap malam | ✅ KODE SUDAH JADI (lihat Bagian 3) | Kalau database hilang/rusak/hack → pulihkan 1 perintah |
-| 2 | **Surat Kantor** — email resmi `sekretariat@muhdin.id` dst. | 📝 Langkah 10 menit (Bagian 4) | Kredibilitas asosiasi + notifikasi portal gratis |
+| 2 | **Surat Kantor** — email resmi `sekretariat@muhdin.web.id` dst. | 📝 Langkah 10 menit (Bagian 4) | Kredibilitas asosiasi + notifikasi portal gratis |
 | 3 | **Gudang Berkas** — galeri/PDF/sertifikat | 📝 Pakai File Manager saja | Hemat bandwidth portal; arsip tak ternilai hilang |
 | 4 | **Mirror Darurat** — salinan statis portal | ✅ Jalur C sudah ada (`PANDUAN-SHARED-HOSTING.md`) | Kalau Vercel/jaringan US down, anggota tetap lihat info |
 | 5 | **Panggung Uji** — coba fitur baru sebelum tayang | 📝 Pakai preview URL Vercel atau folder `/beta` | Aman eksperimen tanpa risiko produksi |
@@ -64,7 +73,7 @@ Yang sudah ada di repo:
 ### Langkah sekali pasang:
 
 1. **cPanel → FTP Accounts → Add FTP Account** — buat akun khusus, contoh:
-   - Login: `brankas@muhdin.id`, password kuat, Directory: `/backups-brankas`
+   - Login: `brankas@muhdin.web.id`, password kuat, Directory: `/backups-brankas`
 2. **cPanel → File Manager** — buat folder `backups-brankas` di dalam `public_html`
    *(agar FTP sanggup menjangkau; lihat catatan keamanan di bawah)*, lalu salin isi
    `shared-hosting/brankas-cadangan/.htaccess` (dari repo) ke folder itu.
@@ -74,8 +83,8 @@ Yang sudah ada di repo:
    | Nama secret | Isinya (contoh bentuk) |
    |---|---|
    | `MUHDIN_DATABASE_URL` | URL Prisma Postgres kamu: `postgres://…db.prisma.io:5432/postgres?sslmode=require` |
-   | `FTP_HOST` | `muhdin.id` (biasanya sama dengan domain, tanpa `ftp://`) |
-   | `FTP_USER` | `brankas@muhdin.id` |
+   | `FTP_HOST` | `muhdin.web.id` (host cPanel domain internal — tanpa `ftp://`) |
+   | `FTP_USER` | `brankas@muhdin.web.id` |
    | `FTP_PASS` | kata sandi FTP tadi |
    | `FTP_REMOTE_DIR` | `/backups-brankas` |
 
@@ -94,23 +103,23 @@ DATABASE_URL="postgres://…database-baru…" node scripts/restore-snapshot.mjs 
 
 ---
 
-## 4. SURAT KANTOR — Email Resmi @muhdin.id (10 menit, manfaat langsung)
+## 4. SURAT KANTOR — Email Resmi @muhdin.web.id (10 menit, manfaat langsung)
 
 1. **cPanel → Email Accounts → Create** — buat minimal:
-   - `sekretariat@muhdin.id` (surat resmi asosiasi)
-   - `verifikasi@muhdin.id` (tim penerima pendaftaran anggota)
-   - `bantuan@muhdin.id` (layanan anggota)
+   - `sekretariat@muhdin.web.id` (surat resmi asosiasi)
+   - `verifikasi@muhdin.web.id` (tim penerima pendaftaran anggota)
+   - `bantuan@muhdin.web.id` (layanan anggota)
 2. Surat dari domain sendiri **tidak masuk spam seperti alamat pribadi** — ini alat kredibilitas
    termurah yang kamu punya.
 3. **Bonus genius**: portal MUHDIN punya fitur notifikasi email (CMS → Notifikasi).
    Isi di cPanel/`.env` portal:
    ```
-   SMTP_HOST=mail.muhdin.id
+   SMTP_HOST=mail.muhdin.web.id
    SMTP_PORT=465
-   SMTP_USER=verifikasi@muhdin.id
+   SMTP_USER=verifikasi@muhdin.web.id
    SMTP_PASS=<kata sandi email tadi>
    SMTP_FROM_NAME=MUHDIN — Portal Asosiasi
-   NOTIFY_EMAIL_TO=verifikasi@muhdin.id
+   NOTIFY_EMAIL_TO=verifikasi@muhdin.web.id
    ```
    → shared hostingmu langsung berprofesi jadi **kantor pos portal**: setiap ada pendaftar baru,
    verifikator dapat surat otomatis. Tanpa biaya tambahan apa pun.
@@ -135,7 +144,7 @@ Jalur C yang sudah ada (`bun run hosting:build` + `hosting:pack`) menghasilkan v
 statis + backend PHP — pas untuk **informasi yang harus selalu terbaca**: profil, pengurus,
 layanan, direktori anggota.
 
-- Pasang di subdomain, contoh **`mirror.muhdin.id`** (cPanel → Domains → Create Subdomain).
+- Pasang di subdomain, contoh **`mirror.muhdin.web.id`** (domain internal) (cPanel → Domains → Create Subdomain).
 - Kalau suatu saat Vercel bermasalah, cukup arahkan `muhdin.id` sementara ke mirror —
   anggota tetap dilayani, tidak ada kepanikan.
 - Panduan lengkap ada di `PANDUAN-SHARED-HOSTING.md` (Jalur C).
@@ -149,7 +158,7 @@ Karena kamu sedang belajar bikin website, ini area bermainmu:
 1. **Cara paling aman**: setiap push GitHub, Vercel membuat **Preview URL** sendiri
    (mis. `muhdin-git-feature.vercel.app`) — coba dulu di sana, baru klik "Promote to Production".
 2. Folder `/beta` di shared hosting untuk eksperimen PHP/HTML sederhana.
-3. Aturan satu-satunya: **jangan pernah menguji langsung di muhdin.id produksi.**
+3. Aturan satu-satunya: **jangan pernah menguji langsung di `muhdin.id` (produksi publik)** — panggung uji ada di sisi internal.
 
 ---
 
@@ -167,9 +176,10 @@ Karena kamu sedang belajar bikin website, ini area bermainmu:
 
 | Alamat | Isinya | Rumah |
 |---|---|---|
-| `muhdin.id` + `www` | Portal utama (semua fitur hidup) | Vercel |
-| `mail.muhdin.id` | Surat resmi @muhdin.id | Shared hosting |
-| `mirror.muhdin.id` | Salinan statis darurat | Shared hosting |
+| `muhdin.id` + `www` | **PUBLIK** — portal utama (semua fitur hidup) | Vercel |
+| `muhdin.web.id` | **INTERNAL** — CMS verifikasi & panggung uji | Vercel (env internal) |
+| `mail.muhdin.web.id` | Surat resmi @muhdin.web.id | Shared hosting |
+| `mirror.muhdin.web.id` | Salinan statis darurat | Shared hosting |
 | `/backups-brankas` | Brankas snapshot (tertutup dari internet) | Shared hosting |
 | `/berkas` | Gudang galeri & dokumen | Shared hosting |
 
@@ -177,11 +187,11 @@ Karena kamu sedang belajar bikin website, ini area bermainmu:
 
 ## 10. Checklist Pemula (Urut Mengerjakan)
 
-- [ ] Buat akun FTP `brankas@muhdin.id` + folder `backups-brankas` + salin `.htaccess`
+- [ ] Buat akun FTP `brankas@muhdin.web.id` + folder `backups-brankas` + salin `.htaccess`
 - [ ] Isi 5 secrets di GitHub → jalankan workflow sekali → cek berkas masuk cPanel
 - [ ] Buat 3 email resmi → pasang SMTP di notifikasi portal
 - [ ] Buat folder `berkas/` dan mulai arsipkan dokumen organisasi
-- [ ] (Nanti, tak buru-buru) pasang mirror statis di `mirror.muhdin.id`
+- [ ] (Nanti, tak buru-buru) pasang mirror statis di `mirror.muhdin.web.id`
 - [ ] (Nanti) import sekali `.sql` ke PostgreSQL cPanel sebagai arsip kedua
 - [ ] Kalender: tiap tanggal 1 unduh 1 snapshot ke laptop Ketum & Sekjen
 

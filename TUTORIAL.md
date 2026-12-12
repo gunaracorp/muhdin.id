@@ -367,7 +367,7 @@ bun run build
 node .next/standalone/server.js        # PORT=3000 default
 # env produksi minimal:
 #   DATABASE_URL=postgres://…   (Postgres, lihat §7.3)
-#   NEXT_PUBLIC_SITE_URL=https://muhdin.web.id
+#   NEXT_PUBLIC_SITE_URL=https://muhdin.id   (portal publik; muhdin.web.id khusus internal)
 #   SMTP_* / WA token (lihat CMS → Pengaturan, tersimpan di DB)
 ```
 

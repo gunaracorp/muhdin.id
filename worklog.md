@@ -1,3 +1,146 @@
+# 📚 WORKLOG — MUHDIN.ID (jurnal kronologis)
+
+> Entri terlama di atas, terbaru di dasar. Isi setiap entri **tidak pernah diubah**
+> (sejarah utuh) — yang ditambah hanya Indeks Cepat ini (v15.6.1) dan entri baru.
+
+## Indeks Cepat — Seluruh Entri
+
+| Task | Versi | Tema |
+|---|---|---|
+| 1-b | — | Menulis dan menjalankan seed data lengkap MUHDIN |
+| 1-a, 2, 3, 4, 5, 6, 7 | — | Membangun Super Web App MUHDIN (muhdin.web.id) — portal publik + CMS lengkap dalam 1 route SPA |
+| 8, 9, 10 | — | Polish, lint final, dan verifikasi E2E dengan Agent Browser |
+| 11 | — | Memperbaiki console error hydration mismatch pada aria-controls Radix Sheet (radix-_R_* useI… |
+| 12-b | — | Membangun modul CMS Admin "Integrasi Nusuk" (UI) + wiring menu & kartu status dashboard |
+| 12-a | — | Membangun halaman publik "Nusuk Hub" (#/nusuk) + wiring navigasi + strip "Nusuk Live" di ber… |
+| 12 | — | Integrasi mendalam dengan Nusuk — backend engine, 8 API routes, seed, Nusuk Hub publik, modu… |
+| 13 | — | Agar MUHDIN bisa berjalan di shared hosting (cPanel Node.js/Passenger) + fitur pendukung go… |
+| 14-c | — | Migrasi i18n 3 bahasa (id/en/ar) untuk tutorial-view, news-view, contact-view, join-view + 4… |
+| 14-e | — | Membangun modul CMS Admin "Penerjemah Cerdas" (kelola terjemahan AI EN/AR konten database) +… |
+| 14-d | — | Migrasi i18n 3 bahasa (id/en/ar) untuk halaman publik "Nusuk Hub" — src/components/views/nus… |
+| 14-b | — | Migrasi i18n 3 bahasa (id/en/ar) untuk ecosystem-view, journey-view, members-view, about-vie… |
+| 14-a | — | Migrasi i18n 3 bahasa (id/en/ar) untuk home-view, navbar, footer, muhdin-app (LoadingSplash… |
+| 14-f | — | Menyambungkan parameter ?locale=en/ar ke 10 API publik GET agar konten database otomatis dik… |
+| 14 | — | Melengkapi yang kurang + aplikasi 3 bahasa (Indonesia/English/العربية RTL) + mesin terjemaha… |
+| 15 | — | "dark mode toggle, PWA offline, notifikasi WhatsApp, multi-admin — semua gaskeun" (4 fitur s… |
+| 16 | — | "masih banyak warna yang tidak matching / tidak terbaca (contoh bg putih tulisan putih) — ke… |
+| 17 | — | "bagaimana portal admin untuk pengurus anggota dan verifikator sudah kah dibuat semuanya" →… |
+| 18 | — | "tambahkan seluruh fitur2 yang belum ada" — fondasi schema/tipe/data + kontrak untuk subagen… |
+| 18-d | — | CMS Admin — Paket Kelengkapan MUHDIN: 6 section baru (Pengaduan, Pelanggan Berita, Galeri Ke… |
+| 18-b | — | Backend API Paket Kelengkapan MUHDIN — 11 route baru + 3 route diedit + lib ratelimit/audit… |
+| 18-c | — | Portal frontend baru — 5 halaman publik (Lacak, Galeri, Agenda, Unduhan, Lapor) + navbar/foo… |
+| 18 | — | Verifikasi E2E lintas hasil 18-b/18-c/18-d + perbaikan integrasi |
+| 19 | — | "tolong tambahkan Dewan Pimpinan Daerah Jawa Barat; PIC: Tn. H. Muhammad Lutfi Azmi +6281316… |
+| 20 | — | "developer by PT Digital Bisnis Manajemen ( digiman ) Support System JuraganWeb tapi buat fo… |
+| 21 | — | (a) Perbaiki hydration mismatch error di Footer; (b) permintaan klien via WA (Arif Rachman H… |
+| 22 | — | Pisahkan & siapkan PAKET UPLOAD SHARED HOSTING — user tinggal upload tanpa mikir file lain (… |
+| 23 | — | Riset situs resmi Nusuk (nusuk.sa) + Kementerian Hajj & Umrah KSA (haj.gov.sa), lalu sempurn… |
+| 23 | — | Beranda — tampilkan semua logo maskapai dunia yang melayani penerbangan ke Arab Saudi (permi… |
+| 28 | — | User kirim SUSUNAN PENGURUS MUHDIN resmi (Pembina/Penasehat/Ketua Umum/Sekjen/BEMDUM) + STRU… |
+| 29 | — | User minta tanam branding: "MUHDIN = ASOSIASI HAJI UMROH DIGITAL PERTAMA DI DUNIA", warisan… |
+| 29 | v2.0.0 | "bantu aku agar website ini full support di shared hosting tanpa ketergantungan node js" — M… |
+| 29-D | v2.0.0 | "Download workspace failed: Failed to fetch" — gagal unduh workspace; solusikan akses ke pak… |
+| 30-a | — | Rekonstruksi shared-hosting/api config.php+lib.php+nusuk.php |
+| 30-b-4 | — | Rekonstruksi routes-nusuk.php (8 endpoint integrasi Nusuk |
+| 30-b-1 | — | Rekonstruksi routes-auth.php (auth, users, audit, health, stats, settings, translations, wha… |
+| 30-b-3 | — | Rekonstruksi routes-directory.php (members, applications, messages, complaints, subscribers… |
+| 30-b-2 | — | Rekonstruksi routes-content.php (12 entitas konten + slug + download |
+| 30 | v3.0.0 | "buatkan readme terbaik yang pernah ada di dunia ini sayang role activation full kan semua"… |
+| 31 | — | Laporan user "banyak yang tidak terbaca, aku jadinya pakai Vercel" → diagnosis akar masalah… |
+| 32 | — | "Pastikan semua link bisa di klik dan hidup" — audit & hidupkan seluruh link/CTA MUHDIN + se… |
+| 33-a | v2.0.0 | Dokumentasi DEPLOYMENT/DATABASE/SECURITY/CONTENT_GUIDE |
+| 33-d | — | Engine pendaftaran multi-step /daftar (17 peran dinamis |
+| 33-c | — | Halaman verifikasi publik + QR, privasi, syarat, dashboard anggota |
+| 33-b | — | Rebuild homepage MUHDIN INDONESIA (11 section + animasi |
+| 33 | — | MASTER REBUILD — MUHDIN INDONESIA Trusted Pilgrim Ecosystem (37 role, 14 fase) — integrasi +… |
+| 34 | — | Sinkronisasi website dengan Whitepaper MUHDIN Edisi 1.0 (Sept 2026) — dokumen konsep yang di… |
+| 35 | — | Sinkron website dengan manifesto copy baru "MUHDIN INDONESIA — Trusted Pilgrim Ecosystem" (p… |
+| 35-b | — | Tanam branding wajib user "EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI" ke website |
+| 35-c | — | Audit link mati menyeluruh + dokumentasi alur data formulir (pertanyaan user |
+| 35-d | — | Bereskan error hydration mismatch (laporan user + dev overlay): ID Radix Navbar (tema & baha… |
+| 36 | — | Kampanye "DAFTAR DAN IURAN GRATIS — satu-satunya platform asosiasi yang menggratiskan pendaf… |
+| 36-b | — | Banner gambar promosi (WA/IG) bertema "DAFTAR & IURAN GRATIS" — perkuat kampanye Task 36 |
+| 37 | — | Halaman Susunan Pengurus MUHDIN (#/pengurus) — struktur organisasi bergaya asosiasi internas… |
+| 35-h | — | Investigasi & penanganan hydration mismatch "radix-_R_..." pada Navbar ThemeSwitcher/LocaleS… |
+| 38 | — | Konten lengkap + animasi bergaya Nusuk.sa di homepage (permintaan owner: "tambahkan beberapa… |
+| 39 | — | Fix final hydration mismatch "radix-_R_..." (laporan user ke-3) + tangani ChunkLoadError set… |
+| 40 | — | WhatsApp resmi 0811 1116 5165 + 3 kantor (Tasikmalaya, Cempaka Putih, Kwitang) + overhaul wa… |
+| 41 | — | Fix "Download workspace failed: Failed to fetch" |
+| 42 | — | Pulihkan workspace dari restore checkpoint sandbox + pastikan fix hydration hidup kembali |
+| 43 | — | Revisi arah pricing — harga ditampilkan (setara asosiasi lain) + promo khusus 100 anggota pe… |
+| 44 | — | Banner WA/IG baru "PROMO 200 ANGGOTA PERTAMA" + penghitung slot LIVE yang turun otomatis tia… |
+| 45 | — | Footer terbaik dunia — developer PT Digital Bisnis Manajemen (digiman.id) tampil sangat cool |
+| 46 | — | Perbesar tulisan "EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI" (permintaan owner |
+| 47 | — | Buka situs nusuk.sa & Kementerian Haji dan Umrah Saudi Arabia (haj.gov.sa), lalu masukkan se… |
+| 48 | — | Bangun dashboard mitra, admin, dan jama'ah — "keluarkan semua super idea brilliant, terapkan… |
+| 49 | — | Instruksi manajemen via WhatsApp — (1) ganti semua CTA "Daftar Sekarang" → "DAFTAR GRATIS";… |
+| 50 | — | Instruksi manajemen — ganti nama peran pendaftaran & opsi layanannya: "Penyedia Saudi" → Sya… |
+| 50-b | — | Pesan lanjutan manajemen (peta menu lengkap) — ganti seluruh MENU UTAMA navbar dengan strukt… |
+| 1 | — | Clone & install https://github.com/prabudanling/muhdin, jalankan & verifikasi |
+| 2 | — | Rebuild whitepaper MUHDIN 18 halaman (rebranding nama lama → Indonesia |
+| 3 | — | Rebranding global nama lama → INDONESIA sesuai pengesahan Kementerian Hukum dan HAM |
+| 4 | — | Kajian gap analysis hulu→hilir "halaman & layanan yang belum dibuat" (46 dewan pakar lintas… |
+| 5-d | — | Halaman Kalkulator+Widget — 2 view interaktif (kalkulator-view.tsx, widget-view.tsx) + 2 fil… |
+| 5-c | — | 3 halaman publik baru (PDP, Darurat, Sehat) + 3 file locale i18n |
+| 5-b-2 | — | Agent: frontend-styling-expert |
+| 5-b-1 | — | Agent: frontend-styling-expert |
+| 5 | — | P0 Quick Wins — 8 halaman "Infrastruktur Kepercayaan" (regulasi, transparansi, etik, pdp, da… |
+| 6 | — | Live Queue Engine — Sistem Pendaftaran Realtime "Papan Slot" (nomor urut otomatis + broadcas… |
+| 7 | — | Notifikasi otomatis formulir publik → 2 email sekretariat (asosiasi.muhdin@gmail.com & muhdi… |
+| 8 | — | Settingan final notifikasi — 2 email sekretariat (muhdin.indonesia@gmail.com & asosiasi.muhd… |
+| 1 | v3.1.0 | Clone & install https://github.com/prabudanling/muhdin ke /home/z/my-project, verifikasi pen… |
+| 3 | — | Permintaan owner "jangan pelit buatkan halaman sendiri-sendiri setiap ada layanan dan lain l… |
+| 1 | — | Install repo github.com/gunaracorp/muhdin ke sandbox dan maksimalkan semua fitur |
+| 2 | — | Bangun 3 fitur lengkap (Marketplace Paket + Forum Jamaah + Kartu Jamaah QR) — skala Lengkap… |
+| 6 | — | Hapus section "GRATIS. UNTUK SEMUA ANGGOTA" dari beranda (permintaan user |
+| 7 | — | Bangun ekosistem hulu-hilir jasa haji & umrah — fitur yang tidak dimiliki kompetitor, fokus… |
+| 8 | — | Hapus pesan "PROMO 200 ANGGOTA PERTAMA — pendaftaran & iuran tahun pertama GRATIS" (posisi o… |
+| 9 | — | v7.0 "PINDAI IZIN 360°" — input NIB/izin/nama → dossier kelengkapan BPW/PPIU/PIHK otomatis +… |
+| 10 | — | "+6281222345856 ganti semua whatsapp pakai official muhdin ini nomornya" — seluruh kanal Wha… |
+| 11 | v11.1.0 | "tolong push ke main github ghp_…" — simpan kerja sesi ini ke GitHub |
+| 12 | v11.1.0 | "GABUNG — merge dua garis (kerja integrasi besar, fitur keduanya hidup)" |
+| 13 | v12.0.0 | GABUNG |
+| 14 | v12.0.0 | "sekarang push ke github dan updated" |
+| 15 | v12.1.0 | GOD MODE |
+| 16 | v12.2.0 | 99 ROADMAP |
+| 17 | v12.3.0 | AMANAH |
+| 18 | v12.4.0 | LUNAS |
+| 19 | v12.5.0 | SINERGI |
+| 20 | v13.0.0 | GERBANG |
+| 21 | — | "di formulir profile PPIU dan PIHK formulirnya nomor izin selalu nomor pertama setelah itu b… |
+| 22 | — | "isi data PPIU & PIHK terlengkap, sumber Play Store 'Satu Haji'; di form PPIU cukup masukkan… |
+| 23 | — | "tambah 201 perusahaan lagi" (lanjutan registri PPIU/PIHK Task 22 |
+| 24 | — | "lanjutkan panen sumber resmi berikutnya (daftar PIHK Kemenag lengkap 88 baris dengan telepo… |
+| 25 | — | "update ke github push dulu lalu lanjutkan cari lagi" (lanjutan Task 24; push dicek ternyata… |
+| 26 | — | "ghp_... tolong push yang terbaru lalu gas lagi" (push dicek ternyata 946a3f0 sudah sinkron;… |
+| 27 | — | "kenapa aku harus repot2 download aku lupa langsung aja push kan sayang ke github ku … terus… |
+| 28 | v13.1.0 | PANEN & PANTAU |
+| 29 | v13.2.0 | SATU PINTU ORGANISASI |
+| 30 | v13.3.0 | JENJANG & BRANKAS |
+| 31 | v14.0.0 | KAMPANYE & KAWAL |
+| 32 | v14.1.0 | AKADEMI & MITRA |
+| 33 | — | permintaan langsung owner (urgent): (1) hapus "Bunda" dari nama Ketua Umum; (2) ganti "DPP"… |
+| 34 | v15.0.0 | GOD MODE |
+| 35 | v15.0.1 | NAMA JERNIH |
+| 36 | v15.0.2 | PENGAWAS |
+| 37 | v15.1.0 | LOGO RESMI |
+| 38 | v15.1.1 | RAMBU |
+| 39 | v15.1.2 | JATIM |
+| 40 | v15.1.3 | DEWAN 46 |
+| 41 | v15.2.0 | ORKESTRA |
+| 42 | v15.2.1 | IDENTITAS |
+| 43 | v15.2.2 | GOVERNANCE & QUALITY |
+| 44 | v15.3.0 | LAUNCHING: REGISTRI NASIONAL TERPASANG |
+| 45 | v15.4.0 | DUA RUMAH |
+| 47 | v15.4.1 | REGISTRI BEBAS CATATAN |
+| 51 | v15.4.2 | Branding Perizinan |
+| 48 | v15.4.3 | DUA DOMAIN |
+| 49 | v15.4.4 | REGISTRI PPIU LENGKAP |
+| 50 | v15.5.0 | MITRA RESMI & PILOT PROJECT |
+| 53 | v15.6.0 | Bendera SVG — Switcher Bahasa Terlihat di Semua Device |
+| 54 | v15.6.1 | TATA DOKUMEN & DUA DOMAIN TUNTAS |
+
+---
 ---
 Task ID: 1-b
 Agent: seed-content-agent
@@ -2794,3 +2937,21 @@ Verifikasi:
 - 500 pada /api/articles & /api/settings di sandbox HANYA karena DATABASE_URL tidak diset di sandbox (fail JSON rapi 500 oleh try/catch — perilaku benar; produksi menyediakan DB).
 
 Stage Summary: switcher bahasa berbendera SVG kini TERLIHAT DI SEMUA DEVICE (navbar beranda mobile + footer + menu mobile + dropdown desktop), satu klik langsung ganti bahasa, RTL aman; emoji bendera yang tak dirender Windows/Android dihapus dari seluruh UI; bug z-index FAB menutupi menu mobile diperbaiki; lint+typecheck+build bersih; repo ter-push ke GitHub.
+
+## Task ID 54 — v15.6.1 «TATA DOKUMEN & DUA DOMAIN TUNTAS»
+Tanggal: 2026-12-12
+
+Instruksi owner: rapikan worklog & README ter-update, tegaskan kaidah: **muhdin.id = publik, muhdin.web.id = sistem internal**.
+
+Work Log:
+- Pemetaan seluruh dokumen (`grep` domain): konsisten sudah — README blok «Aturan Dua Domain», `.env.example` kaidah 43–45, `lib/constants.ts` SITE_URL, akun demo DEPLOYMENT/SECURITY `*@muhdin.web.id`. Tidak konsisten (peninggalan prav15.4.3): **PANDUAN-DUA-RUMAH.md** (0 sebutan muhdin.web.id — semua aset internal bernama muhdin.id), `.env.example` baris FTP, TUTORIAL contoh NEXT_PUBLIC_SITE_URL.
+- **PANDUAN-DUA-RUMAH.md** disesuaikan total ke kaidah: judul «(Vercel `muhdin.id` + Shared Hosting `muhdin.web.id`)», blok kaidah di kepala dokumen, diagram dua pintu (publik + internal), surat kantor `sekretariat/verifikasi/bantuan/brankas@muhdin.web.id`, SMTP `mail.muhdin.web.id`, FTP_HOST/FTP_USER `muhdin.web.id`, mirror `mirror.muhdin.web.id`, tabel ringkasan domain (baris baru `muhdin.web.id` = CMS verifikasi & panggung uji), checklist pemula. Catatan operator ditulis jujur: bila akun cPanel terikat host lain, `FTP_HOST` disesuaikan — prinsip tidak berubah.
+- **`.env.example`**: `FTP_HOST=muhdin.web.id` + `FTP_USER=brankas@muhdin.web.id` (dengan penanda «aset internal → domain internal»).
+- **TUTORIAL.md §7.1**: contoh `NEXT_PUBLIC_SITE_URL=https://muhdin.id` + komentar kaidah (deploy publik).
+- **README.md**: judul → v15.6.1 «BENDERA SVG & TATA DOKUMEN», tanggal 12 Desember 2026, catatan rilis **v15.6.0 «BENDERA SVG»** (kembali didokumentasikan — sempat terlewat) & **v15.6.1**, blok Aturan Dua Domain dipertegas «berlaku tuntas sejak v15.6.1», seksi i18n menambah bullet pemilih bahasa berbendera SVG, **Garis Waktu Versi dilengkapi 18 baris v15.0.0→v15.6.1** (sebelumnya berhenti di v14.1 — tema tiap versi diverifikasi dari judul entri worklog, bukan dikarang).
+- **worklog.md**: ditambah **Indeks Cepat** di kepala berkas (tabel Task/Versi/Tema hasil parse header semua entri — isi entri tidak diubah satu kata pun) + entri Task 54 ini.
+- package.json: 15.5.0 → **15.6.1** (Task 53 sempat menaikkan ke 15.6.0).
+
+Verifikasi: grep akhir — tidak ada lagi aset internal bernama `muhdin.id` (sisa sebutan muhdin.id murni untuk peran publiknya: portal, SEO, repo GitHub `muhdin.id`); `bun run build` ✓; lint/tsc ✓ (tidak ada perubahan kode app, hanya dokumen + versi).
+
+Stage Summary: kaidah dua domain dari pemilik kini tuntas berlaku di seluruh dokumen operasional (README, PANDUAN-DUA-RUMAH, TUTORIAL, .env.example); README sinkron penuh dengan rilis v15.5.0–v15.6.1 termasuk garis waktu v15.x; worklog rapi dengan indeks cepat tanpa mengubah sejarah; repo ter-push ke GitHub.

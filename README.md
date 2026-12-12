@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.5.0 «MITRA RESMI & PILOT PROJECT»
+# 🕋 MUHDIN.ID — v15.6.1 «BENDERA SVG & TATA DOKUMEN»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -11,10 +11,14 @@
 *The Digital Home for Indonesia's Umrah & Hajj Ecosystem — From Indonesia to the Holy Land*
 *المنصة الرقمية لمنظومة العمرة والحج الإندونيسية — من إندونيسيا إلى الأرض المقدسة*
 
-*Terakhir diperbarui: 11 Desember 2026*
+*Terakhir diperbarui: 12 Desember 2026*
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **v15.6.1 «TATA DOKUMEN & DUA DOMAIN TUNTAS»** — rapinya dokumen dengan **satu kaidah dari pemilik: `muhdin.id` = portal publik, `muhdin.web.id` = sistem internal**. Kaidah itu kini diberlakukan tuntas di seluruh panduan operasional: [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md) (brankas FTP, surat kantor `*@muhdin.web.id`, SMTP notifikasi, mirror darurat) dan contoh secret `.env.example` dibetulkan dari `muhdin.id` → **`muhdin.web.id`** (dengan catatan operator: bila akun cPanel terikat host domain lain, `FTP_HOST` disesuaikan — tujuannya tetap: semua aset internal berdiam di domain internal). README: judul naik ke v15.6.1, catatan rilis v15.6.0–v15.6.1 ditambah, **Garis Waktu Versi dilengkapi deret v15.0.0 → v15.6.1** (sebelumnya berhenti di v14.1), seksi i18n memuat switcher bendera SVG, dan [worklog.md](worklog.md) kini punya **Indeks Cepat** di kepala berkas (isi entri sejarah tidak diubah satu kata pun).
+
+> **v15.6.0 «BENDERA SVG»** — bug tampilan bahasa diperbaiki tuntas: emoji bendera 🇮🇩🇬🇧🇸🇦 **tidak punya glyph di Windows (Chrome/Edge/Firefox) dan sebagian Android** — pengguna melihat kode "ID/GB/SA", bukan bendera. Solusinya **bendera SVG vektor murni** di `src/components/site/flags.tsx` (digambar dari konstruksi resmi: Merah-Putih, Union Jack dengan counterchange St Andrew/St Patrick, Arab Saudi kaligrafi+pedang yang disederhanakan agar terbaca 16–44 px) — tajam di semua DPI, identik di semua device, tanpa request jaringan. **Switcher bahasa kini SELALU TERLIHAT DI BERANDA**: bar 3 bendera bulat satu-klik di navbar (mobile/tablet, bahasa aktif menyala ring emas), dropdown premium di desktop (bendera + nama asli + subnama + ceklis), grid bendera 40 px di menu mobile, dan bar onDark di footer. Bug z-index ikut dibetulkan: FAB WhatsApp & AI Concierge (`z-60` → `z-40`) tidak lagi menutupi menu mobile. RTL aman penuh.
 
 > **v15.5.0 «MITRA RESMI & PILOT PROJECT»** — dua pemberkasan resmi: (1) **Interconnecting pusatperizinan.com**: chip footer naik kelas jadi chip **MITRA RESMI** (badge emas + ikon badge-check) di dua titik, halaman [kemitraan](#/kemitraan) kini membuka blok **Mitra Resmi — Perizinan & Legalitas** untuk PT Top Konsultan Internasional (tautan langsung pusatperizinan.com, 3 bahasa + RTL aman), dan snippet tautan resiprokal untuk tim pusatperizinan.com tersedia di [Snippet-Link-Mitra-MUHDIN-untuk-pusatperizinan.html](download/Snippet-Link-Mitra-MUHDIN-untuk-pusatperizinan.html) agar interconnecting dua arah tuntas. (2) **Anggota pilot project**: `scripts/seed-pilot-ppi-u.mts` mendaftarkan **PT ASAFEER INDONESIA** (PPIU rekan pengurus — baris Direktori lama dinormalisasi jadi pilot, kota/telepon/email otomatis terisi) dan **SOLUSI INDONESIA** (pilot project member) dengan status **PENDING yang jujur** — data izin menyusul verifikasi tim, tidak ada yang dikarang.
 
@@ -25,7 +29,7 @@
 > | **MUHDIN.ID** | **Publik** — portal utama | Muka depan ekosistem untuk jamaah, calon anggota, mitra, dan masyarakat: pendaftaran (`/daftar`), direktori, paket ibadah, marketplace, akademi, Nusuk. Berjalan di Vercel (Prisma Postgres). Dipakai juga sebagai URL kanonik SEO, link lacak invoice/QR, dan target go-live. |
 > | **MUHDIN.WEB.ID** | **Sistem internal** | Jalur belakang untuk pengurus & sekretariat: CMS verifikasi keanggotaan, brankas cadangan, gudang berkas, panggung uji, mirror darurat (shared hosting), serta seluruh surat/kontak resmi internal (`*@muhdin.web.id`: admin, info, dpo, etik, security). |
 >
-> Keduanya satu kode yang sama (repo ini) dengan konfigurasi berbeda — lihat [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md). Email `*@muhdin.web.id` **tetap** dipakai untuk urusan internal; URL yang menghadap masyarakat (SEO, QR invoice, pesan go-live) mengarah ke **muhdin.id**.
+> Keduanya satu kode yang sama (repo ini) dengan konfigurasi berbeda — lihat [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md). Email `*@muhdin.web.id` **tetap** dipakai untuk urusan internal; URL yang menghadap masyarakat (SEO, QR invoice, pesan go-live) mengarah ke **muhdin.id**. Kaidah ini diberlakukan tuntas sejak v15.6.1: brankas FTP, surat kantor, SMTP notifikasi, mirror darurat, dan panggung uji seluruhnya bernama `*.muhdin.web.id` — domain publik `muhdin.id` hanya untuk yang menghadap masyarakat.
 
 > **v15.4.4 «REGISTRI PPIU LENGKAP»** — dropdown pendaftaran di `/daftar` kini mencakup **2.570 nama PPIU unik** hasil penyatuan **8 sumber resmi** (Kemenag S-56/BN.4/2026 2.135 · AMPHURI 493 · HIMPUH 195 · SATU HAJI Jateng 126 · Direktori Nasional 223 · SAPUHI+PIHK 18, plus demo seed). Perbaikan kualitas data: **757 entri dikoreksi tipenya** ke PPIU (sebelumnya salah masuk PIHK/TRAVEL_WISATA dari panen lama — sumber resmi terbaru menang) dan **9 duplikat varian nama** diperkaya serta ditandai tanpa dihapus (aman FK). Posisi resmi yang jujur: Kemenag memverifikasi **3.634 PPIU = 2.135 bebas catatan (100% ada di registri) + 1.499 memiliki catatan** — daftar nama 1.499 itu **tidak dipublikasi terbuka**, sehingga ±1.069 di antaranya belum terdokumentasi; bila ketum memperoleh daftar resminya, isi [Template-Impor-Registri-Izin.csv](download/Template-Impor-Registri-Izin.csv) lalu impor (idempoten). Sementara itu calon anggota **selalu bisa input manual** — hint «Nama belum ada di registri» muncul otomatis dan tim verifikasi memeriksa. Jalur pemulihan/penerapan satu urutan: `bun scripts/panen-gabung-28.mts` → `bun scripts/import-ppiu-tanpa-catatan.mts` → `bun scripts/sinkron-tipe-ppi-u.mts` (semuanya idempoten, CSV resmi ikut repo).
 
@@ -718,6 +722,10 @@ dilindungi `guardRole` + `rateLimit` adaptif.
   angka & telepon tetap `dir="ltr"`
 - Locale bertahan lewat cookie `muhdin-locale` (1 tahun) — switcher di navbar + menu mobile;
   SSR membaca cookie agar `lang/dir` konsisten sejak render pertama (bebas hydration mismatch)
+- **Pemilih bahasa berbendera SVG (v15.6.0)** — bukan emoji (tidak dirender Windows/sebagian
+  Android): bendera vektor murni di `components/site/flags.tsx`, tampil SELALU TERLIHAT —
+  bar 3 bendera bulat satu-klik di navbar beranda & footer, dropdown premium di desktop,
+  grid bendera besar di menu mobile; bahasa aktif menyala ring emas; RTL aman penuh
 - Konten dari database (anggota, artikel, layanan) disimpan trilingual `{ id, en, ar }` +
   **Penerjemah Cerdas** di CMS untuk menerjemahkan sekali klik
 
@@ -1010,6 +1018,24 @@ ganti 1 baris.
 | **v13.3 «JENJANG & BRANKAS»** | **Grup Perjalanan Digital #/grup (R-012: ruang rombongan berbasis kode MHD-GR-XXXX — anggota, jadwal kumpul, chat polling 15 dtk, kontak marshal + 2 panel CMS), Jalur Sertifikasi Muthawwif DASAR→LANJUTAN→MENTOR (R-021: syarat terukur, evaluasi server-side, sertifikat otomatis, lencana #/bisnis), Bank Soal Manasik 63 butir #/latihan (R-023: pengacakan server-side tanpa bocor kunci, koreksi + pembahasan), Enkripsi At-Rest brankas dokumen AES-256-GCM (R-076: VAULT_KEY, migrasi idempoten) — 69/99 roadmap (70%), semua target v13 tuntas** |
 | **v14.0 «KAMPANYE & KAWAL»** | **Voucher & Kupon Kampanye end-to-end (R-042: Coupon+CouponRedemption, validasi server-side lengkap, tebusan idempoten saat LUNAS, CMS kartu ringkasan, pratinjau di checkout), Kalender Musim #/kalender (R-017: 12 bulan demand+harga+catatan tri-bahasa), Pentest Berkala 31 butir `bun run pentest` (R-080: temuan header keamanan diperbaiki di next.config), Design System v2 docs/design-system.md (R-066), Tutorial 22 (8 baru + 2 refresh), 2 bug diperbaiki (peta situs route kustom + versi status API) — 73/99 roadmap (74%)** |
 | **v14.1 «AKADEMI & MITRA»** | **Seluruh 13 item bertarget v14 tuntas: Kelas Live & Webinar + Dashboard Mentor (R-024/R-026), Forum Per-Kelas (R-025), Kurikulum Builder dnd-kit (R-027), Doa & Dzikir Audio 16 doa `#/doa` (R-016), Voice di Sahabat MUHDIN 3 bahasa (R-015), Merchant Partner KTA (R-029), Harga Musiman & Early Bird server-side (R-043), Refund Berjenjang 5 tier (R-044), Rombongan B2B satu tagihan (R-045), API Publik v1 X-API-Key+kuota+webhook HMAC (R-065), Kemitraan Masjid & Komunitas (R-090), Validasi Zod 14 skema (R-081); Tutorial 29 (7 baru); 2 bug UI diperbaiki (CrudManager shape admin + guard data 401); smoke-v141 30/30 + pentest 31/31 + role-matrix 57 modul/194 route — 86/99 roadmap (87%)** |
+| **v15.0.0 «GOD MODE»** | **Sprint penuntasan backlog: 13 item roadmap terakhir PLANNED tuntas — 99/99 (100%); 9 model Prisma baru (92 → 101: keluarga, lencana, ulasan instruktur, merchant+produk, asuransi, buku kas grup, escrow, kontrol ISMS), 12 endpoint API baru, escrow otomatis gagal-aman** |
+| **v15.0.1 «NAMA JERNIH»** | **Raw key i18n tidak pernah lagi tampil ke UI (guard dev permanen)** |
+| **v15.0.2 «PENGAWAS»** | **Audit situs menyeluruh + guard anti raw-key permanen** |
+| **v15.1.0 «LOGO RESMI»** | **Branding total dengan logo official yang disahkan; `/api/status` dinamis dari package.json** |
+| **v15.1.2 «JATIM»** | **Struktur resmi Bakorwil Jawa Timur** |
+| **v15.1.3 «DEWAN 46»** | **Sidang pleno pakar lintas bidang — putusan nol temuan** |
+| **v15.2.0 «ORKESTRA»** | **MUHDIN GLOBAL ECOSYSTEM — AROFAHAJJ master vendor + bersih-bersih audit publik** |
+| **v15.2.1 «IDENTITAS»** | **Audit total «MUHDIN Nusantara» — dipastikan NOL** |
+| **v15.2.2 «GOVERNANCE & QUALITY»** | **Personalia «Belum Ditetapkan» eksplisit 15 bidang (ID/EN/AR) + Kerangka QMS ISO 9001:2026** |
+| **v15.3.0 «LAUNCHING»** | **Registri nasional terpasang** |
+| **v15.4.0 «DUA RUMAH»** | **Vercel = portal utama + shared hosting = brankas/surat/gudang/mirror; snapshot JSON+SQL harian, restore satu perintah, backup GitHub Actions 00:00 WIB** |
+| **v15.4.1 «REGISTRI BEBAS CATATAN»** | **Registri bebas catatan** |
+| **v15.4.2 «BRANDING PERIZINAN»** | **Chip footer «Perizinan oleh PT Top Konsultan Internasional» (3 bahasa + RTL aman)** |
+| **v15.4.3 «DUA DOMAIN»** | **Kaidah resmi: `muhdin.id` = publik · `muhdin.web.id` = internal; fallback URL publik di kode default ke muhdin.id** |
+| **v15.4.4 «REGISTRI PPIU LENGKAP»** | **2.570 nama PPIU unik di dropdown (8 sumber resmi), 757 koreksi tipe, sinkron idempoten** |
+| **v15.5.0 «MITRA RESMI & PILOT PROJECT»** | **Interconnecting pusatperizinan.com (badge emas + blok kemitraan + snippet resiprokal) + 2 anggota pilot PPIU (PENDING yang jujur)** |
+| **v15.6.0 «BENDERA SVG»** | **Bug bendera tuntas: emoji → SVG vektor murni (ID/GB/SA); switcher bahasa selalu terlihat di beranda (navbar mobile + footer + menu mobile + dropdown desktop); fix z-index FAB vs menu mobile** |
+| **v15.6.1 «TATA DOKUMEN»** | **Kaidah dua domain diberlakukan tuntas di PANDUAN-DUA-RUMAH/.env.example/TUTORIAL; Garis Waktu dilengkapi v15.x; Indeks Cepat worklog** |
 
 ---
 
