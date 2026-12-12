@@ -4,6 +4,9 @@
  */
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+// Task 55 (v15.7.0) — base dari SITE_URL (muhdin.id); fallback lama salah arah
+// ke domain internal muhdin.web.id (melanggar kaidah dua domain).
+import { SITE_URL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic"; // feed harus selalu segar
 
@@ -19,7 +22,7 @@ function xmlEscape(s: string): string {
 
 export async function GET() {
   try {
-    const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://muhdin.web.id").replace(/\/+$/, "");
+    const base = SITE_URL.replace(/\/+$/, "");
     const articles = await db.article.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },

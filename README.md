@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.6.1 «BENDERA SVG & TATA DOKUMEN»
+# 🕋 MUHDIN.ID — v15.7.0 «SEO GOD MODE — SEMUA HALAMAN BISA DIBUKA»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -15,6 +15,8 @@
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **v15.7.0 «SEO GOD MODE»** — dua lapis kerja besar. **(1) QA «klik semua bisa dibuka» kini otomatis & permanen**: gate baru [`scripts/crawl-all-routes.mts`](scripts/crawl-all-routes.mts) merambu seluruh **68 rute SPA** dengan browser sungguhan (Playwright) menangkap pageerror/console.error/halaman blank — hasil audit menemukan 2 bug nyata dan keduanya diperbaiki: koneksi WebSocket papan slot yang selalu gagal 8× di tiap pengunjung (kini ter-gate `NEXT_PUBLIC_REALTIME_SOCKET`, fallback polling tetap hidup) dan `X-Frame-Options: DENY` yang memblokir preview widget milik sendiri (kini `SAMEORIGIN` — anti-clickjacking tetap utuh). Crawl final: **68/68 bersih, nol console error**. **(2) SEO full-power**: sitemap diperluas 6 → **36 anchor + landing dinamis (42 entri)**, robots.txt menuliskan aturan eksplisit untuk mesin klasik **dan 20 mesin pencari AI** (GPTBot, PerplexityBot, ClaudeBot, Google-Extended, Applebot, meta-externalagent, dsb.), berkas **[llms.txt](public/llms.txt) & [llms-full.txt](public/llms-full.txt)** diterbitkan untuk mesin jawaban AI, JSON-LD kini berisi Organization + WebSite + **FAQPage** (5 FAQ asli portal), metadata robots `max-image-preview:large`, canonical, autodiscovery RSS, dan kode verifikasi Google/Bing/Yandex siap lewat env. Bonus audit: **kaidah dua domain dituntaskan sampai ke urat** — footer, QR beranda (diregenerasi mengodekan muhdin.id), caption i18n 3 bahasa, contoh API, invoice PDF, dan kartu share tidak ada lagi yang menunjuk domain internal; email `*@muhdin.web.id` tetap untuk surat internal.
 
 > **v15.6.1 «TATA DOKUMEN & DUA DOMAIN TUNTAS»** — rapinya dokumen dengan **satu kaidah dari pemilik: `muhdin.id` = portal publik, `muhdin.web.id` = sistem internal**. Kaidah itu kini diberlakukan tuntas di seluruh panduan operasional: [PANDUAN-DUA-RUMAH.md](PANDUAN-DUA-RUMAH.md) (brankas FTP, surat kantor `*@muhdin.web.id`, SMTP notifikasi, mirror darurat) dan contoh secret `.env.example` dibetulkan dari `muhdin.id` → **`muhdin.web.id`** (dengan catatan operator: bila akun cPanel terikat host domain lain, `FTP_HOST` disesuaikan — tujuannya tetap: semua aset internal berdiam di domain internal). README: judul naik ke v15.6.1, catatan rilis v15.6.0–v15.6.1 ditambah, **Garis Waktu Versi dilengkapi deret v15.0.0 → v15.6.1** (sebelumnya berhenti di v14.1), seksi i18n memuat switcher bendera SVG, dan [worklog.md](worklog.md) kini punya **Indeks Cepat** di kepala berkas (isi entri sejarah tidak diubah satu kata pun).
 
@@ -582,6 +584,8 @@ Prinsip: **sesedikit mungkin di env, sisanya via CMS**. Yang wajib:
 | `PAYMENT_WEBHOOK_SECRET` | ⚠️ **Produksi wajib** | Kunci HMAC-SHA256 webhook `/api/payments/callback`. **Fail-closed**: tanpa variabel ini di produksi, SEMUA callback ditolak HTTP 401 (terverifikasi). Sandbox/dev otomatis pakai kunci lokal |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | — (R-011) | Kunci Web Push (generate sekali: `web-push generate-vapid-keys`). Tanpa ini kartu notifikasi disembunyikan secara anggun & broadcast mengembalikan `sent:0` |
 | `VAULT_KEY` | ⚠️ **Produksi wajib** (R-076) | Kunci enkripsi at-rest brankas dokumen jamaah (AES-256-GCM, 32 byte hex: `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`). Dev/demo pakai derivasi fallback; **ubah kunci = brankas lama tak terbaca**, simpan aman |
+| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` / `YANDEX_VERIFICATION` | — (v15.7.0) | Kode verifikasi Webmaster Tools → meta tag otomatis di `<head>`. Kosong = tag tidak dirender |
+| `NEXT_PUBLIC_REALTIME_SOCKET` | — (v15.7.0) | Setel `1` HANYA bila menjalankan gateway socket.io sungguhan; kosong = papan slot pakai polling (tanpa percobaan koneksi gagal di console) |
 | `BUILD_STATIC` | — | `1` saat build untuk shared hosting (export statis, locale awal `id`) |
 | `NODE_OPTIONS` | — | sudah dibungkus di skrip (`--max-old-space-size=1300`) |
 
@@ -1036,6 +1040,7 @@ ganti 1 baris.
 | **v15.5.0 «MITRA RESMI & PILOT PROJECT»** | **Interconnecting pusatperizinan.com (badge emas + blok kemitraan + snippet resiprokal) + 2 anggota pilot PPIU (PENDING yang jujur)** |
 | **v15.6.0 «BENDERA SVG»** | **Bug bendera tuntas: emoji → SVG vektor murni (ID/GB/SA); switcher bahasa selalu terlihat di beranda (navbar mobile + footer + menu mobile + dropdown desktop); fix z-index FAB vs menu mobile** |
 | **v15.6.1 «TATA DOKUMEN»** | **Kaidah dua domain diberlakukan tuntas di PANDUAN-DUA-RUMAH/.env.example/TUTORIAL; Garis Waktu dilengkapi v15.x; Indeks Cepat worklog** |
+| **v15.7.0 «SEO GOD MODE»** | **QA crawl 68 route otomatis (2 bug diperbaiki: WebSocket spam + iframe widget); sitemap 42 entri; robots mesin klasik + 20 mesin AI; llms.txt & llms-full.txt; JSON-LD FAQPage; verifikasi Webmaster env; kaidah dua domain tuntas sampai QR/footer/invoice/i18n** |
 
 ---
 

@@ -1881,11 +1881,11 @@ function AppSection() {
                 <Icon name="smartphone" className="h-7 w-7" strokeWidth={1.6} aria-hidden />
               </div>
               <div className="mx-auto mt-5 w-fit rounded-2xl bg-white p-4 shadow-lg">
-                <img src="/images/qr-muhdin-web.png" alt={t("nusHome.app.qrAlt")} className="h-40 w-40" loading="lazy" />
+                <img src="/images/qr-muhdin-id.png" alt={t("nusHome.app.qrAlt")} className="h-40 w-40" loading="lazy" />
               </div>
               <p className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold tracking-widest text-gold-soft" dir="ltr">
                 <Icon name="scan" className="h-4 w-4" aria-hidden />
-                muhdin.web.id
+                muhdin.id
               </p>
             </div>
           </div>

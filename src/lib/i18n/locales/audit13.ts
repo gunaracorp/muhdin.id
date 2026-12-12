@@ -424,9 +424,9 @@ export const audit13Dict = {
       /* ============================ KANAL RESMI ============================ */
       kontakv: {
         title: "Kanal Resmi & Terverifikasi",
-        desc: "Berkomunikasi dan bertransaksi hanya melalui kanal resmi berikut. MUHDIN selalu mengumumkan kontak resmi melalui domain muhdin.web.id.",
+        desc: "Berkomunikasi dan bertransaksi hanya melalui kanal resmi berikut. MUHDIN selalu mengumumkan kontak resmi melalui domain muhdin.id.",
         ch1t: "Domain Resmi",
-        ch1d: "www.muhdin.web.id \u2014 satu-satunya domain resmi platform.",
+        ch1d: "www.muhdin.id \u2014 satu-satunya domain resmi platform.",
         ch2t: "Email Resmi",
         ch2d: "Seluruh alamat resmi berakhiran @muhdin.web.id \u2014 periksa domain sebelum membalas.",
         ch3t: "WhatsApp Resmi",
@@ -859,9 +859,9 @@ export const audit13Dict = {
       /* ============================ OFFICIAL CHANNELS ============================ */
       kontakv: {
         title: "Official & Verified Channels",
-        desc: "Communicate and transact only through the official channels below. MUHDIN always announces official contacts via the muhdin.web.id domain.",
+        desc: "Communicate and transact only through the official channels below. MUHDIN always announces official contacts via the muhdin.id domain.",
         ch1t: "Official Domain",
-        ch1d: "www.muhdin.web.id \u2014 the platform's only official domain.",
+        ch1d: "www.muhdin.id \u2014 the platform's only official domain.",
         ch2t: "Official Email",
         ch2d: "All official addresses end with @muhdin.web.id \u2014 check the domain before replying.",
         ch3t: "Official WhatsApp",
@@ -1283,9 +1283,9 @@ export const audit13Dict = {
       /* ============================ القنوات الرسمية ============================ */
       kontakv: {
         title: "القنوات الرسمية والموثقة",
-        desc: "تواصل واعامل فقط عبر القنوات الرسمية أدناه. تعلن موهدين دائماً جهات الاتصال الرسمية عبر نطاق muhdin.web.id.",
+        desc: "تواصل واعامل فقط عبر القنوات الرسمية أدناه. تعلن موهدين دائماً جهات الاتصال الرسمية عبر نطاق muhdin.id.",
         ch1t: "النطاق الرسمي",
-        ch1d: "www.muhdin.web.id \u2014 النطاق الرسمي الوحيد للمنصة.",
+        ch1d: "www.muhdin.id \u2014 النطاق الرسمي الوحيد للمنصة.",
         ch2t: "البريد الإلكتروني الرسمي",
         ch2d: "جميع العناوين الرسمية تنتهي بـ @muhdin.web.id \u2014 تحقق من النطاق قبل الرد.",
         ch3t: "واتساب الرسمي",

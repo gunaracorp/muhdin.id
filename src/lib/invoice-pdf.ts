@@ -163,7 +163,7 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Uint8A
   y += 56;
 
   /* ---------- QR lacak + catatan ---------- */
-  const trackUrl = input.trackUrl || "https://muhdin.web.id/#/pesanan";
+  const trackUrl = input.trackUrl || "https://muhdin.id/#/pesanan";
   try {
     const qr = await QRCode.toBuffer(trackUrl, { width: 240, margin: 1, color: { dark: EMERALD, light: "#ffffff" } });
     doc.image(qr, M, y, { width: 92 });

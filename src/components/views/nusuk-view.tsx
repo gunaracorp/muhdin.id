@@ -1267,7 +1267,7 @@ function ApiBridgeSection() {
               <span className="h-3 w-3 rounded-full bg-primary/90" aria-hidden="true" />
               <span className="ms-3 font-mono text-[11px] text-emerald-100/60 flex items-center gap-1.5 truncate" dir="ltr">
                 <Icon name="terminal" className="h-3.5 w-3.5 shrink-0" />
-                muhdin.web.id · nusuk-api-v1
+                muhdin.id · nusuk-api-v1
               </span>
               <span className="ms-auto hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/15 border border-primary/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
                 <span className="relative flex h-2 w-2">

@@ -34,6 +34,32 @@ const kufi = Noto_Kufi_Arabic({
   weight: ["400", "500", "600", "700"],
 });
 
+// Task 55 (v15.7.0) — FAQPage JSON-LD: lima FAQ resmi portal (sumber kebenaran:
+// prisma/seed.ts, kategori Umum/Keanggotaan). Dipelihara manual — bila FAQ seed
+// berubah, selaraskan di sini agar rich result Google tetap akurat.
+const FAQ_SCHEMA: Array<{ q: string; a: string }> = [
+  {
+    q: "Apa itu MUHDIN?",
+    a: "MUHDIN (Masyarakat Umroh Haji Digital Indonesia) adalah asosiasi payung penyelenggara jasa ibadah Indonesia — Asosiasi di Atas Asosiasi — yang diposisikan sebagai titik koordinasi tunggal akses platform Nusuk bagi industri. MUHDIN memayungi PPIU, PIHK, KBIHU, dan mitra layanan jamaah dalam satu tata kelola terstandar dengan tagline Bersama Melayani Tamu Allah.",
+  },
+  {
+    q: "Apa manfaat bergabung menjadi anggota MUHDIN?",
+    a: "Anggota memperoleh akses ke 13 ekosistem layanan, program akses kolektif Nusuk (visa, kuota, jadwal), program sertifikasi tour leader dan mutawif, visibilitas di Direktori Anggota publik, serta jaringan perlindungan dana jamaah melalui skema escrow dan takaful. Keanggotaan menjadi tanda kredibilitas yang dapat diverifikasi calon jamaah.",
+  },
+  {
+    q: "Bagaimana proses verifikasi anggota MUHDIN?",
+    a: "Setelah mendaftar, tim sekretariat memeriksa kelengkapan dokumen paling lambat 7 hari kerja, melakukan verifikasi silang nomor izin ke Kemenag, dan bila perlu melakukan klarifikasi atau kunjungan lapangan. Setelah lulus, status berubah menjadi TERVERIFIKASI dan profil perusahaan tampil di Direktori Anggota publik.",
+  },
+  {
+    q: "Apakah dana jamaah dilindungi?",
+    a: "Ya. Standar ekosistem MUHDIN mewajibkan perlindungan dana jamaah melalui rekening escrow yang pencairannya bertahap mengikuti progres layanan, serta lapisan takaful untuk menampung risiko seperti keberangkatan tertunda dan kebutuhan medis darurat. Setiap transaksi terdokumentasi dalam kontrak elektronik yang mengikat.",
+  },
+  {
+    q: "Bagaimana cara jamaah memeriksa legalitas penyelenggara?",
+    a: "Gunakan halaman Verifikasi di portal MUHDIN: masukkan nama penyelenggara atau nomor izin, lalu periksa statusnya. TERVERIFIKASI berarti legal telah diperiksa dan layanan terstandar; PENDING berarti verifikasi masih berjalan; SUSPENDED berarti keanggotaan dihentikan sementara dan sebaiknya jangan bertransaksi.",
+  },
+];
+
 export const metadata: Metadata = {
   title: {
     default: "MUHDIN INDONESIA — Trusted Pilgrim Ecosystem",
@@ -65,6 +91,31 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "MUHDIN" }],
   manifest: "/manifest.webmanifest",
+  // Task 55 (v15.7.0) — kanonik utama + autodiscovery feed RSS di reader mesin pencari.
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/api/rss" },
+  },
+  // Task 55 (v15.7.0 «SEO GOD MODE») — instruksi indexing eksplisit + kode
+  // verifikasi Webmaster Tools dari env (isi di .env produksi; kosong = tanpa tag).
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.YANDEX_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
   // R-057 — basis URL kanonik untuk semua metadata & kartu share.
   metadataBase: new URL(SITE_URL),
   icons: {
@@ -158,6 +209,18 @@ export default async function RootLayout({
                     name: BRAND.fullName,
                     publisher: { "@id": `${SITE_URL}/#organization` },
                     inLanguage: locale,
+                  },
+                  // Task 55 (v15.7.0) — FAQPage dari FAQ resmi portal (sumber:
+                  // prisma/seed.ts) → tampilan rich result FAQ di Google/Bing
+                  // dan konten jawaban langsung di mesin pencari AI.
+                  {
+                    "@type": "FAQPage",
+                    "@id": `${SITE_URL}/#faq`,
+                    mainEntity: FAQ_SCHEMA.map((f) => ({
+                      "@type": "Question",
+                      name: f.q,
+                      acceptedAnswer: { "@type": "Answer", text: f.a },
+                    })),
                   },
                 ],
               }),

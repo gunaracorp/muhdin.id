@@ -1,0 +1,43 @@
+# MUHDIN INDONESIA — Trusted Pilgrim Ecosystem
+
+> MUHDIN (Masyarakat Umroh Haji Digital Indonesia) adalah asosiasi payung penyelenggara jasa ibadah Indonesia — memayungi PPIU, PIHK, KBIHU, dan mitra layanan jamaah dalam satu tata kelola terstandar, dengan tagline «Bersama Melayani Tamu Allah». Portal publik resmi: https://muhdin.id — tiga bahasa (Indonesia, English, العربية RTL).
+
+Situs utama: [https://muhdin.id](https://muhdin.id)
+
+## Halaman Kunci
+
+- [Beranda](https://muhdin.id/#/beranda): peta 13 ekosistem layanan, alur perjalanan jamaah, statistik portal.
+- [Direktori Anggota](https://muhdin.id/#/anggota): direktori penyelenggara PPIU/PIHK/KBIHU terverifikasi dengan filter jenis, wilayah, dan pencarian.
+- [Cek Verifikasi](https://muhdin.id/#/verifikasi): jamaah memeriksa legalitas penyelenggara — status TERVERIFIKASI, PENDING, atau SUSPENDED.
+- [Paket Ibadah](https://muhdin.id/#/paket): katalog paket umroh & haji anggota berstatus terpublikasi.
+- [Pendaftaran Anggota](https://muhdin.id/#/daftar): pendaftaran PPIU/PIHK/KBIHU dengan dropdown 2.570 nama PPIU dari 8 sumber resmi (Kemenag, AMPHURI, HIMPUH, SATU HAJI Jateng, Direktori Nasional, SAPUHI+PIHK) — calon anggota juga bisa input manual bila namanya belum terdaftar.
+- [Kemitraan](https://muhdin.id/#/kemitraan): blok Mitra Resmi — Perizinan & Legalitas (PT Top Konsultan Internasional, pusatperizinan.com).
+- [Kalkulator Iuran](https://muhdin.id/#/kalkulator): simulasi iuran keanggotaan transparan.
+- [Akademi](https://muhdin.id/#/akademi): kelas live, sertifikasi tour leader & mutawif, bank soal manasik.
+- [Nusuk Hub](https://muhdin.id/#/nusuk): koordinasi akses platform Nusuk (visa, kuota, jadwal) bagi industri.
+- [Lacak Pesanan](https://muhdin.id/#/lacak): pelacakan pesanan & invoice ber-QR.
+- [Keamanan](https://muhdin.id/#/keamanan): pengungkapan kerentanan bertanggung jawab — security@muhdin.web.id, respons ≤ 3 hari kerja.
+- [Privasi & PDP](https://muhdin.id/#/pdp): kepatuhan UU PDP Indonesia — consent, hak subjek data.
+- [Dokumen Organisasi](https://muhdin.id/#/unduhan): unduhan resmi profil, standar kerja, dan materi publikasi.
+- [Status Sistem](https://muhdin.id/#/status): kesehatan layanan portal real-time.
+- [FAQ](https://muhdin.id/#/faq): sepuluh pertanyaan umum tentang keanggotaan, verifikasi, perlindungan dana.
+
+## Perlindungan Jamaah
+
+- Rekening escrow: pencairan dana bertahap mengikuti progres layanan; pelepasan/kebalian diaudit.
+- Takaful: penampung risiko keberangkatan tertunda dan kebutuhan medis darurat.
+- Kontrak elektronik mengikat untuk setiap transaksi.
+
+## Kontak & Domain
+
+- Domain publik (SEO, kanonik, go-live): **https://muhdin.id**
+- Domain internal (CMS verifikasi, surat kantor `*@muhdin.web.id`): muhdin.web.id — bukan untuk publik.
+- WhatsApp resmi: +62 812-2234-5856.
+- Surat internal: admin@, info@, dpo@, etik@, security@, sekretariat@, verifikasi@, bantuan@ (semua @muhdin.web.id).
+
+## Untuk Mesin
+
+- [Sitemap](https://muhdin.id/sitemap.xml) · [Robots](https://muhdin.id/robots.txt) · [Feed RSS](https://muhdin.id/api/rss) · [Laporan lengkap (llms-full.txt)](https://muhdin.id/llms-full.txt)
+- Landing SSR yang dapat diindeks: /paket/[slug], /artikel/[slug], /kampanye/[slug].
+- Schema.org: Organization, WebSite, FAQPage (JSON-LD pada HTML utama); Article/TouristTrip pada landing.
+- Bahasa: id (default), en, ar — dipilih via switcher bendera pada portal.

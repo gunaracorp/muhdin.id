@@ -120,7 +120,7 @@ export const nusukDict = {
       curlLabel: "Contoh permintaan cURL — cek izin",
       ariaCurlExample: "Contoh perintah cURL",
       curlExample: `# Verifikasi izin Handling Clearance
-curl -s "https://muhdin.web.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
+curl -s "https://muhdin.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
   -H "Accept: application/json"`,
 
       /* ---------- WEBHOOK FEED ---------- */
@@ -403,7 +403,7 @@ curl -s "https://muhdin.web.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
       curlLabel: "Sample cURL request — permit check",
       ariaCurlExample: "Sample cURL command",
       curlExample: `# Verify a Handling Clearance permit
-curl -s "https://muhdin.web.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
+curl -s "https://muhdin.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
   -H "Accept: application/json"`,
 
       /* ---------- WEBHOOK FEED ---------- */
@@ -686,7 +686,7 @@ curl -s "https://muhdin.web.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
       curlLabel: "مثال طلب cURL — التحقق من الترخيص",
       ariaCurlExample: "مثال أمر cURL",
       curlExample: `# التحقق من ترخيص المناولة
-curl -s "https://muhdin.web.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
+curl -s "https://muhdin.id/api/nusuk/verify?no=NSK-HDL-2026-152220" \\
   -H "Accept: application/json"`,
 
       /* ---------- بث الأحداث ---------- */

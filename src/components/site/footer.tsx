@@ -734,13 +734,13 @@ export function Footer() {
                 <li className="flex items-start gap-2.5">
                   <Icon name="globe" className="h-4 w-4 mt-0.5 text-gold shrink-0" />
                   <a
-                    href="https://www.muhdin.web.id"
+                    href="https://www.muhdin.id"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-emerald-100/70 transition-colors hover:text-gold"
                     dir="ltr"
                   >
-                    www.muhdin.web.id
+                    www.muhdin.id
                   </a>
                 </li>
               </ul>

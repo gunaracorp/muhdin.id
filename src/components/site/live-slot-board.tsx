@@ -166,8 +166,15 @@ export function useRegistrationLive() {
     };
   }, [refresh]);
 
-  /* Koneksi socket.io realtime — push sesaat dari gateway. */
+  /* Koneksi socket.io realtime — push sesaat dari gateway.
+     Task 55 (v15.7.0): kini hanya menyala bila operator menyetel
+     NEXT_PUBLIC_REALTIME_SOCKET=1 (ada gateway socket.io sungguhan).
+     Di Vercel/Node maupun shared hosting tidak ada gateway → sebelumnya tiap
+     pengunjung menerima 8 percobaan koneksi gagal + console error WebSocket;
+     kini diam tenang dan cukup berpaku pada fallback berlapis (polling 20 dtk
+     + refresh visibility + event muhdin:promo-refresh). */
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_REALTIME_SOCKET !== "1") return;
     const socket = io("/?XTransformPort=3003", {
       path: "/",
       transports: ["websocket", "polling"],

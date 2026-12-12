@@ -1,0 +1,67 @@
+# MUHDIN INDONESIA — Trusted Pilgrim Ecosystem (laporan lengkap)
+
+> MUHDIN (Masyarakat Umroh Haji Digital Indonesia) adalah asosiasi payung penyelenggara jasa ibadah Indonesia — «Asosiasi di Atas Asosiasi» — diposisikan sebagai titik koordinasi tunggal akses platform Nusuk bagi industri perjalanan ibadah. MUHDIN memayungi PPIU (biro perjalanan umroh), PIHK (penginapan & pelanggan haji KSA), KBIHU (kongres biro haji umroh), dan mitra layanan jamaah dalam satu tata kelola terstandar. Tagline: «Bersama Melayani Tamu Allah». Portal publik resmi: https://muhdin.id — antarmuka tiga bahasa (Indonesia, English, العربية dengan RTL sungguhan).
+
+Dokumen ini adalah versi lengkap untuk mesin pencari & mesin jawaban AI; ringkasan singkat ada di [llms.txt](https://muhdin.id/llms.txt).
+
+## Identitas
+
+- Nama resmi: MUHDIN INDONESIA
+- Nama legal: Masyarakat Umroh Haji Digital Indonesia
+- Kedudukan: Indonesia (layanan nasional, akses internasional)
+- Janji ekosistem: «Ekosistem Umroh Haji Digital — Satu Ekosistem, Satu Data, Satu Standar, Satu Trust, Satu Perjalanan»
+- Keunggulan yang diklaim portal: transparansi biaya (tanpa biaya pendaftaran pada fase awal), verifikasi legalitas lintas Kemenag, perlindungan dana jamaah escrow + takaful, standar mutu 13 ekosistem layanan.
+
+## Struktur Layanan — 13 Ekosistem (tiga klaster)
+
+1. Akses & Mobilitas (5 ekosistem): program akses kolektif Nusuk (visa, kuota, jadwal), tiket & transit, logistik keberangkatan, mobilitas di Tanah Suci, darurat 24/7.
+2. Pengalaman Ibadah (5 ekosistem): pendampingan muthawwif bersertifikat, manasik terstruktur, hotel & transportasi lokal, doa & dzikir terkurasi, tur virtual titik-titik utama.
+3. Nilai Tambah & Jaminan Mutu (3 ekosistem): akademi & sertifikasi, perlindungan dana (escrow + takaful), standar mutu & audit anggota.
+
+## Keanggotaan & Verifikasi
+
+- Siapa yang bisa bergabung: PPIU, PIHK, KBIHU, dan penyedia jasa pendukung ibadah.
+- Registrasi: https://muhdin.id/#/daftar — dropdown registri mencakup 2.570 nama PPIU unik yang disatukan dari 8 sumber resmi (Kemenag S-56/BN.4/2026 sejumlah 2.135; AMPHURI 493; HIMPUH 195; SATU HAJI Jawa Tengah 126; Direktori Nasional 223; SAPUHI+PIHK 18). Bila nama organisasi belum muncul, calon anggota dapat menginput manual dan tim verifikasi memeriksa.
+- Proses verifikasi: kelengkapan dokumen diperiksa paling lambat 7 hari kerja, verifikasi silang nomor izin ke Kemenag, klarifikasi atau kunjungan lapangan bila perlu. Status akhir: TERVERIFIKASI, PENDING, atau SUSPENDED.
+- Konteks registri Kemenag: 3.634 PPIU terverifikasi; 2.135 di antaranya bebas catatan dan seluruhnya tercakup registri portal; daftar 1.499 dengan catatan tidak dipublikasi terbuka oleh Kemenag.
+- Pemeriksaan publik: https://muhdin.id/#/verifikasi — masukkan nama penyelenggara atau nomor izin.
+
+## Perlindungan Dana Jamaah
+
+- Escrow: dana jamaah ditampung pada rekening escrow; pencairan bertahap mengikuti progres layanan; keputusan pelepasan/refund diaudit (setiap peristiwa tercatat).
+- Takaful: lapisan penampung risiko — keberangkatan tertunda, kebutuhan medis darurat, dan skema penanganan sengketa.
+- Kontrak elektronik mengikat pada setiap transaksi; invoice ber-QR dapat dilacak di https://muhdin.id/#/lacak
+
+## Akademi & Sertifikasi
+
+- Kelas live & webinar dengan mentor bersertifikat; kurikulum terstruktur.
+- Jalur sertifikasi muthawwif: DASAR → LANJUTAN → MENTOR dengan evaluasi terukur.
+- Bank soal manasik dengan pembahasan; sertifikat terverifikasi via https://muhdin.id/#/verifikasi-sertifikat
+
+## Keamanan & Privasi
+
+- Kerentanan dilaporkan ke security@muhdin.web.id (responsible disclosure, respons ≤ 3 hari kerja) — halaman https://muhdin.id/#/keamanan
+- Kepatuhan UU PDP (Indonesia): dasar consent, hak akses/koreksi/penghapusan subjek data — https://muhdin.id/#/pdp
+- Pengujian penetrasi berkala terdokumentasi publik; audit kepatuhan berbasis OWASP ASVS.
+
+## Kontak
+
+- Portal publik: https://muhdin.id (domain kanonik untuk SEO, QR, dan seluruh URL yang menghadap masyarakat)
+- Domain internal (bukan untuk publik): muhdin.web.id — CMS verifikasi keanggotaan, brankas cadangan, gudang berkas, mirror darurat, panggung uji.
+- Surat kantor internal: admin@, info@, dpo@, etik@, security@, sekretariat@, verifikasi@, bantuan@ — semuanya @muhdin.web.id
+- WhatsApp resmi: +62 812-2234-5856
+
+## Peta Halaman (hash-routing SPA; crawler dengan dukungan JS dapat menampilkan seluruhnya)
+
+Beranda (#/beranda) · Ekosistem (#/ekosistem) · Alur Perjalanan (#/alur) · Direktori Anggota (#/anggota) · Verifikasi (#/verifikasi) · Paket Ibadah (#/paket) · Pendaftaran (#/daftar) · Akademi (#/akademi) · Nusuk Hub (#/nusuk) · Berita (#/berita) · Kemitraan (#/kemitraan) · Kalkulator (#/kalkulator) · Kalender Musim (#/kalender) · Komunitas (#/komunitas) · Pengurus (#/pengurus) · Tentang (#/tentang) · Layanan (#/layanan) · Masjid Mitra (#/masjid) · Galeri (#/galeri) · Agenda (#/agenda) · Unduhan (#/unduhan) · Doa & Dzikir (#/doa) · Latihan Manasik (#/latihan) · Kelas Live (#/kelas) · Grup Perjalanan (#/grup) · Kartu Jamaah (#/kartu) · Paspor Ibadah (#/paspor) · Kemitraan Masjid (#/komunitas) · Lacak (#/lacak) · Status (#/status) · Keamanan (#/keamanan) · Biaya (#/biaya) · Pembayaran (#/pembayaran) · Transparansi (#/transparansi) · Privasi/PDP (#/pdp, #/privasi) · Syarat (#/syarat) · Regulasi (#/regulasi) · Bantuan (#/bantuan) · FAQ (#/faq) · Kontak (#/kontak) · Tur Virtual (#/tur-virtual) · Tracking (#/tracking) · Peta Situs (#/peta-situs).
+
+Landing SSR yang diindeks penuh tanpa JS: /paket/[slug], /artikel/[slug], /kampanye/[slug] — masing-masing dengan metadata dinamis, canonical, dan JSON-LD (TouristTrip/Article).
+
+## Untuk Mesin
+
+- Sitemap: https://muhdin.id/sitemap.xml (≈36 anchor SPA + seluruh landing SSR)
+- Robots: https://muhdin.id/robots.txt — mesin pencari klasik (Googlebot, Bingbot, Yandex, DuckDuckGo, Baiduspider, Sogou, Yisou) dan mesin AI (GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, Applebot, meta-externalagent, Amazonbot, Bytespider, YouBot, cohere-ai, DuckAssistBot, MistralAI-User, PanguBot) diizinkan eksplisit; /api/ internal ditutup kecuali /api/og (kartu share) dan /api/rss.
+- Feed RSS artikel: https://muhdin.id/api/rss
+- Status API: https://muhdin.id/api/status (JSON kesehatan layanan)
+- JSON-LD utama: Organization (+contactPoint), WebSite, FAQPage — pada HTML utama; Article/TouristTrip pada landing SSR.
+- Bahasa konten: Indonesia (default), English, العربية — konten database tersimpan trilingual {id, en, ar}.
