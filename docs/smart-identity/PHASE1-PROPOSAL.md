@@ -1,6 +1,6 @@
-# PHASE 1 PROPOSAL — Core Identity Foundation (Siap Dieksekusi)
+# PHASE 1 PROPOSAL — Core Identity Foundation (SUDAH DIEKSEKUSI)
 
-> Status: **DISIAPKAN, BELUM DIEKSEKUSI** — sesuai instruksi owner ("jangan ubah kode dulu"). Dokumen ini adalah paket kerja konkret PHASE 1: file apa dibuat, skema apa ditambah, uji apa dijalankan. Eksekusi dimulai begitu owner berkata "lanjut".
+> Status: **DIEKSEKUSI & TERVERIFIKASI** — bukti lengkap (gate, T-01..T-09, T-17, smoke hidup, rekonsiliasi) ada di [PHASE1-REPORT.md](PHASE1-REPORT.md). Dokumen ini dipertahankan sebagai rencana kerja aslinya.
 
 ## 1. Lingkup PHASE 1 (brief §33)
 Company identity · Person identity · Company relationship · Membership separation · License separation · Multiple credentials (fondasinya) — **plus** perbaikan sequencer nomor (K-1) yang menjadi prasyarat penerbitan multi-kartu.

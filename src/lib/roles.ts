@@ -2,22 +2,45 @@
  * roles.ts — model peran multi-admin (Task 15-c) + VERIFIKATOR (Task 17).
  * Dipakai bersama oleh API routes (server) dan UI CMS (client).
  *
- * SUPER_ADMIN : seluruh akses + kelola admin (tambah/ubah/nonaktif/hapus).
- * ADMIN       : seluruh modul operasional, kecuali kelola admin.
- * VERIFIKATOR : tim verifikasi keanggotaan — dashboard, pendaftaran,
- *               direktori anggota (setujui/tolak, tanpa hapus data).
- * EDITOR      : fokus konten (berita, tutorial, FAQ, testimoni, dll).
+ * SUPER_ADMIN       : seluruh akses + kelola admin (tambah/ubah/nonaktif/hapus).
+ * ADMIN             : seluruh modul operasional, kecuali kelola admin.
+ * VERIFIKATOR       : tim verifikasi keanggotaan — dashboard, pendaftaran,
+ *                     direktori anggota (setujui/tolak, tanpa hapus data).
+ * EDITOR            : fokus konten (berita, tutorial, FAQ, testimoni, dll).
+ *
+ * SMART IDENTITY PHASE 1 (docs/smart-identity/RBAC-MATRIX.md §2.4) — tambahan
+ * murni; hak peran lama TIDAK berubah. Separation of duties (brief §17):
+ *  MEMBERSHIP_ADMIN   : kelola keanggotaan + terbit keanggotaan (bukan pemeriksa izin).
+ *  MEMBERSHIP_REVIEWER: pemeriksa berkas keanggotaan (usulkan, tanpa terbit).
+ *  CARD_ISSUER        : penerbit kartu/KTA (bukan pengubah hasil pemeriksaan izin).
  */
+export type Role =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "VERIFIKATOR"
+  | "EDITOR"
+  | "MEMBERSHIP_ADMIN"
+  | "MEMBERSHIP_REVIEWER"
+  | "CARD_ISSUER";
 
-export type Role = "SUPER_ADMIN" | "ADMIN" | "VERIFIKATOR" | "EDITOR";
-
-export const ROLES: Role[] = ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "EDITOR"];
+export const ROLES: Role[] = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "VERIFIKATOR",
+  "EDITOR",
+  "MEMBERSHIP_ADMIN",
+  "MEMBERSHIP_REVIEWER",
+  "CARD_ISSUER",
+];
 
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Super Admin",
   ADMIN: "Admin",
   VERIFIKATOR: "Verifikator",
   EDITOR: "Editor",
+  MEMBERSHIP_ADMIN: "Admin Keanggotaan",
+  MEMBERSHIP_REVIEWER: "Pemeriksa Keanggotaan",
+  CARD_ISSUER: "Penerbit Kartu",
 };
 
 export function isRole(value: string): value is Role {
@@ -33,8 +56,8 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "ecosystems", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "journey", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "roadmap", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
-  { id: "members", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
-  { id: "applications", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
+  { id: "members", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
+  { id: "applications", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
   // v5.0 — Marketplace paket + pipeline booking
   { id: "packages", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "bookings", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
@@ -64,7 +87,7 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "complaints", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   // v5.0 — Forum jamaah (moderasi) + kartu jamaah digital
   { id: "forum", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
-  { id: "cards", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
+  { id: "cards", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "CARD_ISSUER"] },
   // v6.0 — Pusat Bisnis B2B (hulu) + Operasi Jamaah (proses & hilir)
   { id: "bisnis", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "jamaahops", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },

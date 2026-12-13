@@ -17,10 +17,11 @@
 | 8 | [TEST-PLAN.md](TEST-PLAN.md) | Gate otomatis + 25 kasus uji brief dipetakan ke fase + definisi selesai per fase |
 | 9 | [ROADMAP.md](ROADMAP.md) | 10 fase pembangunan + acceptance criteria per fase |
 | 10 | [USER-GUIDE.md](USER-GUIDE.md) | Panduan bahasa sederhana untuk pemilik proyek + daftar keputusan yang perlu pengesahan pengurus |
-| 11 | [PHASE1-PROPOSAL.md](PHASE1-PROPOSAL.md) | **Paket kerja PHASE 1 siap eksekusi** (skema, file, urutan, uji) — belum dieksekusi, menunggu aba-aba |
+| 11 | [PHASE1-PROPOSAL.md](PHASE1-PROPOSAL.md) | Paket kerja PHASE 1 (skema, file, urutan, uji) — **sudah dieksekusi, lihat laporan** |
+| 12 | [PHASE1-REPORT.md](PHASE1-REPORT.md) | **Laporan PHASE 1 (A–J)** — hasil eksekusi + semua bukti uji (T-01..T-09, T-17, smoke 10/10) |
 
 ## Ringkasan 30 Detik
 1. Fondasi MUHDIN bagus (auth solid, ledger poin audit-friendly, Pindai Izin 360° matang, QA otomatis) — **ditingkatkan, bukan ditulis ulang**.
 2. Enam temuan kritis: nomor kartu `count()+1`, kartu 1:1, verifikasi QR berbasis nomor berurutan, izin satu-kolom, dua model perusahaan tak terhubung, atomisitas poin.
 3. Solusi: **lima lapis identitas** (Company/Person/Relationship/Membership+License/Credential) dengan migrasi **aditif** — data lama tidak pernah diubah, KTA terbit tetap valid.
-4. PHASE 1 (siap dieksekusi): 6 tabel baru + sequencer aman + backfill adapter + RBAC tambahan — ±12 file baru, ±0 perubahan file existing.
+4. **PHASE 1 SELESAI** (lihat PHASE1-REPORT.md): 6 tabel baru + sequencer aman (600/600 unik, 3 proses) + backfill adapter (rekonsiliasi 0) + RBAC 3 peran baru + SoD 403 terbukti — berikutnya PHASE 2 Multi-Card Engine.
