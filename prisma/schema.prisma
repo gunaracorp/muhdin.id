@@ -1070,6 +1070,8 @@ model MemberCard {
   redemptions       BenefitRedemption[]
   // SMART IDENTITY PHASE 1 — kartu lama dirujuk Membership baru (adapter, tidak dipindah)
   smartMemberships  Membership[] @relation("MembershipLegacyCard")
+  // SMART IDENTITY PHASE 2 — kartu lama jadi "bayangan" Credential (M4, dual-run)
+  smartCredentials  Credential[] @relation("CredentialLegacyCard")
 
   @@index([tier])
   @@index([status])
@@ -1866,6 +1868,8 @@ model Company {
   persons           CompanyPerson[]
   memberships       Membership[]
   licenses          CompanyLicense[]
+  // SMART IDENTITY PHASE 2 — kartu milik perusahaan
+  credentials       Credential[] @relation("CredentialCompany")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -1883,6 +1887,8 @@ model Person {
   status    String   @default("ACTIVE") // ACTIVE | ARCHIVED (arsip tetap tersimpan, brief §6 Product 04)
   companies CompanyPerson[]
   memberships Membership[] @relation("PersonMembership")
+  // SMART IDENTITY PHASE 2 — kartu personal
+  credentials Credential[] @relation("CredentialPerson")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1929,6 +1935,8 @@ model Membership {
   legacyMember   Member?     @relation("MembershipLegacyMember", fields: [legacyMemberId], references: [id], onDelete: SetNull)
   legacyCardId   String?     @unique
   legacyCard     MemberCard? @relation("MembershipLegacyCard", fields: [legacyCardId], references: [id], onDelete: SetNull)
+  // SMART IDENTITY PHASE 2 — kartu keanggotaan dari Membership ini
+  credentials    Credential[] @relation("CredentialMembership")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -1951,9 +1959,86 @@ model CompanyLicense {
   checkedBy     String    @default("")
   source        String    @default("") // RegistryDoc.requirementKey
   legacyRegistryDocId String? @unique
+  // SMART IDENTITY PHASE 2 — kartu izin (opsional)
+  credentials   Credential[] @relation("CredentialLicense")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   @@index([companyId, type])
   @@index([verifyStatus])
+}
+
+// ==================== SMART IDENTITY — PHASE 2 (MULTI-CARD ENGINE, M4) ====================
+// Kartu = CREDENTIAL generik: satu holder boleh memegang beberapa kartu (BPW + PPIU
+// + PIHK sekaligus). Kartu lama (MemberCard KTA-…) jadi "bayangan" aktif via
+// legacyCardId — MemberCard TETAP sumber poin/tier sampai PHASE 6 (dual-run).
+// Token QR disimpan BER-HASH SHA-256; token mentah tidak pernah disimpan/log.
+
+/// Kartu/bukti digital generik (kartu keanggotaan, kartu izin opsional, kartu personal).
+model Credential {
+  id        String   @id @default(cuid())
+  typeCode  String // BPW | PPIU | PIHK | AUTH_PERSON | PROFESSIONAL | UMUM
+  holderKind String  @default("COMPANY") // COMPANY | PERSON
+  companyId String?
+  company   Company? @relation("CredentialCompany", fields: [companyId], references: [id], onDelete: SetNull)
+  personId  String?
+  person    Person?  @relation("CredentialPerson", fields: [personId], references: [id], onDelete: SetNull)
+  // Pengikat domain: keanggotaan (wajib utk kartu keanggotaan), izin/relasi opsional
+  membershipId String?
+  membership Membership? @relation("CredentialMembership", fields: [membershipId], references: [id], onDelete: SetNull)
+  licenseId String?
+  license   CompanyLicense? @relation("CredentialLicense", fields: [licenseId], references: [id], onDelete: SetNull)
+  // MUH-<TYPE>-YYYY-###### (jalur baru) ATAU nomor lama KTA-… (bayangan backfill)
+  cardNo    String   @unique
+  status    String   @default("PENDING") // DRAFT|PENDING|ACTIVE|SUSPENDED|EXPIRED|REVOKED|SUPERSEDED
+  issuedAt  DateTime @default(now())
+  expiresAt DateTime?
+  revokedAt DateTime?
+  templateVersion String @default("TPL-2026-A")
+  // Adapter ke kartu lama (nullable; FK di tabel ini — MemberCard tak berubah)
+  legacyCardId String?    @unique
+  legacyCard   MemberCard? @relation("CredentialLegacyCard", fields: [legacyCardId], references: [id], onDelete: SetNull)
+  // Terbit ulang: kartu baru menunjuk kartu digantikan; lama → SUPERSEDED
+  reissueOfId String?
+  reissueOf   Credential? @relation("CredentialReissue", fields: [reissueOfId], references: [id], onDelete: SetNull)
+  reissues    Credential[] @relation("CredentialReissue")
+  tokens      CredentialToken[]
+  events      CredentialEvent[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([typeCode, status])
+  @@index([companyId])
+  @@index([membershipId])
+}
+
+/// Token QR opak (randomBytes 32) — disimpan SEBAGAI HASH SHA-256 saja (SECURITY-PLAN).
+/// Token mentah hanya ditampilkan SEKALI saat terbit/rotasi, ter-embed di QR PDF.
+model CredentialToken {
+  id           String    @id @default(cuid())
+  credentialId String
+  credential   Credential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique // sha256(token) — token mentah tidak disimpan
+  kind         String    @default("PERMANENT") // PERMANENT | ROTATING | ONE_TIME
+  expiresAt    DateTime?
+  revokedAt    DateTime?
+  useCount     Int       @default(0)
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([credentialId])
+}
+
+/// Riwayat kartu audit-friendly: setiap perubahan status = event (tercatat dalam
+/// transaksi yang sama dengan perubahan — tidak ada kartu tanpa event, T-22).
+model CredentialEvent {
+  id           String    @id @default(cuid())
+  credentialId String
+  credential   Credential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  event        String // ISSUED | RENEWED | REISSUED | SUSPENDED | REVOKED | TOKEN_ROTATED | NOTED
+  byUser       String    @default("")
+  note         String    @default("")
+  at           DateTime  @default(now())
+
+  @@index([credentialId, at])
 }

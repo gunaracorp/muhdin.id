@@ -7,12 +7,18 @@
  *              tetap mendapat nomor berbeda (tidak ada P2002 pada nomor kartu).
  * Tabrakan upsert yang tersisa (P2002) di-retry maksimal 3×.
  *
+ * PHASE 2: mendukung PEMANGGILAN BERSARANG — bila dioper TransactionClient dari
+ * transaksi induk (mis. issueCredential), upsert berjalan langsung tanpa membuka
+ * transaksi baru (Prisma tidak mengizinkan transaksi bersarang); atomisitas
+ * dijamin oleh transaksi induk. Bila dioper PrismaClient berdiri sendiri,
+ * dibungkus transaksi sendiri seperti sebelumnya.
+ *
  * Murni DI (tanpa import db global) agar dapat dipakai API route maupun
  * skrip CLI (bun) dengan klien Prisma masing-masing.
  */
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
-export type DbClient = PrismaClient;
+export type DbClient = PrismaClient | Prisma.TransactionClient;
 
 export type SequenceScope =
   | "MUM" // nomor Membership (MUM-2026-000001)
@@ -32,9 +38,26 @@ export async function nextSequenceValue(
   year: number = new Date().getFullYear(),
   width = 6
 ): Promise<string> {
+  // Di dalam transaksi induk: upsert langsung (atomisitas dari transaksi induk).
+  // Catatan: PrismaClient secara struktural memenuhi TransactionClient, jadi
+  // pengecekan dilakukan runtime (tanpa type predicate agar TS tidak salah
+  // menyempitkan union menjadi never).
+  const hasTx = typeof (client as { $transaction?: unknown }).$transaction === "function";
+  const asTx = client as Prisma.TransactionClient;
+  const asFull = client as PrismaClient;
+  if (!hasTx) {
+    const row = await asTx.idSequence.upsert({
+      where: { scope_year: { scope, year } },
+      create: { scope, year, last: 1 },
+      update: { last: { increment: 1 } },
+    });
+    return `${scope}-${year}-${String(row.last).padStart(width, "0")}`;
+  }
+
+  // Berdiri sendiri: bungkus transaksi + retry P2002.
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      return await client.$transaction(async (tx) => {
+      return await asFull.$transaction(async (tx) => {
         const row = await tx.idSequence.upsert({
           where: { scope_year: { scope, year } },
           create: { scope, year, last: 1 },
