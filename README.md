@@ -3,7 +3,7 @@
 
 ![MUHDIN.ID — Portal Digital Ekosistem Umrah dan Haji Indonesia](docs/assets/banner.svg)
 
-# 🕋 MUHDIN.ID — v15.7.0 «SEO GOD MODE — SEMUA HALAMAN BISA DIBUKA»
+# 🕋 MUHDIN.ID — v15.8.0 «KUN — KAMPUNG UMROH NUSANTARA»
 
 ### **MU**asyarakat **U**mroh **H**aji **D**igital **I**ndonesia
 
@@ -15,6 +15,8 @@
 
 > 📖 **Baru di sini? Baca [TUTORIAL.md](TUTORIAL.md) — panduan lengkap pengembangan
 > dari hulu (setup & arsitektur) ke hilir (QA gates, build, deploy, pemeliharaan).**
+
+> **v15.8.0 «KUN — KAMPUNG UMROH NUSANTARA»** — program besar sesuai instruksi owner. **Beranda berubah**: tagline utama kini **kuning menyala** dengan teks «EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI», dan tepat di bawah hero berdiri **teaser KUN** — MUHDIN menyiapkan **KUN Kampung Umroh Nusantara**: Mekkah **jarak 0–400 m sekitar Halaman Haram dan Ajyad**, Madinah **sekitar Pintu 338**, termasuk menyiapkan **konectivitas, kolaborasi dan integrasi digital** (كُنْ فَيَكُون — «Ada, maka jadilah»). **5 halaman program baru** dibangun penuh: [#/kun](#) (hub + 7 papan konsep), [#/kun-mekkah](#) (Ajyad–Jabal Umar: 4 hotel, **17 tupoksi**, katering Nusantara, target 50 ribu→600 ribu jamaah, 5 fase 2026–2030), [#/kun-madinah](#) (Pintu 338: ziarah, kesehatan, sinkronisasi konvoi), [#/kun-digital](#) (Super App, Nusuk Card, big data, AI concierge, pusat operasi 24/7), [#/kun-kemitraan](#) (peta peran Kementerian Haji & Umroh RI · Kemenag/BPKH · BPKH Limited · Danantara · Bait Jamaah · MUHDIN · PPIU/PIHK/KBIHU, alur sinergi 6 simpul, skema pendanaan berlapis, target ekosistem 2026–2030). Konten trilingual (id/en/ar) dari kamus baru `kun.ts`; seluruh angka diberi badge **KONSEP — belum final** dengan disclaimer transparansi; SEO ikut menyala (sitemap 47 entri, llms.txt bagian KUN, crawl QA 73/73 bersih).
 
 > **v15.7.0 «SEO GOD MODE»** — dua lapis kerja besar. **(1) QA «klik semua bisa dibuka» kini otomatis & permanen**: gate baru [`scripts/crawl-all-routes.mts`](scripts/crawl-all-routes.mts) merambu seluruh **68 rute SPA** dengan browser sungguhan (Playwright) menangkap pageerror/console.error/halaman blank — hasil audit menemukan 2 bug nyata dan keduanya diperbaiki: koneksi WebSocket papan slot yang selalu gagal 8× di tiap pengunjung (kini ter-gate `NEXT_PUBLIC_REALTIME_SOCKET`, fallback polling tetap hidup) dan `X-Frame-Options: DENY` yang memblokir preview widget milik sendiri (kini `SAMEORIGIN` — anti-clickjacking tetap utuh). Crawl final: **68/68 bersih, nol console error**. **(2) SEO full-power**: sitemap diperluas 6 → **36 anchor + landing dinamis (42 entri)**, robots.txt menuliskan aturan eksplisit untuk mesin klasik **dan 20 mesin pencari AI** (GPTBot, PerplexityBot, ClaudeBot, Google-Extended, Applebot, meta-externalagent, dsb.), berkas **[llms.txt](public/llms.txt) & [llms-full.txt](public/llms-full.txt)** diterbitkan untuk mesin jawaban AI, JSON-LD kini berisi Organization + WebSite + **FAQPage** (5 FAQ asli portal), metadata robots `max-image-preview:large`, canonical, autodiscovery RSS, dan kode verifikasi Google/Bing/Yandex siap lewat env. Bonus audit: **kaidah dua domain dituntaskan sampai ke urat** — footer, QR beranda (diregenerasi mengodekan muhdin.id), caption i18n 3 bahasa, contoh API, invoice PDF, dan kartu share tidak ada lagi yang menunjuk domain internal; email `*@muhdin.web.id` tetap untuk surat internal.
 
@@ -1041,6 +1043,7 @@ ganti 1 baris.
 | **v15.6.0 «BENDERA SVG»** | **Bug bendera tuntas: emoji → SVG vektor murni (ID/GB/SA); switcher bahasa selalu terlihat di beranda (navbar mobile + footer + menu mobile + dropdown desktop); fix z-index FAB vs menu mobile** |
 | **v15.6.1 «TATA DOKUMEN»** | **Kaidah dua domain diberlakukan tuntas di PANDUAN-DUA-RUMAH/.env.example/TUTORIAL; Garis Waktu dilengkapi v15.x; Indeks Cepat worklog** |
 | **v15.7.0 «SEO GOD MODE»** | **QA crawl 68 route otomatis (2 bug diperbaiki: WebSocket spam + iframe widget); sitemap 42 entri; robots mesin klasik + 20 mesin AI; llms.txt & llms-full.txt; JSON-LD FAQPage; verifikasi Webmaster env; kaidah dua domain tuntas sampai QR/footer/invoice/i18n** |
+| **v15.8.0 «KUN»** | **Beranda: tagline kuning «TERMURAH BERGARANSI» + teaser KUN; 5 halaman program KUN (hub/Mekkah 0–400 m Ajyad/Madinah Pintu 338/Digital/Kemitraan); 17 tupoksi; roadmap 2026–2030; 7 papan konsep; kamus trilingual kun.ts; sitemap 47; crawl 73/73** |
 
 ---
 

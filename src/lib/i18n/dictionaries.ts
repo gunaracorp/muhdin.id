@@ -26,6 +26,8 @@ import { branchesDict } from "@/lib/i18n/locales/branches";
 import { nusHomeDict } from "@/lib/i18n/locales/indonesia-home";
 // Task 41 — MUHDIN GLOBAL ECOSYSTEM (6 Business Engines + AROFAHAJJ Master Vendor)
 import { ecoGlobalDict } from "@/lib/i18n/locales/eco-global";
+// Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara» (5 halaman program)
+import { kunDict } from "@/lib/i18n/locales/kun";
 import { nusTrustDict } from "@/lib/i18n/locales/indonesia-trust";
 import { nusJoinDict } from "@/lib/i18n/locales/indonesia-join";
 import { pengurusDict } from "@/lib/i18n/locales/pengurus";
@@ -118,6 +120,8 @@ const dicts = [
   // Task 33 — MUHDIN INDONESIA (Trusted Pilgrim Ecosystem)
   nusHomeDict,
   ecoGlobalDict,
+  // Task 56 — KUN Kampung Umroh Nusantara
+  kunDict,
   nusTrustDict,
   nusJoinDict,
   // Task 37 — Susunan Pengurus MUHDIN (#/pengurus)

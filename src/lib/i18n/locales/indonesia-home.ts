@@ -45,7 +45,7 @@ export const nusHomeDict = {
         ctaProvider: "DAFTAR SEBAGAI PROVIDER",
         ctaVerified: "CEK MUHDIN VERIFIED",
         freeNote: "Tanpa biaya pendaftaran di fase awal — model biaya transparan & berkelanjutan.",
-        promise: "EKOSISTEM UMROH HAJI DIGITAL PERTAMA DI INDONESIA",
+        promise: "EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI",
         flowTitle: "Alur Ekosistem",
         flow: {
           indonesia: "INDONESIA",
@@ -466,7 +466,7 @@ export const nusHomeDict = {
         ctaProvider: "REGISTER AS PROVIDER",
         ctaVerified: "CHECK MUHDIN VERIFIED",
         freeNote: "No registration fee in the early phase — a transparent & sustainable fee model.",
-        promise: "INDONESIA\u2019S FIRST DIGITAL UMRAH & HAJJ ECOSYSTEM",
+        promise: "THE CHEAPEST, GUARANTEED DIGITAL UMROH & HAJJ ECOSYSTEM",
         flowTitle: "Ecosystem Flow",
         flow: {
           indonesia: "INDONESIA",
@@ -887,7 +887,7 @@ export const nusHomeDict = {
         ctaProvider: "سجّل كمزوّد خدمة",
         ctaVerified: "تحقّق من موهدين موثّق",
         freeNote: "بلا رسوم تسجيل في المرحلة الأولى — نموذج رسوم شفاف ومستدام.",
-        promise: "أول منظومة عمرة وحج رقمية في إندونيسيا",
+        promise: "منظومة العمرة والحج الرقمية الأكثر اقتصادًا وبضمان",
         flowTitle: "مسار المنظومة",
         flow: {
           indonesia: "إندونيسيا",

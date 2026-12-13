@@ -22,6 +22,14 @@ Situs utama: [https://muhdin.id](https://muhdin.id)
 - [Status Sistem](https://muhdin.id/#/status): kesehatan layanan portal real-time.
 - [FAQ](https://muhdin.id/#/faq): sepuluh pertanyaan umum tentang keanggotaan, verifikasi, perlindungan dana.
 
+## Program Prioritas — KUN (Kampung Umroh Nusantara)
+
+- [KUN — Kampung Umroh Nusantara](https://muhdin.id/#/kun): program kawasan terpadu layanan umroh modern, nyaman, halal & digital yang disiapkan MUHDIN bersama stakeholder terkait (Kementerian Haji & Umroh RI, Kemenag/BPKH, BPKH Limited, Danantara Indonesia, Bait Jamaah, PPIU/PIHK/KBIHU).
+- [Kawasan Mekkah](https://muhdin.id/#/kun-mekkah): Ajyad–Jabal Umar, target jarak 0–400 m sekitar Halaman Haram dan Ajyad — 17 tupoksi layanan, katering Nusantara, target 50 ribu → 600 ribu jamaah/tahun (konsep 2026–2030).
+- [Kawasan Madinah](https://muhdin.id/#/kun-madinah): sekitar Pintu 338 Masjid Nabawi — layanan ziarah, kesehatan & sinkronisasi konvoi Mekkah–Madinah.
+- [Pilar Digital](https://muhdin.id/#/kun-digital): konectivitas antarkawasan, kolaborasi API untuk anggota, Super App MUHDIN, Nusuk Card, big data jamaah & AI concierge.
+- [Kemitraan Stakeholder](https://muhdin.id/#/kun-kemitraan): peta peran, alur sinergi, skema pendanaan & target ekosistem 2026–2030 — seluruh angka ditandai konsep.
+
 ## Perlindungan Jamaah
 
 - Rekening escrow: pencairan dana bertahap mengikuti progres layanan; pelepasan/kebalian diaudit.

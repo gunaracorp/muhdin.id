@@ -8,6 +8,9 @@ import { Footer } from "@/components/site/footer";
 import { HomeView } from "@/components/views/home-view";
 import { EcosystemView } from "@/components/views/ecosystem-view";
 import { EcoGlobalView } from "@/components/views/eco-global-view";
+// Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara» (5 halaman program)
+import { KunView, KunMekkahView } from "@/components/views/kun-view";
+import { KunMadinahView, KunDigitalView, KunKemitraanView } from "@/components/views/kun-pages";
 import { JourneyView } from "@/components/views/journey-view";
 import { MembersView } from "@/components/views/members-view";
 import { TutorialView } from "@/components/views/tutorial-view";
@@ -221,6 +224,22 @@ export function MuhdinApp({ initialLocale = "id" }: { initialLocale?: "id" | "en
     // Task 41 — arsitektur ekosistem bisnis: #/ekosistem-global
     case "ekosistem-global":
       content = <EcoGlobalView />;
+      break;
+    // Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara»
+    case "kun":
+      content = <KunView />;
+      break;
+    case "kun-mekkah":
+      content = <KunMekkahView />;
+      break;
+    case "kun-madinah":
+      content = <KunMadinahView />;
+      break;
+    case "kun-digital":
+      content = <KunDigitalView />;
+      break;
+    case "kun-kemitraan":
+      content = <KunKemitraanView />;
       break;
     case "alur":
       content = <JourneyView />;

@@ -62,6 +62,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["#/tur-virtual", "monthly", 0.5],
     ["#/tracking", "weekly", 0.5],
     ["#/masjid", "weekly", 0.5],
+    // Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara»
+    ["#/kun", "weekly", 0.9],
+    ["#/kun-mekkah", "weekly", 0.8],
+    ["#/kun-madinah", "weekly", 0.8],
+    ["#/kun-digital", "weekly", 0.8],
+    ["#/kun-kemitraan", "weekly", 0.8],
   ];
 
   const entries: MetadataRoute.Sitemap = anchors.map(([path, changeFrequency, priority]) => ({

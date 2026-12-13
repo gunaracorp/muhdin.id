@@ -54,6 +54,12 @@ const STATIC_PAGES: { path: string; icon: string; labelKey?: string; labelId: st
   { path: "/kemitraan", icon: "handshake", labelId: "Kemitraan FKK Banten" },
   { path: "/pembayaran", icon: "wallet", labelId: "Pembayaran Resmi" },
   { path: "/keamanan", icon: "shield-check", labelId: "Keamanan & Audit" },
+  // Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara»
+  { path: "/kun", icon: "tent-tree", labelId: "KUN — Kampung Umroh Nusantara" },
+  { path: "/kun-mekkah", icon: "building-2", labelId: "KUN Mekkah — Ajyad–Jabal Umar" },
+  { path: "/kun-madinah", icon: "map-pin", labelId: "KUN Madinah — Pintu 338" },
+  { path: "/kun-digital", icon: "wifi", labelId: "KUN Digital — Konectivitas & Integrasi" },
+  { path: "/kun-kemitraan", icon: "handshake", labelId: "KUN Kemitraan Stakeholder" },
   { path: "/biaya", icon: "banknote", labelId: "Model Biaya" },
   { path: "/peta-situs", icon: "map", labelId: "Peta Situs" },
 ];

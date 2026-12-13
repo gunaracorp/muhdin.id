@@ -218,7 +218,8 @@ function BrandPromise({ compact = false }: { compact?: boolean }) {
     <p className="mx-auto mt-6 max-w-4xl rounded-2xl border border-gold/50 bg-gold/10 px-4 py-4 text-center shadow-[0_0_55px_-12px_rgba(212,175,55,0.5)] sm:px-8 sm:py-5">
       <span
         className={cn(
-          "text-gold-gradient block font-black uppercase leading-[1.2] tracking-[0.05em] rtl:tracking-normal",
+          // Task 56 — instruksi owner: tagline utama KUNING menyala.
+          "block bg-gradient-to-b from-yellow-200 via-yellow-300 to-yellow-500 bg-clip-text font-black uppercase leading-[1.2] tracking-[0.05em] text-transparent drop-shadow-[0_0_22px_rgba(255,214,80,0.45)] rtl:tracking-normal",
           compact ? "text-lg sm:text-2xl lg:text-3xl" : "text-lg sm:text-3xl lg:text-4xl"
         )}
       >
@@ -1896,10 +1897,91 @@ function AppSection() {
 }
 
 /* ================= HOME VIEW (dipakai muhdin-app.tsx) ================= */
+/* Task 56 (v15.8.0) — Teaser KUN «Kampung Umroh Nusantara» di beranda.
+   Teks persis instruksi owner; konten penuh di #/kun (5 halaman program). */
+function KunTeaserSection() {
+  const { t } = useT();
+  const points = [
+    { icon: "map", label: t("kun.hub.makkaLabel"), point: t("kun.hub.makkaPoint"), desc: t("kun.hub.makkaDesc") },
+    { icon: "map-pin", label: t("kun.hub.madinaLabel"), point: t("kun.hub.madinaPoint"), desc: t("kun.hub.madinaDesc") },
+    { icon: "wifi", label: t("kun.hub.digitalLabel"), point: t("kun.hub.digitalPoint"), desc: t("kun.hub.digitalDesc") },
+  ] as const;
+  return (
+    <section aria-label={t("kun.hub.title")} className="relative overflow-hidden bg-forest-deep py-16 sm:py-20">
+      <div className="absolute inset-0 bg-islamic-pattern-gold opacity-30" aria-hidden />
+      <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
+        <Reveal className="text-center">
+          <Badge className="border border-gold/40 bg-gold/15 px-4 py-1.5 text-[10px] font-bold tracking-[0.25em] text-gold-soft sm:text-xs">
+            {t("kun.hub.eyebrow")}
+          </Badge>
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            {t("kun.hub.title")}
+          </h2>
+          <p className="mt-1 font-amiri text-xl text-gold" dir="rtl">{t("kun.hub.arabic")}</p>
+          <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-emerald-100/85 sm:text-base">
+            {t("kun.hub.subtitle")}
+          </p>
+        </Reveal>
+
+        <div className="mt-8 grid gap-4 lg:grid-cols-5">
+          <div className="space-y-3 lg:col-span-3">
+            {points.map((p, i) => (
+              <Reveal key={p.label} delay={0.06 * i}>
+                <div className="flex items-start gap-3 rounded-2xl border border-gold/30 bg-white/5 p-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+                    <Icon name={p.icon} className="h-5 w-5" strokeWidth={1.7} aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-extrabold tracking-[0.22em] text-gold-soft">{p.label}</p>
+                    <p className="text-sm font-extrabold text-white sm:text-base">{p.point}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-emerald-100/75">{p.desc}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+            <Reveal delay={0.2}>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Button size="lg" onClick={() => navigate("kun")} className="h-12 bg-gold px-6 text-xs font-extrabold tracking-widest text-forest-deep hover:bg-gold-soft sm:text-sm">
+                  {t("kun.hub.title")}
+                  <Icon name="arrow-right" className="ms-2 h-4 w-4" aria-hidden />
+                </Button>
+                <Button size="lg" variant="ghost" onClick={() => navigate("kun-kemitraan")} className="h-12 border border-gold/50 px-6 text-xs font-extrabold tracking-widest text-gold hover:bg-gold/10 sm:text-sm">
+                  {t("kun.hub.ctaMitra")}
+                </Button>
+              </div>
+            </Reveal>
+          </div>
+          <Reveal delay={0.1} className="lg:col-span-2">
+            <a
+              href="/images/kun/kun-konsep-muhdin.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("kun.gallery.g1")}
+              className="group block overflow-hidden rounded-2xl border border-gold/30 bg-white/5 shadow-lg"
+            >
+              <img
+                src="/images/kun/kun-konsep-muhdin.jpg"
+                alt={t("kun.gallery.g1")}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <span className="block bg-forest-deep/90 px-4 py-2.5 text-[11px] font-bold text-gold-soft">
+                {t("kun.gallery.concept")} · {t("kun.gallery.g1")}
+              </span>
+            </a>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function HomeView() {
   return (
     <div>
       <HeroSection />
+      {/* Task 56 (v15.8.0) — teaser KUN Kampung Umroh Nusantara tepat setelah hero */}
+      <KunTeaserSection />
       {/* Task 38 — strip live ala Nusuk: jam Makkah + Hijriah + mutiara hikmah */}
       <LiveStripSection />
       {/* Task 38 — kartu perjalanan iman ala “رحلتك مع نسك” */}

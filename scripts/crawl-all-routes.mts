@@ -28,6 +28,8 @@ const ROUTES = [
   "status", "syarat", "tentang", "tracking", "transparansi", "tur-virtual",
   "tutorial", "unduhan", "vault", "verifikasi", "verifikasi-kta",
   "verifikasi-paspor", "verifikasi-sertifikat", "whatsapp-ai", "widget",
+  // Task 56 (v15.8.0) — KUN «Kampung Umroh Nusantara»
+  "kun", "kun-mekkah", "kun-madinah", "kun-digital", "kun-kemitraan",
 ];
 
 type Row = { route: string; ok: boolean; textLen: number; errors: string[] };
