@@ -1,0 +1,26 @@
+# MUHDIN SMART IDENTITY — Dokumen Blueprint (PHASE 0)
+
+> «ONE ECOSYSTEM · MULTIPLE CREDENTIALS · ONE TRUSTED IDENTITY»
+> Basis: repository commit `b873183` (v15.8.0) · Audit read-only 13 Desember 2026 · Branch `feature/muhdin-smart-identity`
+
+## Indeks Dokumen
+
+| # | Dokumen | Isi |
+|---|---|---|
+| 1 | [REPOSITORY-AUDIT.md](REPOSITORY-AUDIT.md) | **Mulai di sini** — audit lengkap: arsitektur, 10 pemeriksaan khusus brief, audit per modul, register temuan K-1..K-6/D/N, wajib-jaga |
+| 2 | [DEPENDENCY-MAP.md](DEPENDENCY-MAP.md) | Peta semua file/model/API/halaman yang menyentuh Member/MemberCard/license/benefit/QR + titik patah yang wajib dijaga |
+| 3 | [ARCHITECTURE.md](ARCHITECTURE.md) | Blueprint 5 lapis identitas, model Credential generik, 3 tipe QR, penempatan kode dalam repo existing |
+| 4 | [ERD.md](ERD.md) | ERD target (Mermaid) + adaptasi model existing + indeks/konstraint + aturan data pribadi |
+| 5 | [RBAC-MATRIX.md](RBAC-MATRIX.md) | Peran existing (4) → target (23), aturan isolasi perusahaan & separation of duties |
+| 6 | [MIGRATION-PLAN.md](MIGRATION-PLAN.md) | Rencana migrasi aman M1–M7 (aditif, dual-run, rollback, rekonsiliasi, kompatibilitas KTA lama) |
+| 7 | [SECURITY-PLAN.md](SECURITY-PLAN.md) | Token QR ber-hash, privasi UU 27/2022, checklist hardening, batas platform yang diakui jujur |
+| 8 | [TEST-PLAN.md](TEST-PLAN.md) | Gate otomatis + 25 kasus uji brief dipetakan ke fase + definisi selesai per fase |
+| 9 | [ROADMAP.md](ROADMAP.md) | 10 fase pembangunan + acceptance criteria per fase |
+| 10 | [USER-GUIDE.md](USER-GUIDE.md) | Panduan bahasa sederhana untuk pemilik proyek + daftar keputusan yang perlu pengesahan pengurus |
+| 11 | [PHASE1-PROPOSAL.md](PHASE1-PROPOSAL.md) | **Paket kerja PHASE 1 siap eksekusi** (skema, file, urutan, uji) — belum dieksekusi, menunggu aba-aba |
+
+## Ringkasan 30 Detik
+1. Fondasi MUHDIN bagus (auth solid, ledger poin audit-friendly, Pindai Izin 360° matang, QA otomatis) — **ditingkatkan, bukan ditulis ulang**.
+2. Enam temuan kritis: nomor kartu `count()+1`, kartu 1:1, verifikasi QR berbasis nomor berurutan, izin satu-kolom, dua model perusahaan tak terhubung, atomisitas poin.
+3. Solusi: **lima lapis identitas** (Company/Person/Relationship/Membership+License/Credential) dengan migrasi **aditif** — data lama tidak pernah diubah, KTA terbit tetap valid.
+4. PHASE 1 (siap dieksekusi): 6 tabel baru + sequencer aman + backfill adapter + RBAC tambahan — ±12 file baru, ±0 perubahan file existing.
