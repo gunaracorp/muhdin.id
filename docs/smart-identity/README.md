@@ -19,9 +19,11 @@
 | 10 | [USER-GUIDE.md](USER-GUIDE.md) | Panduan bahasa sederhana untuk pemilik proyek + daftar keputusan yang perlu pengesahan pengurus |
 | 11 | [PHASE1-PROPOSAL.md](PHASE1-PROPOSAL.md) | Paket kerja PHASE 1 (skema, file, urutan, uji) — **sudah dieksekusi, lihat laporan** |
 | 12 | [PHASE1-REPORT.md](PHASE1-REPORT.md) | **Laporan PHASE 1 (A–J)** — hasil eksekusi + semua bukti uji (T-01..T-09, T-17, smoke 10/10) |
+| 13 | [PHASE2-REPORT.md](PHASE2-REPORT.md) | **Laporan PHASE 2 (A–J)** — Multi-Card Engine: kartu generik + bayangan KTA + PDF ID-1 + bulk/ZIP + token ber-hash (uji 22/22 + smoke 14/14) |
 
 ## Ringkasan 30 Detik
 1. Fondasi MUHDIN bagus (auth solid, ledger poin audit-friendly, Pindai Izin 360° matang, QA otomatis) — **ditingkatkan, bukan ditulis ulang**.
 2. Enam temuan kritis: nomor kartu `count()+1`, kartu 1:1, verifikasi QR berbasis nomor berurutan, izin satu-kolom, dua model perusahaan tak terhubung, atomisitas poin.
 3. Solusi: **lima lapis identitas** (Company/Person/Relationship/Membership+License/Credential) dengan migrasi **aditif** — data lama tidak pernah diubah, KTA terbit tetap valid.
-4. **PHASE 1 SELESAI** (lihat PHASE1-REPORT.md): 6 tabel baru + sequencer aman (600/600 unik, 3 proses) + backfill adapter (rekonsiliasi 0) + RBAC 3 peran baru + SoD 403 terbukti — berikutnya PHASE 2 Multi-Card Engine.
+4. **PHASE 1 SELESAI** (PHASE1-REPORT.md): 6 tabel identitas + sequencer aman (600/600 unik) + backfill adapter (rekonsiliasi 0) + RBAC 3 peran + SoD 403 terbukti.
+5. **PHASE 2 SELESAI** (PHASE2-REPORT.md): kartu generik satu-pemegang-banyak (K-2 tertutup) + KTA jadi bayangan aktif (rekonsiliasi 0) + nomor `MUH-…` + token QR ber-hash (K-3 di lapis data) + PDF ID-1 + bulk 50 & ZIP — verifikasi publik dua arah (KTA lama & MUH baru keduanya 200).
