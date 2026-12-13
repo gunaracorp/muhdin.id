@@ -37,6 +37,9 @@ import { AdminBisnis } from "@/components/admin/admin-bisnis";
 import { AdminTravelGroups } from "@/components/admin/admin-travel-groups";
 import { AdminGroupOps } from "@/components/admin/admin-group-ops";
 import { AdminCompliance } from "@/components/admin/admin-compliance";
+// SMART IDENTITY PHASE 3 — Portal Perusahaan & Kartu Digital MUH-
+import { AdminIdentity } from "@/components/admin/admin-identity";
+import { AdminCards } from "@/components/admin/admin-cards";
 // v12.2 — 99 Roadmap Upgrade
 import { AdminRoadmapItems } from "@/components/admin/admin-roadmap-items";
 // v12.3 «AMANAH» — Keamanan Akun (2FA TOTP)
@@ -83,6 +86,9 @@ import { cn } from "@/lib/utils";
 
 const MENU = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+  // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital (RBAC-MATRIX §2.2)
+  { id: "identitas", label: "Portal Perusahaan", icon: "building-2" },
+  { id: "kartu-muh", label: "Kartu Digital", icon: "id-card" },
   { id: "ai-studio", label: "AI Content Studio", icon: "sparkles" },
   { id: "nusuk", label: "Integrasi Nusuk", icon: "satellite" },
   { id: "articles", label: "Berita & Artikel", icon: "newspaper" },
@@ -293,6 +299,8 @@ export function AdminView() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           {section === "dashboard" && <AdminDashboard onNavigate={setSection} />}
+          {section === "identitas" && <AdminIdentity />}
+          {section === "kartu-muh" && <AdminCards />}
           {section === "nusuk" && <AdminNusuk />}
           {section === "articles" && <AdminArticles />}
           {section === "ecosystems" && <AdminEcosystems />}

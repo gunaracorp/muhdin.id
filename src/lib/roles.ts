@@ -13,6 +13,11 @@
  *  MEMBERSHIP_ADMIN   : kelola keanggotaan + terbit keanggotaan (bukan pemeriksa izin).
  *  MEMBERSHIP_REVIEWER: pemeriksa berkas keanggotaan (usulkan, tanpa terbit).
  *  CARD_ISSUER        : penerbit kartu/KTA (bukan pengubah hasil pemeriksaan izin).
+ *
+ * SMART IDENTITY PHASE 3 (RBAC-MATRIX §2.2) — akun perusahaan:
+ *  COMPANY_STAFF      : staf akun member di CMS portal — kewenangan perusahaan
+ *                       HANYA dari CompanyPerson AKTIF (ENDED → akses hilang
+ *                       seketika, T-02k); tidak bisa kelola admin/konten.
  */
 export type Role =
   | "SUPER_ADMIN"
@@ -21,7 +26,8 @@ export type Role =
   | "EDITOR"
   | "MEMBERSHIP_ADMIN"
   | "MEMBERSHIP_REVIEWER"
-  | "CARD_ISSUER";
+  | "CARD_ISSUER"
+  | "COMPANY_STAFF";
 
 export const ROLES: Role[] = [
   "SUPER_ADMIN",
@@ -31,6 +37,7 @@ export const ROLES: Role[] = [
   "MEMBERSHIP_ADMIN",
   "MEMBERSHIP_REVIEWER",
   "CARD_ISSUER",
+  "COMPANY_STAFF",
 ];
 
 export const ROLE_LABELS: Record<string, string> = {
@@ -41,6 +48,7 @@ export const ROLE_LABELS: Record<string, string> = {
   MEMBERSHIP_ADMIN: "Admin Keanggotaan",
   MEMBERSHIP_REVIEWER: "Pemeriksa Keanggotaan",
   CARD_ISSUER: "Penerbit Kartu",
+  COMPANY_STAFF: "Staf Perusahaan",
 };
 
 export function isRole(value: string): value is Role {
@@ -50,6 +58,9 @@ export function isRole(value: string): value is Role {
 /** Semua modul CMS + peran yang boleh melihatnya (urutan = urutan menu). */
 export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "dashboard", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "EDITOR"] },
+  // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital MUH-
+  { id: "identitas", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER", "CARD_ISSUER", "COMPANY_STAFF"] },
+  { id: "kartu-muh", roles: ["SUPER_ADMIN", "ADMIN", "CARD_ISSUER"] },
   { id: "ai-studio", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "nusuk", roles: ["SUPER_ADMIN", "ADMIN"] },
   { id: "articles", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },

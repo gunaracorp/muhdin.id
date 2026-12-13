@@ -26,6 +26,11 @@ model User {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   sessions    Session[]
+  // SMART IDENTITY PHASE 3 — akun CMS staf/perusahaan tertaut ke Person (tanpa
+  // tabel baru: kolom aditif). Kewenangan perusahaan = CompanyPerson AKTIF dari
+  // Person ini; bila penugasan ENDED → akses hilang seketika (T-02k).
+  personId    String?
+  person      Person?  @relation("UserPerson", fields: [personId], references: [id], onDelete: SetNull)
 }
 
 model Session {
@@ -1889,6 +1894,8 @@ model Person {
   memberships Membership[] @relation("PersonMembership")
   // SMART IDENTITY PHASE 2 — kartu personal
   credentials Credential[] @relation("CredentialPerson")
+  // SMART IDENTITY PHASE 3 — akun CMS yang memakai identitas person ini
+  users       User[]       @relation("UserPerson")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1910,6 +1917,8 @@ model CompanyPerson {
   status         String    @default("PENDING_APPROVAL") // ACTIVE | ENDED | PENDING_APPROVAL
   appointmentRef String? // bukti penugasan (referensi dokumen/surat)
   approvedBy     String? // nama/akun pemberi persetujuan
+  // SMART IDENTITY PHASE 3 — pengusul penugasan (SoD: pengusul ≠ penyetuju)
+  createdBy      String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
