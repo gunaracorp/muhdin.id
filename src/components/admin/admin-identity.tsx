@@ -24,6 +24,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+// SMART IDENTITY PHASE 4 (M5) — regenerasi token QR per kartu
+import { TokenDialog } from "@/components/admin/admin-token-dialog";
 
 interface CompanyRow { id: string; name: string; slug: string; city?: string; status?: string }
 interface PersonRow { id: string; fullName: string; email?: string | null; status: string }
@@ -76,6 +78,8 @@ export function AdminIdentity() {
   const [newPerson, setNewPerson] = useState({ fullName: "", email: "", phone: "" });
   const [assign, setAssign] = useState({ personId: "", position: "STAFF", category: "OPERASIONAL", appointmentRef: "" });
   const [issueType, setIssueType] = useState("PPIU");
+  // SMART IDENTITY PHASE 4 (M5) — dialog token QR per kartu
+  const [tokenCard, setTokenCard] = useState<CredentialRow | null>(null);
 
   const loadCompanies = useCallback(() => {
     apiGet<{ rows: CompanyRow[] }>("/api/identity/companies?pageSize=100")
@@ -361,6 +365,7 @@ export function AdminIdentity() {
                           {c.status !== "SUPERSEDED" && c.status !== "REVOKED" && (
                             <button className="rounded border px-2 py-1 text-xs hover:bg-muted" onClick={() => cardAction(c, "reissue")}>Reissue</button>
                           )}
+                          <button className="rounded border px-2 py-1 text-xs hover:bg-muted" onClick={() => setTokenCard(c)}>QR Token</button>
                           {c.status === "ACTIVE" && (
                             <button className="rounded border px-2 py-1 text-xs hover:bg-muted" onClick={() => cardAction(c, "SUSPENDED")}>Suspend</button>
                           )}
@@ -380,6 +385,14 @@ export function AdminIdentity() {
             </div>
           )}
         </div>
+      )}
+      {tokenCard && (
+        <TokenDialog
+          credentialId={tokenCard.id}
+          cardNo={tokenCard.cardNo}
+          open={!!tokenCard}
+          onOpenChange={(v) => !v && setTokenCard(null)}
+        />
       )}
     </div>
   );

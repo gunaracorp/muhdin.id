@@ -16,7 +16,7 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import { nextSequenceValue } from "../identity/numbering";
-import { createToken } from "./token";
+import { createToken, revokeTokens } from "./token";
 
 export const CREDENTIAL_TYPE_CODES = [
   "BPW", "PPIU", "PIHK", "AUTH_PERSON", "PROFESSIONAL", "UMUM",
@@ -148,6 +148,9 @@ export async function reissueCredential(
         note: `Digantikan oleh ${cardNo} — kartu lama SUPERSEDED (T-14)`,
       },
     });
+    // SMART IDENTITY PHASE 4 (M5) — token kartu lama MATI (konsisten T-25):
+    // kartu SUPERSEDED bukan dokumen valid, QR-nya pun harus berhenti.
+    await revokeTokens(tx, old.id);
 
     let tokenRaw: string | undefined;
     if (opts.withToken) {

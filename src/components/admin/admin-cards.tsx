@@ -18,6 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+// SMART IDENTITY PHASE 4 (M5) — regenerasi token QR per kartu
+import { TokenDialog } from "@/components/admin/admin-token-dialog";
 
 interface CredentialRow {
   id: string; cardNo: string; typeCode: string; holderKind: string; status: string;
@@ -43,6 +45,8 @@ const TYPE_CODES = ["BPW", "PPIU", "PIHK", "AUTH_PERSON", "PROFESSIONAL", "UMUM"
 
 export function AdminCards() {
   const { toast } = useToast();
+  // SMART IDENTITY PHASE 4 (M5) — dialog token QR per kartu
+  const [tokenCard, setTokenCard] = useState<CredentialRow | null>(null);
   const [rows, setRows] = useState<CredentialRow[] | null>(null);
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState("");
@@ -177,6 +181,7 @@ export function AdminCards() {
                   <div className="flex justify-end gap-1">
                     <a className="rounded border px-2 py-1 text-xs hover:bg-muted" href={`/api/credentials/${c.id}/pdf?side=front`} target="_blank" rel="noreferrer">Depan</a>
                     <a className="rounded border px-2 py-1 text-xs hover:bg-muted" href={`/api/credentials/${c.id}/pdf?side=back`} target="_blank" rel="noreferrer">Belakang</a>
+                    <button className="rounded border px-2 py-1 text-xs hover:bg-muted" onClick={() => setTokenCard(c)}>QR Token</button>
                     {c.status !== "SUPERSEDED" && c.status !== "REVOKED" && (
                       <button className="rounded border px-2 py-1 text-xs hover:bg-muted" onClick={() => act(c, "reissue")}>Reissue</button>
                     )}
@@ -198,6 +203,14 @@ export function AdminCards() {
         </Table>
         <div className="border-t px-3 py-2 text-xs text-muted-foreground">Menampilkan {rows.length} dari {total} kartu.</div>
       </div>
+      {tokenCard && (
+        <TokenDialog
+          credentialId={tokenCard.id}
+          cardNo={tokenCard.cardNo}
+          open={!!tokenCard}
+          onOpenChange={(v) => !v && setTokenCard(null)}
+        />
+      )}
     </div>
   );
 }
