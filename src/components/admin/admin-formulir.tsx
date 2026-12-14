@@ -226,32 +226,38 @@ export function AdminFormulir({ onNavigate }: Props) {
   const [detail, setDetail] = useState<Row | null>(null);
   const [loadedAt, setLoadedAt] = useState<Date | null>(null);
 
-  const load = useCallback(async () => {
-    const [applications, messages, complaints, subscribers, testimonials, privacy, bookings] =
-      await Promise.all([
-        getList<Record<string, unknown>>("/api/applications"),
-        getList<Record<string, unknown>>("/api/messages"),
-        getList<Record<string, unknown>>("/api/complaints"),
-        getList<Record<string, unknown>>("/api/subscribers"),
-        getList<Record<string, unknown>>("/api/testimonials?all=1"),
-        getList<Record<string, unknown>>("/api/privacy-requests"),
-        getList<Record<string, unknown>>("/api/package-bookings"),
-      ]);
-    const all: Row[] = [
-      ...applications.map((r) => normalize("applications", r)),
-      ...messages.map((r) => normalize("messages", r)),
-      ...complaints.map((r) => normalize("complaints", r)),
-      ...subscribers.map((r) => normalize("subscribers", r)),
-      ...testimonials.map((r) => normalize("testimonials", r)),
-      ...privacy.map((r) => normalize("privacy", r)),
-      ...bookings.map((r) => normalize("bookings", r)),
-    ].sort((a, b) => (a.at < b.at ? 1 : -1));
-    setRows(all);
-    setLoadedAt(new Date());
+  // Pola .then() — konsisten dgn komponen admin lain; setState hanya di
+  // callback asinkron (aturan react-hooks/set-state-in-effect lolos).
+  const load = useCallback(() => {
+    Promise.all([
+      getList<Record<string, unknown>>("/api/applications"),
+      getList<Record<string, unknown>>("/api/messages"),
+      getList<Record<string, unknown>>("/api/complaints"),
+      getList<Record<string, unknown>>("/api/subscribers"),
+      getList<Record<string, unknown>>("/api/testimonials?all=1"),
+      getList<Record<string, unknown>>("/api/privacy-requests"),
+      getList<Record<string, unknown>>("/api/package-bookings"),
+    ])
+      .then(([applications, messages, complaints, subscribers, testimonials, privacy, bookings]) => {
+        const all: Row[] = [
+          ...applications.map((r) => normalize("applications", r)),
+          ...messages.map((r) => normalize("messages", r)),
+          ...complaints.map((r) => normalize("complaints", r)),
+          ...subscribers.map((r) => normalize("subscribers", r)),
+          ...testimonials.map((r) => normalize("testimonials", r)),
+          ...privacy.map((r) => normalize("privacy", r)),
+          ...bookings.map((r) => normalize("bookings", r)),
+        ].sort((a, b) => (a.at < b.at ? 1 : -1));
+        setRows(all);
+        setLoadedAt(new Date());
+      })
+      .catch(() => {
+        setRows([]);
+      });
   }, []);
 
   useEffect(() => {
-    void load();
+    load();
   }, [load]);
 
   const counts = useMemo(() => {
