@@ -25,6 +25,7 @@ import { AdminGallery } from "@/components/admin/admin-gallery";
 import { AdminAgenda } from "@/components/admin/admin-agenda";
 import { AdminResources } from "@/components/admin/admin-resources";
 import { AdminComplaints } from "@/components/admin/admin-complaints";
+import { AdminFormulir } from "@/components/admin/admin-formulir";
 import { AdminSubscribers } from "@/components/admin/admin-subscribers";
 import { AdminAudit } from "@/components/admin/admin-audit";
 import { AdminBranches } from "@/components/admin/admin-branches";
@@ -90,6 +91,9 @@ import { cn } from "@/lib/utils";
 
 const MENU = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+  // 2026-12-14 — Kotak Masuk Formulir: dashboard terpadu penerimaan semua
+  // formulir publik (pendaftaran, kontak, pengaduan, berita, testimoni, PDP, booking)
+  { id: "formulir", label: "Kotak Masuk Formulir", icon: "inbox" },
   // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital (RBAC-MATRIX §2.2)
   { id: "identitas", label: "Portal Perusahaan", icon: "building-2" },
   { id: "kartu-muh", label: "Kartu Digital", icon: "id-card" },
@@ -353,6 +357,8 @@ export function AdminView() {
           {section === "roadmap" && <AdminRoadmap />}
           {section === "members" && <AdminMembers />}
           {section === "applications" && <AdminApplications />}
+          {/* 2026-12-14 — Kotak Masuk Formulir (dashboard terpadu penerimaan) */}
+          {section === "formulir" && <AdminFormulir onNavigate={setSection} />}
           {section === "packages" && <AdminPackages />}
           {section === "bookings" && <AdminPackages />}
           {section === "orders" && <AdminOrders />}

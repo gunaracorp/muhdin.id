@@ -475,6 +475,11 @@ export function DaftarView() {
 
   const submit = async () => {
     if (!role || loading) return;
+    // R-fix 2026-12-14 — bug produksi: payload TIDAK menyertakan pdpConsent
+    // (checkbox hanya men-gate navigasi) → Zod menolak dengan
+    // "pdpConsent: Persetujuan Pelindungan Data Pribadi (UU PDP) wajib
+    // dicentang." meski pengguna sudah mencentang di Langkah 04.
+    if (!consent) return;
     setLoading(true);
     try {
       const body = {
@@ -487,6 +492,7 @@ export function DaftarView() {
         province: profile.province.trim(),
         licenseNo: profile.licenseNo.trim() || "",
         message: buildMessage(),
+        pdpConsent: consent, // R-fix 2026-12-14 — kirim persetujuan PDP yang sudah dicentang
       };
       const res = await apiSend<{ ticketCode: string; queueNumber: number | null }>(
         "/api/applications",

@@ -23,6 +23,7 @@
     "e2e": "playwright test",
     "e2e:seed": "tsx scripts/e2e-seed.ts",
     "setup": "node scripts/setup-db.mjs",
+    "admin:create": "node scripts/buat-admin-muhdin.mjs",
     "test:roles": "bun scripts/test-role-matrix.mts",
     "audit:deps": "bash scripts/audit-deps.sh",
     "pentest": "bun scripts/pentest-berkala.mts",

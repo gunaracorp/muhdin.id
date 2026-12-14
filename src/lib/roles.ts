@@ -112,6 +112,8 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "roadmap", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "members", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
   { id: "applications", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
+  // 2026-12-14 — Kotak Masuk Formulir: dashboard terpadu penerimaan formulir publik
+  { id: "formulir", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
   // v5.0 — Marketplace paket + pipeline booking
   { id: "packages", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "bookings", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
