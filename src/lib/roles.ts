@@ -61,6 +61,10 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital MUH-
   { id: "identitas", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER", "CARD_ISSUER", "COMPANY_STAFF"] },
   { id: "kartu-muh", roles: ["SUPER_ADMIN", "ADMIN", "CARD_ISSUER"] },
+  // SMART IDENTITY PHASE 5 — Trust Passport 360° (pengaturan profil publik: admin)
+  { id: "profil-publik", roles: ["SUPER_ADMIN", "ADMIN"] },
+  // SMART IDENTITY PHASE 6 — Digital Wallet holder (sekumpulan peran portal)
+  { id: "wallet", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER", "CARD_ISSUER", "COMPANY_STAFF"] },
   { id: "ai-studio", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "nusuk", roles: ["SUPER_ADMIN", "ADMIN"] },
   { id: "articles", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },

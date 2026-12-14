@@ -41,6 +41,7 @@ import { AdminCompliance } from "@/components/admin/admin-compliance";
 import { AdminIdentity } from "@/components/admin/admin-identity";
 import { AdminCards } from "@/components/admin/admin-cards";
 import { AdminPublicProfile } from "@/components/admin/admin-public-profile";
+import { AdminWallet } from "@/components/admin/admin-wallet";
 // v12.2 — 99 Roadmap Upgrade
 import { AdminRoadmapItems } from "@/components/admin/admin-roadmap-items";
 // v12.3 «AMANAH» — Keamanan Akun (2FA TOTP)
@@ -92,6 +93,8 @@ const MENU = [
   { id: "kartu-muh", label: "Kartu Digital", icon: "id-card" },
   // SMART IDENTITY PHASE 5 — Trust Passport 360° (profil publik + transparansi)
   { id: "profil-publik", label: "Profil Publik", icon: "globe" },
+  // SMART IDENTITY PHASE 6 — Digital Wallet holder (carousel/QR/PDF/aksi/A2HS)
+  { id: "wallet", label: "Wallet", icon: "wallet" },
   { id: "ai-studio", label: "AI Content Studio", icon: "sparkles" },
   { id: "nusuk", label: "Integrasi Nusuk", icon: "satellite" },
   { id: "articles", label: "Berita & Artikel", icon: "newspaper" },
@@ -305,6 +308,7 @@ export function AdminView() {
           {section === "identitas" && <AdminIdentity />}
           {section === "kartu-muh" && <AdminCards />}
           {section === "profil-publik" && <AdminPublicProfile />}
+          {section === "wallet" && <AdminWallet />}
           {section === "nusuk" && <AdminNusuk />}
           {section === "articles" && <AdminArticles />}
           {section === "ecosystems" && <AdminEcosystems />}
