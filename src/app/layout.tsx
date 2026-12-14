@@ -1,38 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Geist, Geist_Mono, Plus_Jakarta_Sans, Amiri, Noto_Kufi_Arabic } from "next/font/google";
 import "./globals.css";
+// Font self-hosted (OFL 1.1) — menggantikan next/font/google yang membuat build
+// CI/Vercel flaky (bug Turbopack "next/font/google queries have exactly one entry").
+// Variabel --font-*, subset, bobot & unicode-range tetap identik (fonts-vendor.css).
+import "./fonts-vendor.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE_URL, BRAND } from "@/lib/constants";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
-
-const amiri = Amiri({
-  variable: "--font-amiri",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-});
-
-const kufi = Noto_Kufi_Arabic({
-  variable: "--font-kufi",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-});
 
 // Task 55 (v15.7.0) — FAQPage JSON-LD: lima FAQ resmi portal (sumber kebenaran:
 // prisma/seed.ts, kategori Umum/Keanggotaan). Dipelihara manual — bila FAQ seed
@@ -176,9 +151,7 @@ export default async function RootLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
       suppressHydrationWarning
     >
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable} ${amiri.variable} ${kufi.variable} antialiased bg-background text-foreground`}
-      >
+      <body className="antialiased bg-background text-foreground">
         <ThemeProvider>
           {/* R-057 — JSON-LD Organization + WebSite (rich result mesin pencari). */}
           <script

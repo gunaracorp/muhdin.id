@@ -1,0 +1,8 @@
+Font dalam direktori ini didistribusikan ulang dari Google Fonts (https://fonts.google.com)
+untuk portal MUHDIN (muhdin.id), seluruhnya di bawah lisensi SIL Open Font License 1.1:
+  Geist, Geist Mono            (c) Vercel — OFL 1.1
+  Plus Jakarta Sans            (c) Tokotype — OFL 1.1
+  Amiri                        (c) The Amiri Project — OFL 1.1
+  Noto Kufi Arabic             (c) Google LLC — OFL 1.1
+Teks lisensi: https://openfontlicense.org
+Dihasilkan otomatis oleh scripts/fetch-muhdin-fonts.mjs pada 2026-12-14.
