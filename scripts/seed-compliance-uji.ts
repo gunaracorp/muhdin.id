@@ -11,26 +11,25 @@ const D = 86_400_000;
 const now = Date.now();
 
 async function main() {
-  // Registri kosong (db dev fresh) → buat perusahaan uji idempoten (upsert by NIB).
-  let company = await db.registryCompany.findFirst({ orderBy: { createdAt: "asc" } });
-  if (!company) {
-    company = await db.registryCompany.upsert({
-      where: { nib: "UJI-NIB-0001" },
-      update: {},
-      create: {
-        nib: "UJI-NIB-0001",
-        name: "PT Uji Kepatuhan Andalan",
-        legalEntity: "PT",
-        city: "Jakarta",
-        province: "DKI Jakarta",
-      },
-    });
-    await db.registryCompany.upsert({
-      where: { nib: "UJI-NIB-0002" },
-      update: {},
-      create: { nib: "UJI-NIB-0002", name: "CV Uji Kepatuhan Sekunder", legalEntity: "CV", city: "Bandung", province: "Jawa Barat" },
-    });
-  }
+  // DETERMINISTIK: fixture SELALU di perusahaan UJI (upsert by NIB) — bukan
+  // "company pertama" (db dev bisa berisi company demo lain dari fixture
+  // portal/identitas).
+  const company = await db.registryCompany.upsert({
+    where: { nib: "UJI-NIB-0001" },
+    update: {},
+    create: {
+      nib: "UJI-NIB-0001",
+      name: "PT Uji Kepatuhan Andalan",
+      legalEntity: "PT",
+      city: "Jakarta",
+      province: "DKI Jakarta",
+    },
+  });
+  await db.registryCompany.upsert({
+    where: { nib: "UJI-NIB-0002" },
+    update: {},
+    create: { nib: "UJI-NIB-0002", name: "CV Uji Kepatuhan Sekunder", legalEntity: "CV", city: "Bandung", province: "Jawa Barat" },
+  });
 
   await db.registryDoc.deleteMany({ where: { docNo: { startsWith: "UJI-TIER-" } } });
   // Bersihkan jejak pengingat uji sebelumnya agar sweep smoke menguji "pertama"

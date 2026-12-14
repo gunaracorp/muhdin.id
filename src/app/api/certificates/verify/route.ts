@@ -2,10 +2,15 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, fail } from "@/lib/api-helpers";
 import { rateLimit } from "@/lib/ratelimit";
+import { crossCheckCertificate } from "@/lib/benefit-network";
 
 /**
  * v11 — Verifikasi publik sertifikat digital (target QR sertifikat).
  * GET /api/certificates/verify?code=SERT-2026-12340001
+ * SMART IDENTITY PHASE 8 — verifikasi silang Academy↔Certificate: respons
+ * kini menyertakan blok `crossCheck` (jejak enrollment COMPLETED, skor ≥
+ * passScore, skor konsisten) dengan verdict VALID_MANIFEST / ANOMALI. Field
+ * respons lama tidak berubah (kompatibel mundur).
  */
 export async function GET(req: NextRequest) {
   if (!rateLimit(req, "cert-verify", 30, 60_000)) {
@@ -33,6 +38,8 @@ export async function GET(req: NextRequest) {
       /* biarkan string mentah */
     }
 
+    const crossCheck = await crossCheckCertificate(db, cert.id, cert.score, cert.courseSlug);
+
     return ok({
       code: cert.code,
       holderName: cert.holderName,
@@ -41,6 +48,7 @@ export async function GET(req: NextRequest) {
       score: cert.score,
       issuedAt: cert.issuedAt,
       verificationCount: cert.verificationCount,
+      crossCheck,
     });
   } catch {
     return fail("Gagal memverifikasi sertifikat.", 500);

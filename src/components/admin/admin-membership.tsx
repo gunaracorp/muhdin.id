@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { BenefitNetwork } from "@/components/admin/admin-benefit-network";
 
 /* ============ Shared bits ============ */
 
@@ -362,6 +363,9 @@ export function AdminBenefits() {
 
   return (
     <div className="space-y-6">
+      {/* SMART IDENTITY PHASE 8 — loyalty taut Credential + integritas Academy↔Certificate */}
+      <BenefitNetwork />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <StatChip icon="gift" label="Total benefit" value={stats.total} />
         <StatChip icon="check-circle-2" label="Aktif" value={stats.active} />

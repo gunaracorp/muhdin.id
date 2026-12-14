@@ -4,6 +4,7 @@ import { ok, fail } from "@/lib/api-helpers";
 import { logAudit } from "@/lib/audit";
 import { safeBody, MerchantRedeemSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/ratelimit";
+import { resolveLoyaltyByCredential } from "@/lib/benefit-network";
 
 /**
  * R-029 v14.1 — Tebus offer merchant dengan kartu KTA (POST publik,
@@ -12,6 +13,13 @@ import { rateLimit } from "@/lib/ratelimit";
  *   2. nomor KTA terdaftar & kartu aktif;
  *   3. tier KTA pemegang memenuhi syarat minimum merchant.
  * Tebusan dicatat sebagai MerchantRedemption (jejak untuk mitra & CMS).
+ *
+ * SMART IDENTITY PHASE 8 — selain cardNo KTA, payload kini menerima
+ * `credentialNo` (MUH-…): diresolve ke titik poin yang DITAUT (kartu lama /
+ * email person) via lib benefit-network. GUARDRAIL (poin ≠ izin): Credential
+ * harus ACTIVE untuk MENGGUNAKAN benefit (izin aktif = boleh bertransaksi),
+ * tetapi resolve tidak pernah menulis poin/status; tebusan merchant tidak
+ * memotong poin (tier gate saja) dan tidak menyentuh status izin.
  */
 export async function POST(req: NextRequest) {
   if (!rateLimit(req, "merchant-redeem", 8, 60_000)) {
@@ -29,10 +37,25 @@ export async function POST(req: NextRequest) {
       return fail("Offer merchant ini sudah berakhir.");
     }
 
-    const card = await db.memberCard.findUnique({
+    let card = await db.memberCard.findUnique({
       where: { cardNo: parsed.data.cardNo },
       include: { member: { select: { name: true } } },
     });
+    // PHASE 8 — nomor Credential (MUH-…): resolve ke titik poin tertaut.
+    if (!card && parsed.data.cardNo.startsWith("MUH-")) {
+      const link = await resolveLoyaltyByCredential(db, parsed.data.cardNo);
+      if (!link) return fail("Nomor credential tidak ditemukan pada registri.", 404);
+      if (link.credential && link.credential.status !== "ACTIVE") {
+        return fail(`Credential berstatus ${link.credential.status} — benefit hanya dapat digunakan credential AKTIF.`, 403);
+      }
+      if (!link.linked || !link.card) {
+        return fail(link.reason ?? "Credential belum ditaut ke kartu poin — hubungi sekretariat.", 404);
+      }
+      card = await db.memberCard.findUnique({
+        where: { cardNo: link.card.cardNo },
+        include: { member: { select: { name: true } } },
+      });
+    }
     if (!card) return fail("Nomor KTA tidak ditemukan. Periksa kartu di #/kartu-anggota.");
     if (card.status !== "ACTIVE") {
       return fail("Kartu KTA tidak aktif — aktifkan kartu terlebih dahulu.");

@@ -29,12 +29,13 @@ c=$(code -b /tmp/c-adm.jar -H "$(XFF 2 1)" "$BASE/api/compliance/reminders")
 python3 -c "
 import json
 d=json.load(open('/tmp/comp-out.json'))
-bt=d['byTier']
-assert bt['LEWAT']==1 and bt['D7']==1 and bt['D30']==1 and bt['D60']==1 and bt['D90']==1 and bt['AMAN']==1 and bt['D14']==0, bt
+items={i['docNo']:i['tier'] for i in d['items'] if i['docNo'].startswith('UJI-TIER-')}
+# Pemetaan tier 90/60/30/14/7/LEWAT diuji PER FIXTURE (db dev bisa berisi dokumen demo lain)
+assert items.get('UJI-TIER-LEWAT')=='LEWAT' and items.get('UJI-TIER-D7')=='D7' and items.get('UJI-TIER-D30')=='D30' and items.get('UJI-TIER-D60')=='D60' and items.get('UJI-TIER-D90')=='D90', items
+assert 'UJI-TIER-AMAN' not in items and 'UJI-TIER-TANPA-TANGGAL' not in items
 assert d['noDateDocs']>=1 and d['totalDocs']>=6
-assert not any(i['docNo'].startswith('UJI-TIER-TANPA') for i in d['items'])
 assert d['companies'] and d['companies'][0]['worstTier']=='LEWAT'
-" 2>/dev/null && ok "T-2 Tier 90/60/30/14/7/LEWAT tepat + guardrail tanpa-tanggal" || bad "T-2 → $c"
+" 2>/dev/null && ok "T-2 Tier 90/60/30/14/7/LEWAT tepat (per fixture) + guardrail tanpa-tanggal" || bad "T-2 → $c"
 
 # T-3 sweep PERTAMA (sebelum send manual) → sent ≥1
 c=$(code -b /tmp/c-adm.jar -H 'Content-Type: application/json' -H "$(XFF 4 1)" -X POST -d '{"action":"sweep"}' "$BASE/api/compliance/reminders")
