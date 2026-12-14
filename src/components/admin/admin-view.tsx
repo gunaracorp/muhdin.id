@@ -40,6 +40,7 @@ import { AdminCompliance } from "@/components/admin/admin-compliance";
 // SMART IDENTITY PHASE 3 — Portal Perusahaan & Kartu Digital MUH-
 import { AdminIdentity } from "@/components/admin/admin-identity";
 import { AdminCards } from "@/components/admin/admin-cards";
+import { AdminPublicProfile } from "@/components/admin/admin-public-profile";
 // v12.2 — 99 Roadmap Upgrade
 import { AdminRoadmapItems } from "@/components/admin/admin-roadmap-items";
 // v12.3 «AMANAH» — Keamanan Akun (2FA TOTP)
@@ -89,6 +90,8 @@ const MENU = [
   // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital (RBAC-MATRIX §2.2)
   { id: "identitas", label: "Portal Perusahaan", icon: "building-2" },
   { id: "kartu-muh", label: "Kartu Digital", icon: "id-card" },
+  // SMART IDENTITY PHASE 5 — Trust Passport 360° (profil publik + transparansi)
+  { id: "profil-publik", label: "Profil Publik", icon: "globe" },
   { id: "ai-studio", label: "AI Content Studio", icon: "sparkles" },
   { id: "nusuk", label: "Integrasi Nusuk", icon: "satellite" },
   { id: "articles", label: "Berita & Artikel", icon: "newspaper" },
@@ -301,6 +304,7 @@ export function AdminView() {
           {section === "dashboard" && <AdminDashboard onNavigate={setSection} />}
           {section === "identitas" && <AdminIdentity />}
           {section === "kartu-muh" && <AdminCards />}
+          {section === "profil-publik" && <AdminPublicProfile />}
           {section === "nusuk" && <AdminNusuk />}
           {section === "articles" && <AdminArticles />}
           {section === "ecosystems" && <AdminEcosystems />}

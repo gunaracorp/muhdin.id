@@ -22,6 +22,7 @@
 | 13 | [PHASE2-REPORT.md](PHASE2-REPORT.md) | **Laporan PHASE 2 (A–J)** — Multi-Card Engine: kartu generik + bayangan KTA + PDF ID-1 + bulk/ZIP + token ber-hash (uji 22/22 + smoke 14/14) |
 | 14 | [PHASE3-REPORT.md](PHASE3-REPORT.md) | **Laporan PHASE 3 (A–J)** — Portal Perusahaan + kewenangan T-02k (ENDED → akses hilang seketika) + SoD penugasan + UI kartu (integrasi 9/9 + smoke 16/16, tanpa tabel baru) |
 | 15 | [PHASE4-REPORT.md](PHASE4-REPORT.md) | **Laporan PHASE 4 (A–J)** — Token QR opak ber-hash + halaman `/verify/c/[token]` SSR tanpa PII + rotasi/revoke (token lama mati seketika) + anti-enumerasi 404 seragam + rate limit (uji 18/18 + smoke 18/18, nol migrasi DB) |
+| 16 | [PHASE5-REPORT.md](PHASE5-REPORT.md) | **Laporan PHASE 5 (A–J)** — Trust Passport 360°: profil publik `/company/[slug]` SEO + level verifikasi dari data nyata (sumber/waktu/metode/petugas) + privacy settings (uji 21/21 + smoke 21/21, satu kolom aditif) |
 
 ## Ringkasan 30 Detik
 1. Fondasi MUHDIN bagus (auth solid, ledger poin audit-friendly, Pindai Izin 360° matang, QA otomatis) — **ditingkatkan, bukan ditulis ulang**.
@@ -31,3 +32,4 @@
 5. **PHASE 2 SELESAI** (PHASE2-REPORT.md): kartu generik satu-pemegang-banyak (K-2 tertutup) + KTA jadi bayangan aktif (rekonsiliasi 0) + nomor `MUH-…` + token QR ber-hash (K-3 di lapis data) + PDF ID-1 + bulk 50 & ZIP — verifikasi publik dua arah (KTA lama & MUH baru keduanya 200).
 6. **PHASE 3 SELESAI** (PHASE3-REPORT.md): portal perusahaan di CMS + kewenangan staf mengikuti penugasan AKTIF (ENDED → hilang seketika, T-02k) + isolasi teraudit (T-19) + SoD pengusul≠penyetuju + UI kartu lengkap — **tanpa tabel baru** (kolom aditif User.personId).
 7. **PHASE 4 SELESAI** (PHASE4-REPORT.md): QR ber-token opak ber-hash + halaman `/verify/c/[token]` (SSR, tanpa data pribadi, anti-enumerasi 404 seragam, rate limit 429) + rotasi/revoke dari CMS (token lama mati seketika, raw sekali-lihat) + audit pemindaian tanpa raw — **nol migrasi DB**; verifikasi nomor KTA lama tetap jalan (dual verification).
+8. **PHASE 5 SELESAI** (PHASE5-REPORT.md): Trust Passport 360° — profil publik perusahaan `/company/[slug]` (SSR + SEO) dengan level verifikasi **dihitung dari data nyata** (jejak sistem lama, keanggotaan, Pindai Izin 360°: sumber/waktu/metode/petugas), privacy settings per blok dari CMS, data minimum UU PDP (nomor bertopeng, personil inisial) — **satu kolom aditif** `Company.publicProfile`.

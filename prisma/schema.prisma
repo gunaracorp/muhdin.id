@@ -1875,6 +1875,10 @@ model Company {
   licenses          CompanyLicense[]
   // SMART IDENTITY PHASE 2 — kartu milik perusahaan
   credentials       Credential[] @relation("CredentialCompany")
+  // SMART IDENTITY PHASE 5 — Trust Passport 360°: konten & tingkat transparansi
+  // profil publik (tanpa tabel baru). Bentuk: { about, logoUrl, contacts:{web,
+  // phone,email}, show:{address,licenses,membership,persons,stats}, publishedAt }
+  publicProfile     Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
