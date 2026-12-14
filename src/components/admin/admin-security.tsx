@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 // v13.0 «GERBANG» — R-077 Sesi & Device Management
 import { AdminSessions } from "@/components/admin/admin-sessions";
 
-type Status = { enabled: boolean };
+type Status = { enabled: boolean; required?: boolean; graceUntil?: string | null };
 type Setup = { secret: string; uri: string; qr: string };
 
 export function AdminSecurity() {
@@ -95,6 +95,15 @@ export function AdminSecurity() {
                 Lapisan kedua di atas password: kode 6 digit dari aplikasi authenticator
                 (Google Authenticator, Authy, dll.) yang berganti tiap 30 detik.
               </p>
+              {/* SMART IDENTITY PHASE 10 — kebijakan MFA wajib peran sensitif. */}
+              {status?.required && !status.enabled && (
+                <p className="text-xs mt-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                  Peran Anda memasukkan MFA sebagai kebijakan (SECURITY-PLAN §6).
+                  {status.graceUntil
+                    ? ` Batas pendaftaran: ${new Date(status.graceUntil).toLocaleString("id-ID")} — setelah lewat, semua aksi CMS dikunci sampai 2FA aktif.`
+                    : " Batas pendaftaran ditetapkan saat login berikutnya."}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -155,6 +164,11 @@ export function AdminSecurity() {
                   Matikan 2FA
                 </Button>
               </div>
+              {status.required && (
+                <p className="text-xs text-muted-foreground">
+                  Peran sensitif: mematikan 2FA membuka <b className="text-foreground">tenggang ulang 1 hari</b> — setelah itu semua aksi CMS terkunci sampai 2FA diaktifkan kembali.
+                </p>
+              )}
             </div>
           )}
 

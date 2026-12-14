@@ -252,6 +252,12 @@ export async function shadowFromLegacyCard(
 ): Promise<{ credential: { id: string; cardNo: string; status: string }; created: boolean }> {
   const existing = await client.credential.findUnique({ where: { legacyCardId: input.legacyCardId } });
   if (existing) return { credential: existing, created: false };
+  // SMART IDENTITY PHASE 10 — idempotensi ganda: nomor lama KTA-… unik di
+  // Credential; bila nomor itu sudah dipakai kartu smart (mis. uji/terbit
+  // berulang), bayangan TIDAK dibuat ulang (skip) — backfill tak pernah
+  // meledak unique-constraint dan tetap idempoten sejak kondisi apa pun.
+  const sameNo = await client.credential.findUnique({ where: { cardNo: input.cardNo } });
+  if (sameNo) return { credential: sameNo, created: false };
 
   const created = await client.$transaction(async (tx) => {
     const cred = await tx.credential.create({

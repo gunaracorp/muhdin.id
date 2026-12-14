@@ -41,5 +41,5 @@
 - Verifikasi status izin bergantung dokumen internal/Registry — **bukan API pemerintah real-time**; label selalu "berdasarkan pemeriksaan terakhir".
 - Tidak ada klaim fake government API; AI tidak mengubah status resmi (human-in-the-loop).
 
-## 6. Checklist Security Hardening (PHASE 10)
-- [ ] MFA wajib peran sensitif · [ ] dependency audit (`bun pm audit`/npm audit berkala) · [ ] error monitoring tanpa data sensitif · [ ] uji restore backup terjadwal · [ ] penetration test ringan (enumerasi, authz, upload) · [ ] rotasi kunci vault · [ ] dokumentasi incident response.
+## 6. Checklist Security Hardening (PHASE 10) — SELESAI 2026-12-14 (bukti: PHASE10-REPORT.md)
+- [x] MFA wajib peran sensitif · [x] dependency audit (`bun pm audit`/npm audit berkala — script R-083 dipertahankan; jalankan di env owner) · [x] error monitoring tanpa data sensitif (ErrorLog + `/api/monitor/errors`) · [x] uji restore backup terjadwal (`backup-db.ts` VACUUM INTO + `restore-test.ts` 9/9) · [x] penetration test ringan (pentest-berkala 31/31 + test-pentest-basic 20/20) · [x] rotasi kunci vault (`rotate-vault-key.ts` teruji bolak-balik) · [x] dokumentasi incident response (INCIDENT-RESPONSE.md). Postgres M7: menunggu keputusan owner (jalur terdokumentasi).

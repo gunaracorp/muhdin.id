@@ -4,6 +4,7 @@ import { guardRole, ok, fail, computeLifecycle } from "@/lib/api-helpers";
 import { rateLimit } from "@/lib/ratelimit";
 import { logAudit } from "@/lib/audit";
 import { decryptField, encryptField } from "@/lib/vault-crypto";
+import { captureError } from "@/lib/monitor";
 import { safeBody, JamaahDocSchema } from "@/lib/validation";
 
 /**
@@ -84,7 +85,8 @@ export async function GET(req: NextRequest) {
     const decrypted = rows.map((r) => ({ ...r, docNo: decryptField(r.docNo), note: decryptField(r.note) }));
     const filtered = q ? decrypted.filter((r) => (r.docNo ?? "").toLowerCase().includes(q.toLowerCase())) : decrypted;
     return ok(filtered.map(withLifecycle));
-  } catch {
+  } catch (e) {
+    captureError("jamaah-docs.list", e, { path: req.url });
     return fail("Gagal memuat brankas dokumen.", 500);
   }
 }
@@ -127,7 +129,8 @@ export async function POST(req: NextRequest) {
     // Balas dengan plaintext (milik pengirim sendiri) agar UI menampilkan apa yang baru diajukan.
     const plain = { ...doc, docNo: decryptField(doc.docNo), fileUrl: decryptField(doc.fileUrl), note: decryptField(doc.note) };
     return ok(withLifecycle({ ...plain, expiryDate: plain.expiryDate }), 201);
-  } catch {
+  } catch (e) {
+    captureError("jamaah-docs.create", e, { path: req.url });
     return fail("Gagal mengajukan dokumen.", 500);
   }
 }

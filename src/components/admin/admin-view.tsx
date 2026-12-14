@@ -196,6 +196,12 @@ export function AdminView() {
     check();
   }, [check]);
 
+  // SMART IDENTITY PHASE 10 — status MFA di-refresh saat menu Keamanan dibuka
+  // agar banner tenggang langsung hilang setelah 2FA berhasil diaktifkan.
+  useEffect(() => {
+    if (section === "security") check();
+  }, [section, check]);
+
   const logout = async () => {
     try {
       await apiSend("/api/auth/logout", "POST");
@@ -308,6 +314,33 @@ export function AdminView() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          {/* SMART IDENTITY PHASE 10 — MFA wajib peran sensitif: banner tenggang
+              pendaftaran (amber) / terkunci (merah). Pendaftaran di menu Keamanan. */}
+          {user.mfa?.required && !user.mfa.enabled && (
+            <div className={cn(
+              "mb-5 rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3",
+              user.mfa.locked
+                ? "border-destructive/40 bg-destructive/10"
+                : "border-amber-500/40 bg-amber-500/10",
+            )}>
+              <Icon name={user.mfa.locked ? "shield-alert" : "shield"} className={cn("h-5 w-5 shrink-0", user.mfa.locked ? "text-destructive" : "text-amber-500")} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">
+                  {user.mfa.locked
+                    ? "Aksi CMS terkunci — masa tenggang 2FA sudah lewat"
+                    : "MFA (2FA) wajib untuk peran Anda — daftarkan dalam masa tenggang"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {user.mfa.graceUntil
+                    ? `Batas pendaftaran: ${new Date(user.mfa.graceUntil).toLocaleString("id-ID")} (${Math.max(0, Math.ceil((new Date(user.mfa.graceUntil).getTime() - Date.now()) / 86_400_000))} hari lagi). Setelah lewat, semua aksi dikunci sampai 2FA diaktifkan.`
+                    : "Aktifkan 2FA TOTP di menu Keamanan untuk melindungi akun penerbit/pemeriksa."}
+                </p>
+              </div>
+              <Button size="sm" variant={user.mfa.locked ? "destructive" : "default"} onClick={() => setSection("security")}>
+                <Icon name="fingerprint" className="h-4 w-4 mr-1.5" /> Aktifkan 2FA
+              </Button>
+            </div>
+          )}
           {section === "dashboard" && <AdminDashboard onNavigate={setSection} />}
           {section === "identitas" && <AdminIdentity />}
           {section === "kartu-muh" && <AdminCards />}

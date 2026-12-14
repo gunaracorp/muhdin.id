@@ -11,7 +11,7 @@
  * Jadwal produksi (hosting), contoh crontab tiap 6 jam:
  *   0 0,6,12,18 * * * cd /path/muhdin && bun scripts/backup-db.ts >> backups/backup.log 2>&1
  */
-import { copyFileSync, mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join, basename } from "node:path";
 import { Database } from "bun:sqlite";
 
@@ -25,12 +25,16 @@ if (!existsSync(DB_PATH)) {
 }
 
 // ---------- 1. Snapshot ----------
+// SMART IDENTITY PHASE 10 — VACUUM INTO (bukan salin file mentah): snapshot
+// transaksional konsisten juga saat WAL aktif / tulis sedang berjalan.
 mkdirSync(BACKUP_DIR, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
 const target = join(BACKUP_DIR, `muhdin-${stamp}.db`);
-copyFileSync(DB_PATH, target);
+const live = new Database(DB_PATH, { readonly: true });
+live.exec(`VACUUM INTO '${target}'`);
+live.close();
 const sizeKb = Math.round(statSync(target).size / 1024);
-console.log(`✓ Snapshot: ${target} (${sizeKb} KB)`);
+console.log(`✓ Snapshot: ${target} (${sizeKb} KB, VACUUM INTO — konsisten)`);
 
 // ---------- 2. Drill pemulihan ----------
 const drill = new Database(target, { readonly: true });

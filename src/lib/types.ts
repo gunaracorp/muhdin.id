@@ -191,12 +191,21 @@ export interface AdminStats {
   recentApplications: MembershipApplication[];
 }
 
+/** SMART IDENTITY PHASE 10 — status MFA sesi (dari /api/auth/me & login). */
+export interface MfaInfo {
+  required: boolean;
+  enabled: boolean;
+  graceUntil?: string | null;
+  locked?: boolean;
+}
+
 export interface User {
   id: string;
   email: string;
   name: string;
   role: string;
   isActive?: boolean;
+  mfa?: MfaInfo;
 }
 
 /** Task 15-c — baris daftar akun admin (tanpa password). */

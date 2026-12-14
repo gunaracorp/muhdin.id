@@ -16,6 +16,10 @@
 | **9 — Event & Travel Ops** | Trip Operator Pass (masa penugasan), Event Pass + QR check-in (tipe B), Pilgrim Card digital (privasi ketat) | QR dinamis | T-24; tidak ada data sensitif di QR publik |
 | **10 — Security & Production** | MFA wajib peran sensitif, hardening checklist, Postgres (keputusan owner), monitoring, backup test, dokumentasi+training | siap skala nasional | checklist SECURITY-PLAN §6 penuh |
 
+> **STATUS: 11/11 FASE SELESAI** (0 → 10). Fase 10 ditutup 2026-12-14 — bukti
+> lengkap di PHASE10-REPORT.md; Postgres (M7) menunggu keputusan owner sesuai
+> MIGRATION-PLAN. Branch tunggal `main` sejak merge `f9c8c90`.
+
 ## Urutan Migrasi Terkait
 M1 (sequencer) → M2 (tabel identitas) → M3 (backfill) → M4 (credential) → M5 (token QR) → M6 (fitur) → M7 (Postgres, opsional). Detail: MIGRATION-PLAN.md.
 

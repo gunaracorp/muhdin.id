@@ -4,6 +4,7 @@ import { ok } from "@/lib/api-helpers";
 import { logAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/ratelimit";
 import { verifyTokenRaw } from "@/lib/credential/verify-public";
+import { captureError } from "@/lib/monitor";
 
 /**
  * SMART IDENTITY PHASE 4 (M5) — API verifikasi token (pasangan halaman publik).
@@ -18,17 +19,24 @@ async function handle(req: NextRequest, token: string | undefined) {
     void logAudit(req, { action: "VERIFY_TOKEN_RATE_LIMITED", entity: "Credential", detail: "API publik" });
     return NextResponse.json({ error: "Terlalu banyak permintaan — coba lagi nanti." }, { status: 429 });
   }
-  const result = await verifyTokenRaw(db, token ?? "");
-  void logAudit(req, {
-    action: "VERIFY_TOKEN_SCAN",
-    entity: "Credential",
-    detail: `status=${result.state} (token mentah tidak pernah dicatat)`,
-  });
-  if (result.state === "NOT_FOUND") {
-    // Body & status SERAGAM untuk semua kasus gagal (anti-enumerasi T-23).
+  try {
+    const result = await verifyTokenRaw(db, token ?? "");
+    void logAudit(req, {
+      action: "VERIFY_TOKEN_SCAN",
+      entity: "Credential",
+      detail: `status=${result.state} (token mentah tidak pernah dicatat)`,
+    });
+    if (result.state === "NOT_FOUND") {
+      // Body & status SERAGAM untuk semua kasus gagal (anti-enumerasi T-23).
+      return NextResponse.json(UNIFORM_404, { status: 404 });
+    }
+    return ok(result);
+  } catch (e) {
+    // PHASE 10 — error tak terduga juga membalas 404 seragam (tidak menyerakan
+    // informasi keberadaan token) dan terekam di monitoring tanpa data sensitif.
+    captureError("verify.token", e, { path: req.url });
     return NextResponse.json(UNIFORM_404, { status: 404 });
   }
-  return ok(result);
 }
 
 export async function GET(req: NextRequest) {

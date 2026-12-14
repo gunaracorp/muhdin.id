@@ -5,6 +5,7 @@ import { logAudit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/auth";
 import { issueCredential, CREDENTIAL_TYPE_CODES } from "@/lib/credential/credential";
 import { notifyCredential } from "@/lib/credential/notify";
+import { captureError } from "@/lib/monitor";
 
 /**
  * SMART IDENTITY PHASE 2 — Multi-Card Engine.
@@ -50,6 +51,7 @@ export async function GET(req: NextRequest) {
     ]);
     return ok({ rows, total, page, pageSize });
   } catch (e) {
+    captureError("credentials.list", e, { path: req.url });
     return fail(e instanceof Error ? e.message : "Gagal memuat kartu.", 500);
   }
 }
@@ -103,6 +105,8 @@ export async function POST(req: NextRequest) {
     });
     return ok(result, 201);
   } catch (e) {
+    const user = await requireAdmin();
+    captureError("credentials.issue", e, { path: req.url, userId: user?.id });
     return fail(e instanceof Error ? e.message : "Gagal menerbitkan kartu.", 500);
   }
 }

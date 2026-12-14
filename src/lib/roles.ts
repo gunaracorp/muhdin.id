@@ -55,6 +55,45 @@ export function isRole(value: string): value is Role {
   return (ROLES as string[]).includes(value);
 }
 
+/**
+ * SMART IDENTITY PHASE 10 (SECURITY-PLAN §6) — MFA wajib peran sensitif.
+ * Peran penerbit/pemeriksa/pengelola akses: TOTP wajib diaktifkan dalam masa
+ * tenggang (MFA_GRACE_DAYS, bawaan 7 hari sejak login pertama setelah fitur).
+ * EDITOR (konten) & COMPANY_STAFF (terbatas perusahaan) tidak dipaksa, tetap
+ * bisa mengaktifkan 2FA sukarela.
+ */
+export const SENSITIVE_ROLES: Role[] = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "VERIFIKATOR",
+  "MEMBERSHIP_ADMIN",
+  "MEMBERSHIP_REVIEWER",
+  "CARD_ISSUER",
+];
+
+export function isSensitiveRole(role: string): boolean {
+  return (SENSITIVE_ROLES as string[]).includes(role);
+}
+
+/** Lama masa tenggang pendaftaran MFA (hari) — env MFA_GRACE_DAYS, bawaan 7. */
+export function mfaGraceDays(): number {
+  const n = Number(process.env.MFA_GRACE_DAYS);
+  return Number.isFinite(n) && n >= 0 ? n : 7;
+}
+
+/** Bolehkah pendaftaran MFA ditunda (grace masih terbuka / bukan peran sensitif). */
+export interface MfaState {
+  role: string;
+  totpEnabled: boolean;
+  mfaGraceUntil?: Date | null;
+}
+
+/** Sudahkah tenggat lewat → semua aksi CMS dikunci sampai 2FA diaktifkan. */
+export function mfaBlocked(user: MfaState): boolean {
+  if (!isSensitiveRole(user.role) || user.totpEnabled) return false;
+  return !!user.mfaGraceUntil && user.mfaGraceUntil.getTime() < Date.now();
+}
+
 /** Semua modul CMS + peran yang boleh melihatnya (urutan = urutan menu). */
 export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "dashboard", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "EDITOR"] },

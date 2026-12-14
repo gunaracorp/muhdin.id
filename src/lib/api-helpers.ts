@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth";
+import { mfaBlocked } from "@/lib/roles";
+
+/** PHASE 10 — respons terpadu saat tenggat MFA lewat (pendaftaran tetap bisa). */
+function failMfa() {
+  return fail(
+    "MFA_REQUIRED — Masa tenggang 2FA untuk peran Anda sudah lewat. Aktifkan 2FA di menu Keamanan, lalu ulangi aksi ini.",
+    403,
+  );
+}
 
 export function ok<T>(data: T, init?: number) {
   return NextResponse.json(data, { status: init ?? 200 });
@@ -22,6 +31,10 @@ export async function guardRole(allowed: string[]) {
   if (!allowed.includes(user.role)) {
     return fail("Peran Anda tidak memiliki akses ke aksi ini.", 403);
   }
+  // SMART IDENTITY PHASE 10 — MFA wajib: peran sensitif tanpa TOTP yang
+  // tenggatnya lewat diblokir dari SEMUA aksi ber-guard (pendaftaran 2FA di
+  // /api/auth/2fa tetap terbuka karena tidak lewat guardRole).
+  if (mfaBlocked(user)) return failMfa();
   return null;
 }
 
@@ -33,6 +46,7 @@ export async function guardSuperAdmin() {
     if (anyUser) return fail("Hanya Super Admin yang dapat mengelola akun admin.", 403);
     return fail("Tidak diizinkan — silakan login sebagai admin.", 401);
   }
+  if (mfaBlocked(user)) return failMfa();
   return null;
 }
 

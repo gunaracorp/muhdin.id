@@ -31,6 +31,28 @@ model User {
   // Person ini; bila penugasan ENDED → akses hilang seketika (T-02k).
   personId    String?
   person      Person?   @relation("UserPerson", fields: [personId], references: [id], onDelete: SetNull)
+  // SMART IDENTITY PHASE 10 — MFA wajib peran sensitif (SECURITY-PLAN §6).
+  // mfaGraceUntil: tenggat pendaftaran TOTP (mulai berlaku saat login pertama
+  // setelah fitur; lewat tenggat → aksi CMS dikunci, pendaftaran tetap bisa).
+  // mfaEnrolledAt: bukti waktu 2FA diaktifkan (untuk audit kepatuhan).
+  mfaGraceUntil DateTime?
+  mfaEnrolledAt DateTime?
+}
+
+// SMART IDENTITY PHASE 10 — log error sanitasi (monitoring tanpa data
+// sensitif): pesan + scope + path, TANPA body/token/password (SECURITY-PLAN §6
+// "error monitoring tanpa data sensitif"). Dilihat via /api/monitor/errors.
+model ErrorLog {
+  id        String   @id @default(cuid())
+  scope     String   // titik kejadian: auth.login, credentials.create, dst.
+  message   String   // pesan aman (redaksi kunci sensitif, maks 2KB)
+  path      String?  // URL permintaan tanpa query token
+  userId    String?  // pelaku bila sesi dikenal (bukan isi sesi)
+  meta      String?  // JSON kecil ter-sanitasi (opsional)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([scope])
 }
 
 model Session {

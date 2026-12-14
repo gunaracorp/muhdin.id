@@ -5,7 +5,9 @@ import { ok, fail } from "@/lib/api-helpers";
 import { rateLimit } from "@/lib/ratelimit";
 import { lockState, recordFail, clearFails } from "@/lib/password-lockout";
 import { verifyTotp } from "@/lib/totp";
+import { isSensitiveRole, mfaBlocked, mfaGraceDays } from "@/lib/roles";
 import { logAudit } from "@/lib/audit";
+import { captureError } from "@/lib/monitor";
 
 /**
  * POST /api/auth/login — v12.3 «AMANAH»:
@@ -54,6 +56,24 @@ export async function POST(req: NextRequest) {
       }
     }
     clearFails(email);
+    // SMART IDENTITY PHASE 10 — MFA wajib peran sensitif: login pertama tanpa
+    // TOTP membuka masa tenggang pendaftaran (tidak pernah diputar ulang agar
+    // tenggang tak bisa di-reset dengan logout/login). Tenggat lewat → login
+    // tetap dibuka (untuk mendaftarkan 2FA), tetapi semua aksi CMS dikunci.
+    const mfaRequired = isSensitiveRole(user.role);
+    let mfaGraceUntil: Date | null = user.mfaGraceUntil ?? null;
+    if (mfaRequired && !user.totpEnabled && !mfaGraceUntil) {
+      mfaGraceUntil = new Date(Date.now() + mfaGraceDays() * 24 * 60 * 60 * 1000);
+      await db.user
+        .update({ where: { id: user.id }, data: { mfaGraceUntil } })
+        .catch(() => {});
+    }
+    const mfa = {
+      required: mfaRequired,
+      enabled: user.totpEnabled,
+      graceUntil: mfaRequired && !user.totpEnabled ? mfaGraceUntil : null,
+      locked: mfaBlocked(user),
+    };
     // R-077 — rekam perangkat & IP pada sesi baru (device management).
     const fwd = req.headers.get("x-forwarded-for") || "";
     await createSession(user.id, {
@@ -63,8 +83,9 @@ export async function POST(req: NextRequest) {
     await db.user
       .update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
       .catch(() => {});
-    return ok({ user: { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive } });
-  } catch {
+    return ok({ user: { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive }, mfa });
+  } catch (e) {
+    captureError("auth.login", e, { path: req.url });
     return fail("Terjadi kesalahan pada server.", 500);
   }
 }

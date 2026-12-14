@@ -54,3 +54,11 @@ Setiap kartu: nomor unik, token QR unik, status sendiri (aktif/ditinjakan/kedalu
 - **Backfill** = mengisi data baru dari data lama **tanpa** mengubah data lama.
 - **Migrasi aditif** = hanya menambah tabel/kolom baru; tidak ada penghapusan.
 - **Separation of duties** = yang menerbitkan kartu bukan orang yang sama yang memeriksa izinnya.
+- **MFA/2FA (TOTP)** = kode 6 detik-detikan dari aplikasi authenticator — wajib untuk peran penerbit/pemeriksa; batas pendaftarannya tampil di banner CMS.
+
+## 8. Bila Terjadi Kejadian Darurat (kebocoran/insiden)
+Ikuti prosedur satu halaman **INCIDENT-RESPONSE.md**: deteksi (monitoring & Log
+Aktivitas) → kurangi akses (nonaktifkan akun, cabut token QR, rotasi kunci) →
+notifikasi (owner/DPO; subjek data bila data pribadi terpapar) → laporan &
+pemulihan (restore-test dulu, baru restore backup). Untuk kehilangan
+authenticator 2FA ada SOP khusus di dokumen yang sama.

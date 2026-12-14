@@ -3,6 +3,7 @@ import { fail } from "@/lib/api-helpers";
 import { ok } from "@/lib/api-helpers";
 import { rateLimit } from "@/lib/ratelimit";
 import { checkinEventPass } from "@/lib/trip-ops";
+import { captureError } from "@/lib/monitor";
 import { db } from "@/lib/db";
 
 /**
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
     });
     return ok(decision);
   } catch (e) {
+    captureError("pass.checkin", e, { path: req.url });
     return fail(e instanceof Error ? e.message : "Check-in gagal", 500);
   }
 }
