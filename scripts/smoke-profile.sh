@@ -21,7 +21,7 @@ COMPID=$(curl -s -b "$JA" "$BASE/api/identity/companies?pageSize=1" | python3 -c
 
 # Siapkan lisensi VERIFIED pada perusahaan uji (endpoint POST lisensi belum ada —
 # pembuatan lewat DB dev; verifikasi level tetap diuji lewat HTTP).
-bun -e "const{PrismaClient}=require('@prisma/client');const d=new PrismaClient();(async()=>{const n=await d.companyLicense.count({where:{companyId:'$COMPID'}});if(!n){await d.companyLicense.create({data:{companyId:'$COMPID',type:'PPIU',number:'UJI-SMOKE-5-0099',verifyStatus:'VERIFIED',checkedBy:'Petugas Smoke 5',lastCheckedAt:new Date(),source:'registry-ppi-u',issuedBy:'Kemenag'}});console.log('lisensi dibuat');}else{console.log('lisensi sudah ada');}await d.\$disconnect()})()" >/dev/null 2>&1 && ok "T-1b Lisensi VERIFIED siap (Pindai Izin 360°)" || bad "T-1b setup lisensi gagal"
+bun -e "const{PrismaClient}=require('@prisma/client');const d=new PrismaClient();(async()=>{const ex=await d.companyLicense.findFirst({where:{companyId:'$COMPID'},orderBy:{createdAt:'desc'}});if(ex){await d.companyLicense.update({where:{id:ex.id},data:{verifyStatus:'VERIFIED',checkedBy:'Petugas Smoke 5',lastCheckedAt:new Date(),source:'registry-ppi-u'}});console.log('lisensi diperbarui');}else{await d.companyLicense.create({data:{companyId:'$COMPID',type:'PPIU',number:'UJI-SMOKE-5-0099',verifyStatus:'VERIFIED',checkedBy:'Petugas Smoke 5',lastCheckedAt:new Date(),source:'registry-ppi-u',issuedBy:'Kemenag'}});console.log('lisensi dibuat');}await d.\$disconnect()})()" >/dev/null 2>&1 && ok "T-1b Lisensi VERIFIED siap (Pindai Izin 360°)" || bad "T-1b setup lisensi gagal"
 
 # T-2: API publik profil → 200 + level verifikasi + blok terpisah
 c=$(code "$BASE/api/company/$SLUG/profile")
