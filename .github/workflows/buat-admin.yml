@@ -1,0 +1,45 @@
+# BUAT ADMIN PRODUKSI — tombol sekali-klik untuk owner (tanpa laptop/Node).
+#
+# Cara pakai (sekali saja, atau ulangi kapan pun — aman dijalankan berulang):
+#   1. GitHub repo → Settings → Secrets and variables → Actions → New repository secret:
+#        PROD_DATABASE_URL  = postgres://...  (salin dari Vercel → Settings →
+#                             Environment Variables → DATABASE_URL)
+#        MUHDIN_ADMIN_PASS  = password admin yang diinginkan
+#   2. Tab Actions → pilih "Buat Admin Produksi" → Run workflow → tombol hijau Run.
+#   3. Tunggu ±1–2 menit; centang hijau = akun SUPER_ADMIN siap.
+#   4. Login di https://muhdin.id/#/admin lalu aktifkan 2FA di menu "Keamanan Akun".
+#
+# Keamanan: kedua nilai HANYA tersimpan sebagai GitHub Secrets (tidak tampil di
+# log, tidak masuk repo). Script admin:create juga tidak pernah menampilkan
+# password. Setelah selesai, secret boleh dihapus (Settings → Actions → secrets).
+# Berulang: akun sudah ada? script memperbarui (upsert) — dipakai juga untuk
+# rotasi password.
+
+name: Buat Admin Produksi
+
+on:
+  workflow_dispatch: {} # hanya manual — tidak pernah jalan otomatis
+
+jobs:
+  buat-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependensi
+        run: npm ci
+
+      # Klien Prisma untuk POSTGRES (bukan SQLite lokal) sebelum menyentuh DB produksi
+      - name: Generate klien Prisma (Postgres)
+        run: npx prisma generate --schema prisma/schema.postgres.prisma
+
+      - name: Buat/perbarui akun admin SUPER_ADMIN
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          MUHDIN_ADMIN_PASS: ${{ secrets.MUHDIN_ADMIN_PASS }}
+        run: npm run admin:create
