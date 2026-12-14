@@ -36,6 +36,8 @@ import { AdminPilgrimCards } from "@/components/admin/admin-pilgrim-cards";
 import { AdminBisnis } from "@/components/admin/admin-bisnis";
 import { AdminTravelGroups } from "@/components/admin/admin-travel-groups";
 import { AdminGroupOps } from "@/components/admin/admin-group-ops";
+// SMART IDENTITY PHASE 9 — Event & Travel Ops (pass + QR check-in teraudit)
+import { AdminTripOps } from "@/components/admin/admin-trip-ops";
 import { AdminCompliance } from "@/components/admin/admin-compliance";
 // SMART IDENTITY PHASE 3 — Portal Perusahaan & Kartu Digital MUH-
 import { AdminIdentity } from "@/components/admin/admin-identity";
@@ -142,6 +144,8 @@ const MENU = [
   // v13.3 «JENJANG & BRANKAS» — Grup Perjalanan Digital (R-012)
   { id: "groups", label: "Grup Perjalanan", icon: "users" },
   { id: "groupops", label: "Jadwal Grup & Chat", icon: "calendar-clock" },
+  // SMART IDENTITY PHASE 9 — Event & Travel Ops
+  { id: "tripops", label: "Event & Travel Ops", icon: "qr-code" },
   // v12.1 — God-Mode Izin Compliance Checker
   { id: "compliance", label: "Compliance Checker", icon: "shield-check" },
   // v12.2 — 99 Roadmap Upgrade
@@ -326,6 +330,8 @@ export function AdminView() {
           {/* v13.3 R-012 — Grup Perjalanan Digital */}
           {section === "groups" && <AdminTravelGroups />}
           {section === "groupops" && <AdminGroupOps />}
+          {/* SMART IDENTITY PHASE 9 — Event & Travel Ops */}
+          {section === "tripops" && <AdminTripOps />}
           {section === "compliance" && <AdminCompliance />}
           {section === "roadmap99" && <AdminRoadmapItems />}
           {section === "keamanan" && <AdminSecurity />}

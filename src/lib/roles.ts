@@ -109,6 +109,8 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   // v13.3 R-012 — Grup Perjalanan Digital (ruang rombongan + jadwal/chat)
   { id: "groups", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   { id: "groupops", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
+  // SMART IDENTITY PHASE 9 — Event & Travel Ops (pass + QR check-in teraudit)
+  { id: "tripops", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "CARD_ISSUER"] },
   // v12.1 — God-Mode Izin Compliance Checker
   { id: "compliance", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   // v12.2 — 99 Roadmap Upgrade
