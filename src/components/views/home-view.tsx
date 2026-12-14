@@ -210,6 +210,8 @@ function useInViewOnce<T extends HTMLElement>() {
 /* Task 46 — Brand promise DIPERBESAR (permintaan owner): kini tampil sebagai
    pernyataan headline dalam frame emas bercahaya + teks gradasi emas berkilau
    (text-gold-gradient) — bukan lagi pill 11px. Versi compact utk Final CTA.
+   Owner — konten diganti branding KUN "MUHDIN Menyiapkan — KUN Kampung Umroh
+   Nusantara" (headline kuning menyala dipertahankan; instruksi Task 56 tetap).
    Catatan RTL: letter-spacing dinonaktifkan di rtl (rtl:tracking-normal) agar
    huruf Arab tetap tersambung. */
 function BrandPromise({ compact = false }: { compact?: boolean }) {
@@ -218,12 +220,44 @@ function BrandPromise({ compact = false }: { compact?: boolean }) {
     <p className="mx-auto mt-6 max-w-4xl rounded-2xl border border-gold/50 bg-gold/10 px-4 py-4 text-center shadow-[0_0_55px_-12px_rgba(212,175,55,0.5)] sm:px-8 sm:py-5">
       <span
         className={cn(
-          // Task 56 — instruksi owner: tagline utama KUNING menyala.
-          "block bg-gradient-to-b from-yellow-200 via-yellow-300 to-yellow-500 bg-clip-text font-black uppercase leading-[1.2] tracking-[0.05em] text-transparent drop-shadow-[0_0_22px_rgba(255,214,80,0.45)] rtl:tracking-normal",
-          compact ? "text-lg sm:text-2xl lg:text-3xl" : "text-lg sm:text-3xl lg:text-4xl"
+          "block font-semibold text-amber-100/90",
+          compact ? "text-[10px] sm:text-xs" : "text-[11px] sm:text-sm"
         )}
       >
-        {t("nusHome.hero.promise")}
+        {t("nusHome.hero.kun.kicker")}
+      </span>
+      <span
+        className={cn(
+          // Task 56 — instruksi owner: tagline utama KUNING menyala.
+          "mt-1 block bg-gradient-to-b from-yellow-200 via-yellow-300 to-yellow-500 bg-clip-text font-black leading-[1.15] text-transparent drop-shadow-[0_0_22px_rgba(255,214,80,0.45)] rtl:tracking-normal",
+          compact ? "text-lg sm:text-2xl lg:text-3xl" : "text-xl sm:text-3xl lg:text-4xl"
+        )}
+      >
+        {t("nusHome.hero.kun.title")}
+      </span>
+      <span
+        className={cn(
+          "mt-2 block font-bold text-amber-50/95",
+          compact ? "text-[11px] sm:text-sm" : "text-xs sm:text-base"
+        )}
+      >
+        {t("nusHome.hero.kun.makkah")}
+      </span>
+      <span
+        className={cn(
+          "block font-bold text-amber-50/95",
+          compact ? "text-[11px] sm:text-sm" : "text-xs sm:text-base"
+        )}
+      >
+        {t("nusHome.hero.kun.madinah")}
+      </span>
+      <span
+        className={cn(
+          "mt-2 block italic text-amber-100/80",
+          compact ? "text-[10px] sm:text-xs" : "text-[11px] sm:text-sm"
+        )}
+      >
+        {t("nusHome.hero.kun.note")}
       </span>
     </p>
   );

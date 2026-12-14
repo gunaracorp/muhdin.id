@@ -45,7 +45,15 @@ export const nusHomeDict = {
         ctaProvider: "DAFTAR SEBAGAI PROVIDER",
         ctaVerified: "CEK MUHDIN VERIFIED",
         freeNote: "Tanpa biaya pendaftaran di fase awal — model biaya transparan & berkelanjutan.",
-        promise: "EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI",
+        // Owner — branding KUN menggantikan tagline lama "EKOSISTEM UMROH HAJI
+        // DIGITAL TERMURAH BERGARANSI" (permintaan owner, PR branding beranda).
+        kun: {
+          kicker: "MUHDIN Menyiapkan",
+          title: "KUN Kampung Umroh Nusantara",
+          makkah: "Mekkah: Jarak 0–400 M sekitar Halaman Haram dan Ajyad",
+          madinah: "Madinah: Sekitar Pintu 338",
+          note: "Termasuk Menyiapkan Konektivitas. Kolaborasi dan Integrasi Digital",
+        },
         flowTitle: "Alur Ekosistem",
         flow: {
           indonesia: "INDONESIA",
@@ -466,7 +474,14 @@ export const nusHomeDict = {
         ctaProvider: "REGISTER AS PROVIDER",
         ctaVerified: "CHECK MUHDIN VERIFIED",
         freeNote: "No registration fee in the early phase — a transparent & sustainable fee model.",
-        promise: "THE CHEAPEST, GUARANTEED DIGITAL UMROH & HAJJ ECOSYSTEM",
+        // Owner — KUN branding replaces the old tagline (matches id block).
+        kun: {
+          kicker: "MUHDIN prepares",
+          title: "KUN Kampung Umroh Nusantara",
+          makkah: "Makkah: 0–400 m from the Haram and Ajyad area",
+          madinah: "Madinah: near Gate 338",
+          note: "Including connectivity readiness. Collaboration and Digital Integration",
+        },
         flowTitle: "Ecosystem Flow",
         flow: {
           indonesia: "INDONESIA",
@@ -887,7 +902,14 @@ export const nusHomeDict = {
         ctaProvider: "سجّل كمزوّد خدمة",
         ctaVerified: "تحقّق من موهدين موثّق",
         freeNote: "بلا رسوم تسجيل في المرحلة الأولى — نموذج رسوم شفاف ومستدام.",
-        promise: "منظومة العمرة والحج الرقمية الأكثر اقتصادًا وبضمان",
+        // Owner — KUN branding replaces the old tagline (matches id block).
+        kun: {
+          kicker: "مؤدّين يُعِدّ",
+          title: "KUN Kampung Umroh Nusantara",
+          makkah: "مكة: على بُعد 0–400 م من حول الحرم وأجياد",
+          madinah: "المدينة: قرب الباب 338",
+          note: "بما يشمل جاهزية الاتصال. التعاون والتكامل الرقمي",
+        },
         flowTitle: "مسار المنظومة",
         flow: {
           indonesia: "إندونيسيا",

@@ -20,6 +20,7 @@ import { Icon } from "@/components/site/icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ImportCsvButton } from "@/components/admin/import-csv-button";
+import { ComplianceReminders } from "@/components/admin/admin-compliance-reminders";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -125,6 +126,9 @@ export function AdminCompliance() {
 
   return (
     <div className="space-y-5">
+      {/* SMART IDENTITY PHASE 7 — pengingat berjenjang 90/60/30/14/7/lewat + laporan CSV */}
+      <ComplianceReminders />
+
       {/* ===== PANEL JALANKAN AUDIT ===== */}
       <div className="rounded-2xl border bg-card p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

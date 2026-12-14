@@ -4,6 +4,7 @@ import { ok, fail } from "@/lib/api-helpers";
 import { rateLimit } from "@/lib/ratelimit";
 import { logAudit } from "@/lib/audit";
 import { awardPoints, generateSerial } from "@/lib/membership";
+import { resolveLoyaltyByCredential } from "@/lib/benefit-network";
 import { notifyBenefit } from "@/lib/whatsapp"; // v11.1 — notifikasi WA
 import { notifyEmailBenefit } from "@/lib/email"; // v11.1 — notifikasi email
 
@@ -11,6 +12,9 @@ import { notifyEmailBenefit } from "@/lib/email"; // v11.1 — notifikasi email
  * v11 — Tebus benefit dengan KTA Digital.
  * POST (publik, rate-limited) {cardNo, benefitId}
  * Validasi berlapis: kartu aktif → benefit aktif → kuota → saldo poin.
+ * PHASE 8: cardNo kini juga menerima nomor Credential (MUH-…) — diresolve ke
+ * kartu poin tertaut; credential non-AKTIF ditolak (poin ≠ izin tetap berlaku:
+ * poin bergerak lewat PointLedger, status izin tak tersentuh).
  */
 export async function POST(req: NextRequest) {
   if (!rateLimit(req, "benefit-redeem", 8, 60_000)) {
@@ -22,10 +26,28 @@ export async function POST(req: NextRequest) {
     const benefitId = String(body.benefitId || "");
     if (!cardNo || !benefitId) return fail("Nomor KTA dan benefit wajib diisi.");
 
-    const card = await db.memberCard.findUnique({
+    let card = await db.memberCard.findUnique({
       where: { cardNo },
       include: { member: { select: { name: true } } },
     });
+    // SMART IDENTITY PHASE 8 — nomor Credential (MUH-…): resolve ke titik poin
+    // tertaut. GUARDRAIL (poin ≠ izin): credential harus AKTIF untuk MEMAKAI
+    // benefit; resolve read-only; tebusan memotong poin lewat PointLedger
+    // (audit-friendly) tanpa menyentuh status Credential/lisensi.
+    if (!card && cardNo.startsWith("MUH-")) {
+      const link = await resolveLoyaltyByCredential(db, cardNo);
+      if (!link) return fail("Nomor credential tidak ditemukan pada registri.", 404);
+      if (link.credential && link.credential.status !== "ACTIVE") {
+        return fail(`Credential berstatus ${link.credential.status} — benefit hanya dapat digunakan credential AKTIF.`, 403);
+      }
+      if (!link.linked || !link.card) {
+        return fail(link.reason ?? "Credential belum ditaut ke kartu poin — hubungi sekretariat.", 404);
+      }
+      card = await db.memberCard.findUnique({
+        where: { cardNo: link.card.cardNo },
+        include: { member: { select: { name: true } } },
+      });
+    }
     if (!card) return fail("KTA tidak ditemukan. Periksa nomor kartu.", 404);
     if (card.status !== "ACTIVE") return fail("Kartu berstatus non-aktif — hubungi sekretariat.");
 

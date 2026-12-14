@@ -2,22 +2,53 @@
  * roles.ts — model peran multi-admin (Task 15-c) + VERIFIKATOR (Task 17).
  * Dipakai bersama oleh API routes (server) dan UI CMS (client).
  *
- * SUPER_ADMIN : seluruh akses + kelola admin (tambah/ubah/nonaktif/hapus).
- * ADMIN       : seluruh modul operasional, kecuali kelola admin.
- * VERIFIKATOR : tim verifikasi keanggotaan — dashboard, pendaftaran,
- *               direktori anggota (setujui/tolak, tanpa hapus data).
- * EDITOR      : fokus konten (berita, tutorial, FAQ, testimoni, dll).
+ * SUPER_ADMIN       : seluruh akses + kelola admin (tambah/ubah/nonaktif/hapus).
+ * ADMIN             : seluruh modul operasional, kecuali kelola admin.
+ * VERIFIKATOR       : tim verifikasi keanggotaan — dashboard, pendaftaran,
+ *                     direktori anggota (setujui/tolak, tanpa hapus data).
+ * EDITOR            : fokus konten (berita, tutorial, FAQ, testimoni, dll).
+ *
+ * SMART IDENTITY PHASE 1 (docs/smart-identity/RBAC-MATRIX.md §2.4) — tambahan
+ * murni; hak peran lama TIDAK berubah. Separation of duties (brief §17):
+ *  MEMBERSHIP_ADMIN   : kelola keanggotaan + terbit keanggotaan (bukan pemeriksa izin).
+ *  MEMBERSHIP_REVIEWER: pemeriksa berkas keanggotaan (usulkan, tanpa terbit).
+ *  CARD_ISSUER        : penerbit kartu/KTA (bukan pengubah hasil pemeriksaan izin).
+ *
+ * SMART IDENTITY PHASE 3 (RBAC-MATRIX §2.2) — akun perusahaan:
+ *  COMPANY_STAFF      : staf akun member di CMS portal — kewenangan perusahaan
+ *                       HANYA dari CompanyPerson AKTIF (ENDED → akses hilang
+ *                       seketika, T-02k); tidak bisa kelola admin/konten.
  */
+export type Role =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "VERIFIKATOR"
+  | "EDITOR"
+  | "MEMBERSHIP_ADMIN"
+  | "MEMBERSHIP_REVIEWER"
+  | "CARD_ISSUER"
+  | "COMPANY_STAFF";
 
-export type Role = "SUPER_ADMIN" | "ADMIN" | "VERIFIKATOR" | "EDITOR";
-
-export const ROLES: Role[] = ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "EDITOR"];
+export const ROLES: Role[] = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "VERIFIKATOR",
+  "EDITOR",
+  "MEMBERSHIP_ADMIN",
+  "MEMBERSHIP_REVIEWER",
+  "CARD_ISSUER",
+  "COMPANY_STAFF",
+];
 
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Super Admin",
   ADMIN: "Admin",
   VERIFIKATOR: "Verifikator",
   EDITOR: "Editor",
+  MEMBERSHIP_ADMIN: "Admin Keanggotaan",
+  MEMBERSHIP_REVIEWER: "Pemeriksa Keanggotaan",
+  CARD_ISSUER: "Penerbit Kartu",
+  COMPANY_STAFF: "Staf Perusahaan",
 };
 
 export function isRole(value: string): value is Role {
@@ -27,14 +58,21 @@ export function isRole(value: string): value is Role {
 /** Semua modul CMS + peran yang boleh melihatnya (urutan = urutan menu). */
 export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "dashboard", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "EDITOR"] },
+  // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital MUH-
+  { id: "identitas", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER", "CARD_ISSUER", "COMPANY_STAFF"] },
+  { id: "kartu-muh", roles: ["SUPER_ADMIN", "ADMIN", "CARD_ISSUER"] },
+  // SMART IDENTITY PHASE 5 — Trust Passport 360° (pengaturan profil publik: admin)
+  { id: "profil-publik", roles: ["SUPER_ADMIN", "ADMIN"] },
+  // SMART IDENTITY PHASE 6 — Digital Wallet holder (sekumpulan peran portal)
+  { id: "wallet", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER", "CARD_ISSUER", "COMPANY_STAFF"] },
   { id: "ai-studio", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "nusuk", roles: ["SUPER_ADMIN", "ADMIN"] },
   { id: "articles", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "ecosystems", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "journey", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "roadmap", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
-  { id: "members", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
-  { id: "applications", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
+  { id: "members", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
+  { id: "applications", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "MEMBERSHIP_ADMIN", "MEMBERSHIP_REVIEWER"] },
   // v5.0 — Marketplace paket + pipeline booking
   { id: "packages", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "bookings", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
@@ -64,13 +102,15 @@ export const SECTION_ROLES: { id: string; roles: Role[] }[] = [
   { id: "complaints", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   // v5.0 — Forum jamaah (moderasi) + kartu jamaah digital
   { id: "forum", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
-  { id: "cards", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
+  { id: "cards", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "CARD_ISSUER"] },
   // v6.0 — Pusat Bisnis B2B (hulu) + Operasi Jamaah (proses & hilir)
   { id: "bisnis", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
   { id: "jamaahops", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   // v13.3 R-012 — Grup Perjalanan Digital (ruang rombongan + jadwal/chat)
   { id: "groups", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   { id: "groupops", roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"] },
+  // SMART IDENTITY PHASE 9 — Event & Travel Ops (pass + QR check-in teraudit)
+  { id: "tripops", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR", "CARD_ISSUER"] },
   // v12.1 — God-Mode Izin Compliance Checker
   { id: "compliance", roles: ["SUPER_ADMIN", "ADMIN", "VERIFIKATOR"] },
   // v12.2 — 99 Roadmap Upgrade

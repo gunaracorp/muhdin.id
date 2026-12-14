@@ -36,7 +36,14 @@ import { AdminPilgrimCards } from "@/components/admin/admin-pilgrim-cards";
 import { AdminBisnis } from "@/components/admin/admin-bisnis";
 import { AdminTravelGroups } from "@/components/admin/admin-travel-groups";
 import { AdminGroupOps } from "@/components/admin/admin-group-ops";
+// SMART IDENTITY PHASE 9 — Event & Travel Ops (pass + QR check-in teraudit)
+import { AdminTripOps } from "@/components/admin/admin-trip-ops";
 import { AdminCompliance } from "@/components/admin/admin-compliance";
+// SMART IDENTITY PHASE 3 — Portal Perusahaan & Kartu Digital MUH-
+import { AdminIdentity } from "@/components/admin/admin-identity";
+import { AdminCards } from "@/components/admin/admin-cards";
+import { AdminPublicProfile } from "@/components/admin/admin-public-profile";
+import { AdminWallet } from "@/components/admin/admin-wallet";
 // v12.2 — 99 Roadmap Upgrade
 import { AdminRoadmapItems } from "@/components/admin/admin-roadmap-items";
 // v12.3 «AMANAH» — Keamanan Akun (2FA TOTP)
@@ -83,6 +90,13 @@ import { cn } from "@/lib/utils";
 
 const MENU = [
   { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+  // SMART IDENTITY PHASE 3 — portal perusahaan & kartu digital (RBAC-MATRIX §2.2)
+  { id: "identitas", label: "Portal Perusahaan", icon: "building-2" },
+  { id: "kartu-muh", label: "Kartu Digital", icon: "id-card" },
+  // SMART IDENTITY PHASE 5 — Trust Passport 360° (profil publik + transparansi)
+  { id: "profil-publik", label: "Profil Publik", icon: "globe" },
+  // SMART IDENTITY PHASE 6 — Digital Wallet holder (carousel/QR/PDF/aksi/A2HS)
+  { id: "wallet", label: "Wallet", icon: "wallet" },
   { id: "ai-studio", label: "AI Content Studio", icon: "sparkles" },
   { id: "nusuk", label: "Integrasi Nusuk", icon: "satellite" },
   { id: "articles", label: "Berita & Artikel", icon: "newspaper" },
@@ -130,6 +144,8 @@ const MENU = [
   // v13.3 «JENJANG & BRANKAS» — Grup Perjalanan Digital (R-012)
   { id: "groups", label: "Grup Perjalanan", icon: "users" },
   { id: "groupops", label: "Jadwal Grup & Chat", icon: "calendar-clock" },
+  // SMART IDENTITY PHASE 9 — Event & Travel Ops
+  { id: "tripops", label: "Event & Travel Ops", icon: "qr-code" },
   // v12.1 — God-Mode Izin Compliance Checker
   { id: "compliance", label: "Compliance Checker", icon: "shield-check" },
   // v12.2 — 99 Roadmap Upgrade
@@ -293,6 +309,10 @@ export function AdminView() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           {section === "dashboard" && <AdminDashboard onNavigate={setSection} />}
+          {section === "identitas" && <AdminIdentity />}
+          {section === "kartu-muh" && <AdminCards />}
+          {section === "profil-publik" && <AdminPublicProfile />}
+          {section === "wallet" && <AdminWallet />}
           {section === "nusuk" && <AdminNusuk />}
           {section === "articles" && <AdminArticles />}
           {section === "ecosystems" && <AdminEcosystems />}
@@ -310,6 +330,8 @@ export function AdminView() {
           {/* v13.3 R-012 — Grup Perjalanan Digital */}
           {section === "groups" && <AdminTravelGroups />}
           {section === "groupops" && <AdminGroupOps />}
+          {/* SMART IDENTITY PHASE 9 — Event & Travel Ops */}
+          {section === "tripops" && <AdminTripOps />}
           {section === "compliance" && <AdminCompliance />}
           {section === "roadmap99" && <AdminRoadmapItems />}
           {section === "keamanan" && <AdminSecurity />}
