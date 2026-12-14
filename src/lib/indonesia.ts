@@ -210,9 +210,12 @@ export function formatVerifyId(numericId: number): string {
   return `MHD-VER-${String(numericId).padStart(6, "0")}`;
 }
 
-/** ROLE 07 §1 — subheadline hero (Task 35: copy manifesto, Bahasa Indonesia). */
+/** ROLE 07 §1 — subheadline hero (Task 35: copy manifesto, Bahasa Indonesia).
+ *  Owner 2026-12-14 — revisi beranda: paragraf putih hero diganti kalimat KUN
+ *  ("MUHDIN mempertemukan..." tidak lagi dipakai di beranda, permintaan ketum;
+ *  design pertama dipulihkan — tagline ekosistem kini di frame emas kuning). */
 export const HERO_SUBTITLE =
-  "MUHDIN mempertemukan penyelenggara, pelaku usaha, profesional, teknologi, dan penyedia layanan haji–umrah dalam sebuah ekosistem yang dibangun atas konektivitas, verifikasi, kolaborasi, dan integrasi digital.";
+  "MUHDIN Menyiapkan KUN — Kampung Umroh Nusantara. Mekkah: Jarak 0–400 M sekitar Halaman Haram dan Ajyad. Madinah: Sekitar Pintu 338. Termasuk Menyiapkan Konektivitas. Kolaborasi dan Integrasi Digital";
 
 /** ROLE 25 — disclaimer wajib MUHDIN Verified (teks resmi — JANGAN diubah tanpa tinjauan hukum). */
 export const VERIFIED_DISCLAIMER_ID =

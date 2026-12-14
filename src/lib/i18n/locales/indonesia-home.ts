@@ -45,15 +45,11 @@ export const nusHomeDict = {
         ctaProvider: "DAFTAR SEBAGAI PROVIDER",
         ctaVerified: "CEK MUHDIN VERIFIED",
         freeNote: "Tanpa biaya pendaftaran di fase awal — model biaya transparan & berkelanjutan.",
-        // Owner — branding KUN menggantikan tagline lama "EKOSISTEM UMROH HAJI
-        // DIGITAL TERMURAH BERGARANSI" (permintaan owner, PR branding beranda).
-        kun: {
-          kicker: "MUHDIN Menyiapkan",
-          title: "KUN Kampung Umroh Nusantara",
-          makkah: "Mekkah: Jarak 0–400 M sekitar Halaman Haram dan Ajyad",
-          madinah: "Madinah: Sekitar Pintu 338",
-          note: "Termasuk Menyiapkan Konektivitas. Kolaborasi dan Integrasi Digital",
-        },
+        // Owner 2026-12-14 — KEMBALI ke design pertama beranda (frame emas SATU
+        // tagline kuning, sesuai tangkapan layar ketum) dengan teks resmi baru
+        // dari owner; kalimat KUN pindah ke paragraf putih hero (HERO_SUBTITLE).
+        promise:
+          "EKOSISTEM UMROH HAJI DIGITAL TERPADU PERTAMA DI INDONESIA - TERMURAH - TERAMAN DAN BERGARANSI",
         flowTitle: "Alur Ekosistem",
         flow: {
           indonesia: "INDONESIA",
@@ -468,20 +464,16 @@ export const nusHomeDict = {
       hero: {
         imgAlt: "The Kaaba at Masjid al-Haram during golden dusk",
         subtitle:
-          "MUHDIN brings together organizers, businesses, professionals, technology, and Hajj–Umrah service providers in an ecosystem built on connectivity, verification, collaboration, and digital integration.",
+          "MUHDIN is preparing KUN — the Kampung Umroh Nusantara (Nusantara Umrah Village). Makkah: 0–400 m around the Haram and the Ajyad area. Madinah: near Gate 338. Including connectivity readiness. Collaboration and digital integration.",
         ctaPrimary: "REGISTER FREE",
         ctaPartner: "BECOME A PARTNER",
         ctaProvider: "REGISTER AS PROVIDER",
         ctaVerified: "CHECK MUHDIN VERIFIED",
         freeNote: "No registration fee in the early phase — a transparent & sustainable fee model.",
-        // Owner — KUN branding replaces the old tagline (matches id block).
-        kun: {
-          kicker: "MUHDIN prepares",
-          title: "KUN Kampung Umroh Nusantara",
-          makkah: "Makkah: 0–400 m from the Haram and Ajyad area",
-          madinah: "Madinah: near Gate 338",
-          note: "Including connectivity readiness. Collaboration and Digital Integration",
-        },
+        // Owner 2026-12-14 — hero kembali ke design pertama (sama dgn blok id):
+        // satu tagline kuning dalam frame emas; kalimat KUN pindah ke subtitle.
+        promise:
+          "THE FIRST INTEGRATED DIGITAL UMRAH–HAJJ ECOSYSTEM IN INDONESIA - CHEAPEST - SAFEST AND GUARANTEED",
         flowTitle: "Ecosystem Flow",
         flow: {
           indonesia: "INDONESIA",
@@ -896,20 +888,16 @@ export const nusHomeDict = {
       hero: {
         imgAlt: "الكعبة في المسجد الحرام عند الغروب الذهبي",
         subtitle:
-          "يجمع موهدين المنظمين وأصحاب الأعمال والمهنيين وشركات التقنية ومقدمي خدمات الحج والعمرة في منظومة واحدة قائمة على الربط والتوثيق والتعاون والتكامل الرقمي.",
+          "يُعِدّ موهدين كون (KUN) — قرية العمرة النوسانتارية. مكة: على بُعد 0–400 م من حول الحرم وأجياد. المدينة: قرب الباب 338. بما يشمل جاهزية الاتصال. التعاون والتكامل الرقمي.",
         ctaPrimary: "سجّل مجاناً",
         ctaPartner: "كن شريكاً",
         ctaProvider: "سجّل كمزوّد خدمة",
         ctaVerified: "تحقّق من موهدين موثّق",
         freeNote: "بلا رسوم تسجيل في المرحلة الأولى — نموذج رسوم شفاف ومستدام.",
-        // Owner — KUN branding replaces the old tagline (matches id block).
-        kun: {
-          kicker: "مؤدّين يُعِدّ",
-          title: "KUN Kampung Umroh Nusantara",
-          makkah: "مكة: على بُعد 0–400 م من حول الحرم وأجياد",
-          madinah: "المدينة: قرب الباب 338",
-          note: "بما يشمل جاهزية الاتصال. التعاون والتكامل الرقمي",
-        },
+        // Owner 2026-12-14 — hero kembali ke design pertama (sama dgn blok id):
+        // satu tagline kuning dalam frame emas; kalimat KUN pindah ke subtitle.
+        promise:
+          "أول منظومة رقمية متكاملة للحج والعمرة في إندونيسيا - الأرخص - الأكثر أماناً ومع ضمان",
         flowTitle: "مسار المنظومة",
         flow: {
           indonesia: "إندونيسيا",
