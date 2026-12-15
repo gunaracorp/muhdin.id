@@ -38,8 +38,18 @@ jobs:
       - name: Generate klien Prisma (Postgres)
         run: npx prisma generate --schema prisma/schema.postgres.prisma
 
-      - name: Buat/perbarui akun admin SUPER_ADMIN
+      # 2026-12-15 — email utama dipindah ke asosiasi.muhdin@gmail.com (email
+      # aktif owner) + dua akun email lain dibuat sekaligus (role ADMIN).
+      - name: Akun utama — SUPER_ADMIN (god mode)
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           MUHDIN_ADMIN_PASS: ${{ secrets.MUHDIN_ADMIN_PASS }}
+          MUHDIN_ADMIN_EMAIL: asosiasi.muhdin@gmail.com
+        run: npm run admin:create
+
+      - name: Akun tambahan — ADMIN
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          MUHDIN_ADMIN_PASS: ${{ secrets.MUHDIN_ADMIN_PASS }}
+          MUHDIN_ADMIN_EXTRA: muhdin.web.id@gmail.com,muhdindigital@gmail.com
         run: npm run admin:create

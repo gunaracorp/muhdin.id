@@ -7,6 +7,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { broadcastRegistration } from "@/lib/live-gateway"; // Task 53 — push realtime
 import { recordFunnel } from "@/lib/funnel"; // R-093 — funnel pendaftaran
 import { safeBody, ApplicationSchema } from "@/lib/validation"; // R-081
+import { pesanGangguanDb } from "@/lib/db-error"; // R-fix 2026-12-15
 
 /**
  * Task 53 — Penugasan nomor urut ATOMIK.
@@ -145,7 +146,10 @@ export async function POST(req: NextRequest) {
       total,
     });
     return ok(app, 201);
-  } catch {
-    return fail("Gagal mengirim pendaftaran.", 500);
+  } catch (e) {
+    // R-fix 2026-12-15 — gangguan DB (mis. DATABASE_URL Vercel belum diset)
+    // diberi pesan jujur + langkah perbaikan, bukan "gagal mengirim" buta.
+    const dbMsg = pesanGangguanDb(e);
+    return fail(dbMsg ?? "Gagal mengirim pendaftaran.", dbMsg ? 503 : 500);
   }
 }

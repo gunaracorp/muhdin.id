@@ -8,6 +8,7 @@ import { verifyTotp } from "@/lib/totp";
 import { isSensitiveRole, mfaBlocked, mfaGraceDays } from "@/lib/roles";
 import { logAudit } from "@/lib/audit";
 import { captureError } from "@/lib/monitor";
+import { pesanGangguanDb } from "@/lib/db-error"; // R-fix 2026-12-15
 
 /**
  * POST /api/auth/login — v12.3 «AMANAH»:
@@ -86,6 +87,10 @@ export async function POST(req: NextRequest) {
     return ok({ user: { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive }, mfa });
   } catch (e) {
     captureError("auth.login", e, { path: req.url });
-    return fail("Terjadi kesalahan pada server.", 500);
+    // R-fix 2026-12-15 — gangguan DB diberi pesan jujur + langkah perbaikan
+    // (gejala owner: selalu "Terjadi kesalahan pada server." padahal akar
+    // masalahnya DATABASE_URL Vercel belum diset / tidak valid).
+    const dbMsg = pesanGangguanDb(e);
+    return fail(dbMsg ?? "Terjadi kesalahan pada server.", dbMsg ? 503 : 500);
   }
 }

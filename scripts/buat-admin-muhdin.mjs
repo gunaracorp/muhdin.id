@@ -43,6 +43,16 @@ process.env.DATABASE_URL = dbUrl;
 const email = (process.env.MUHDIN_ADMIN_EMAIL || "muhdin@muhdin.id").trim().toLowerCase();
 const pass = process.env.MUHDIN_ADMIN_PASS || "";
 const name = process.env.MUHDIN_ADMIN_NAME || "MUHDIN — Super Admin";
+// 2026-12-15 (permintaan owner) — role akun utama + akun tambahan sekaligus:
+//   MUHDIN_ADMIN_ROLE       default SUPER_ADMIN (akun utama)
+//   MUHDIN_ADMIN_EXTRA      daftar email tambahan dipisah koma → role ADMIN
+//   MUHDIN_ADMIN_EXTRA_ROLE default ADMIN
+const role = (process.env.MUHDIN_ADMIN_ROLE || "SUPER_ADMIN").trim().toUpperCase();
+const extraRole = (process.env.MUHDIN_ADMIN_EXTRA_ROLE || "ADMIN").trim().toUpperCase();
+const extraEmails = (process.env.MUHDIN_ADMIN_EXTRA || "")
+  .split(",")
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
 if (!pass) {
   console.error("[admin:create] WAJIB: MUHDIN_ADMIN_PASS=<password> lewat environment (jangan di argv/history).");
@@ -61,23 +71,32 @@ const stored = `${salt}:${hash}`;
 const { PrismaClient } = await import("@prisma/client");
 const db = new PrismaClient();
 
-try {
-  const existing = await db.user.findUnique({ where: { email } });
+async function upsertAdmin(emailAkun, roleAkun, namaAkun) {
+  const existing = await db.user.findUnique({ where: { email: emailAkun } });
   if (existing) {
     await db.user.update({
-      where: { email },
-      data: { password: stored, name, role: "SUPER_ADMIN", isActive: true },
+      where: { email: emailAkun },
+      data: { password: stored, name: namaAkun, role: roleAkun, isActive: true },
     });
-    console.log(`[admin:create] Akun DIPERBARUI  → ${email} (role SUPER_ADMIN, aktif)`);
+    console.log(`[admin:create] Akun DIPERBARUI  → ${emailAkun} (role ${roleAkun}, aktif)`);
   } else {
     await db.user.create({
-      data: { email, password: stored, name, role: "SUPER_ADMIN", isActive: true },
+      data: { email: emailAkun, password: stored, name: namaAkun, role: roleAkun, isActive: true },
     });
-    console.log(`[admin:create] Akun DIBUAT      → ${email} (role SUPER_ADMIN, aktif)`);
+    console.log(`[admin:create] Akun DIBUAT      → ${emailAkun} (role ${roleAkun}, aktif)`);
+  }
+}
+
+try {
+  await upsertAdmin(email, role, name);
+  for (const extra of extraEmails) {
+    await upsertAdmin(extra, extraRole, extra.split("@")[0]);
   }
   console.log(`[admin:create] Login CMS: email=${email} + password dari env (tidak ditampilkan).`);
-  console.log("[admin:create] SUPER_ADMIN = tier tertinggi (god mode). Saat login pertama, aktifkan 2FA");
-  console.log(`[admin:create] di menu "Keamanan Akun" sebelum masa tenggang MFA berakhir.`);
+  if (role === "SUPER_ADMIN" || extraRole === "SUPER_ADMIN") {
+    console.log("[admin:create] SUPER_ADMIN = tier tertinggi (god mode). Saat login pertama, aktifkan 2FA");
+    console.log(`[admin:create] di menu "Keamanan Akun" sebelum masa tenggang MFA berakhir.`);
+  }
 } catch (e) {
   console.error("[admin:create] GAGAL:", e.message);
   process.exit(1);

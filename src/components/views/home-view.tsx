@@ -8,7 +8,7 @@
    indonesia.css (reduced-motion aman). Tanpa API fetch kecuali news strip. */
 import "@/components/site/indonesia.css";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { apiGet } from "@/lib/client-api";
 import { navigate } from "@/hooks/use-hash-route";
@@ -18,10 +18,8 @@ import { Reveal, SectionHeading, Stagger, StaggerItem, CountUp } from "@/compone
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BRAND } from "@/lib/constants";
-import { PromoSlotLine, PromoSlotPill } from "@/components/site/slot-counter"; // Task 44 — counter kuota live
+import { PromoSlotLine } from "@/components/site/slot-counter"; // Task 44 — counter kuota live
 import {
-  HERO_FLOW,
   PILLARS,
   JOIN_CATEGORIES,
   ONBOARDING_STEPS,
@@ -38,14 +36,6 @@ import type { Article } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /* ---------- Pemetaan konstanta indonesia.ts → ikon & key kamus ---------- */
-
-const FLOW_META: Record<string, { icon: string; key: string }> = {
-  INDONESIA: { icon: "map-pin", key: "indonesia" },
-  MUHDIN: { icon: "hexagon", key: "muhdin" },
-  PPIU_PIHK: { icon: "plane-takeoff", key: "ppiuPihk" },
-  SAUDI: { icon: "building-2", key: "saudi" },
-  JAMAAH: { icon: "heart-handshake", key: "jamaah" },
-};
 
 const PILLAR_META: Record<string, { icon: string; key: string }> = {
   CONNECT: { icon: "network", key: "connect" },
@@ -232,137 +222,196 @@ function BrandPromise({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/* ================= S01 — HERO ================= */
+/* ================= S01 — HERO «DESIGN KETUM 15-12-2026» =================
+   Sama persis tangkapan layar owner: hijau emas berornamen, judul
+   MUHDIN INDONESIA, box emas "MUHDIN MENYIAPKAN" (KUN · Mekkah Hotel
+   Ajyad · Madinah Pintu 338) dengan tombol DAFTAR GRATIS, blok
+   MUHDIN PERIZINAN, lalu tombol "klik argolink.web.id". */
 function HeroSection() {
   const { t } = useT();
-  const ctas = [
-    { key: "ctaPrimary", to: "daftar", primary: true },
-    { key: "ctaPartner", to: "daftar", primary: false },
-    { key: "ctaProvider", to: "daftar", primary: false },
-    { key: "ctaVerified", to: "anggota/verifikasi", primary: false },
-  ] as const;
   return (
     <section
       aria-label={t("nusHome.aria.hero")}
-      className="relative overflow-hidden bg-gradient-to-br from-forest-deep via-forest-deep to-forest"
+      className="relative overflow-hidden bg-gradient-to-b from-[#0c5c36] via-forest-deep to-[#052e1c] text-white"
     >
-      {/* Latar foto Kaaba + overlay forest gelap → transparan (gradient jadi fallback) */}
-      <div className="absolute inset-0">
-        <img
-          src="/images/hero-kaaba.jpg"
-          alt={t("nusHome.hero.imgAlt")}
-          className="nus-kenburns h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-deep/95 via-forest-deep/70 to-forest-deep/90" aria-hidden />
-        <div className="absolute inset-0 bg-islamic-pattern-gold opacity-40" aria-hidden />
-      </div>
+      {/* Latar: pola islami emas + pendar cahaya puncak (tanpa foto — deterministik) */}
+      <div className="absolute inset-0 bg-islamic-pattern-gold opacity-25" aria-hidden />
+      <div
+        className="absolute inset-0 bg-[radial-gradient(ellipse_65%_42%_at_50%_0%,rgba(250,204,21,0.16),transparent_70%)]"
+        aria-hidden
+      />
 
-      <div className="relative mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 sm:py-28">
+      <div className="relative mx-auto max-w-2xl px-4 pb-12 text-center sm:px-6">
+        {/* Ornamen lengkung emas + siluet Kaabah (puncak desain) */}
+        <HeroArch className="mx-auto w-full max-w-md" />
+
         <Reveal>
-          <Badge className="border border-gold/40 bg-gold/15 px-4 py-1.5 text-[10px] font-bold tracking-[0.25em] text-gold-soft sm:text-xs">
-            {BRAND.positioning.toUpperCase()}
-          </Badge>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            {BRAND.fullName}
+          <h1 className="mt-2 text-5xl font-black leading-[0.95] tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)] sm:text-7xl">
+            MUHDIN
+            <br />
+            INDONESIA
           </h1>
         </Reveal>
 
+        <Reveal delay={0.08}>
+          <p className="mx-auto mt-3 max-w-md text-base font-extrabold uppercase leading-snug tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.45)] sm:text-lg">
+            {t("nusHome.hero.tagline")}
+          </p>
+        </Reveal>
+
+        <HeroDivider className="mx-auto mt-6 w-72 max-w-full" />
+
+        {/* Box emas bercahaya: MUHDIN MENYIAPKAN */}
         <Reveal delay={0.14}>
-          <p className="mt-4 text-base font-semibold italic text-gold sm:text-lg">
-            {BRAND.taglineId}
-          </p>
+          <div className="mt-4 rounded-[28px] border-[3px] border-gold bg-[#042415]/70 px-4 py-5 shadow-[0_0_46px_-10px_rgba(250,204,21,0.55)] sm:px-6">
+            <p className="text-xl font-black tracking-wide text-gold drop-shadow-[0_0_14px_rgba(250,204,21,0.35)] sm:text-2xl">
+              {t("nusHome.hero.prepareTitle")}
+            </p>
+            <p className="mt-3 text-sm font-extrabold leading-relaxed text-white sm:text-base">
+              {(["prepareKun", "prepareMakkah", "prepareMadinah"] as const).map((k) => (
+                <span key={k} className="block">
+                  {t(`nusHome.hero.${k}`)}
+                </span>
+              ))}
+            </p>
+
+            {/* Tombol DAFTAR GRATIS — kuning, ikon jamaah + garis pemisah */}
+            <button
+              onClick={() => navigate("daftar")}
+              className="mt-5 inline-flex h-14 w-full max-w-sm items-center justify-center gap-3 rounded-full bg-gradient-to-b from-yellow-300 via-yellow-400 to-amber-400 text-lg font-black tracking-wide text-forest-deep shadow-[0_10px_30px_-8px_rgba(250,204,21,0.7)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-deep motion-safe:active:scale-[0.98] sm:text-xl"
+              aria-label={t("nusHome.hero.ctaPrimary")}
+            >
+              <Icon name="user-plus" className="h-6 w-6 shrink-0" aria-hidden />
+              <span aria-hidden className="h-6 w-px bg-forest-deep/40" />
+              <span>{t("nusHome.hero.ctaPrimary")}</span>
+            </button>
+          </div>
         </Reveal>
 
-        {/* Task 35-b/46 — Branding utama DIPERBESAR: EKOSISTEM UMROH HAJI DIGITAL TERMURAH BERGARANSI */}
-        <Reveal delay={0.17}>
-          <BrandPromise />
-        </Reveal>
+        <HeroDivider className="mx-auto mt-8 w-72 max-w-full" />
 
+        {/* Blok MUHDIN PERIZINAN */}
         <Reveal delay={0.2}>
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-emerald-100/85 sm:text-base">
-            {t("nusHome.hero.subtitle")}
+          <p className="mt-2 text-3xl font-black uppercase tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.5)] sm:text-4xl">
+            {t("nusHome.hero.perizinanTitle")}
+          </p>
+          <p className="mx-auto mt-2 max-w-md text-base font-extrabold uppercase leading-snug text-gold sm:text-lg">
+            {t("nusHome.hero.perizinanSub")}
+          </p>
+          <p className="mx-auto mt-3 max-w-md text-sm font-bold italic leading-relaxed text-white sm:text-base">
+            {t("nusHome.hero.perizinanDesc")}
           </p>
         </Reveal>
 
-        {/* Task 35 — 4 CTA sesuai manifesto */}
+        <HeroDivider className="mx-auto mt-6 w-56 max-w-full" />
+
+        {/* Partner official resmi MUHDIN — argolink.web.id & pusatperizinan.com */}
         <Reveal delay={0.26}>
-          <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-            {ctas.map(({ key, to, primary }) => (
-              <Button
-                key={key}
-                size="lg"
-                onClick={() => navigate(to)}
-                className={cn(
-                  "h-12 px-6 text-xs font-extrabold tracking-widest sm:text-sm",
-                  primary
-                    ? "bg-gold text-forest-deep hover:bg-gold-soft"
-                    : "border-gold/50 bg-white/5 text-white hover:border-gold hover:bg-white/10 hover:text-gold"
-                )}
-              >
-                {t(`nusHome.hero.${key}`)}
-              </Button>
-            ))}
-          </div>
-        </Reveal>
-
-        {/* Alur ekosistem animasi: 5 node + konektor "pulse mengalir" */}
-        {/* Task 36 — freeNote hero · Task 40 — highlighter lime ala sgl.web.id */}
-        <Reveal delay={0.3}>
-          <p className="mt-5 inline-flex -rotate-1 items-center gap-1.5 rounded-lg bg-lime-300 px-3 py-1.5 text-xs font-extrabold text-forest-deep shadow-[0_6px_18px_-6px_oklch(0.9_0.19_130/0.6)]">
-            <Icon name="check-circle-2" className="h-4 w-4" aria-hidden />
-            {t("nusHome.hero.freeNote")}
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.28em] text-gold-soft sm:text-xs">
+            {t("nusHome.hero.partnerLabel")}
           </p>
-        </Reveal>
-
-        {/* Task 44→52 — penghitung pendaftar GRATIS live (naik tiap pendaftar) */}
-        <Reveal delay={0.34}>
-          <div className="mt-3 flex justify-center">
-            <PromoSlotPill />
+          <div className="mt-3 flex flex-col items-center gap-3">
+            <a
+              href="https://argolink.web.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 w-full max-w-sm items-center justify-center rounded-full bg-gradient-to-b from-yellow-300 via-yellow-400 to-amber-400 text-lg font-black tracking-wide text-forest-deep shadow-[0_10px_30px_-8px_rgba(250,204,21,0.7)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-deep motion-safe:active:scale-[0.98] sm:text-xl"
+            >
+              {t("nusHome.hero.ctaArgolink")}
+            </a>
+            <a
+              href="https://pusatperizinan.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 w-full max-w-sm items-center justify-center rounded-full bg-gradient-to-b from-yellow-300 via-yellow-400 to-amber-400 text-lg font-black tracking-wide text-forest-deep shadow-[0_10px_30px_-8px_rgba(250,204,21,0.7)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-deep motion-safe:active:scale-[0.98] sm:text-xl"
+            >
+              {t("nusHome.hero.ctaPusat")}
+            </a>
           </div>
         </Reveal>
-
-        <div className="mt-14 sm:mt-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-gold-soft/80">
-            {t("nusHome.hero.flowTitle")}
-          </p>
-          <div className="mx-auto mt-5 flex max-w-3xl flex-col items-center gap-1 md:flex-row md:justify-between md:gap-0">
-            {HERO_FLOW.map((code, i) => {
-              const meta = FLOW_META[code];
-              const isHub = code === "MUHDIN";
-              return (
-                <Fragment key={code}>
-                  <div className="flex flex-col items-center gap-2">
-                    <div
-                      className={cn(
-                        "nus-float flex h-14 w-14 items-center justify-center border backdrop-blur-sm sm:h-16 sm:w-16",
-                        isHub
-                          ? "nus-glow rounded-full border-gold/60 bg-gold/15 text-gold"
-                          : "rounded-2xl border-white/15 bg-white/5 text-emerald-100"
-                      )}
-                      style={{ animationDelay: `${i * 0.4}s` }}
-                    >
-                      <Icon name={meta.icon} className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.8} />
-                    </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-100/80 sm:text-[11px]">
-                      {t(`nusHome.hero.flow.${meta.key}`)}
-                    </span>
-                  </div>
-                  {i < HERO_FLOW.length - 1 && (
-                    <span
-                      aria-hidden
-                      className="nus-connector block h-8 w-[2px] shrink-0 md:h-[2px] md:w-12 lg:w-16"
-                    />
-                  )}
-                </Fragment>
-              );
-            })}
-          </div>
-        </div>
       </div>
+
+      {/* Ornamen emas penutup */}
+      <HeroArchBottom />
     </section>
+  );
+}
+
+/* --- Ornamen SVG desain ketum (murni dekoratif — tanpa foto, deterministik) --- */
+
+function HeroArch({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 420 170" className={className} aria-hidden focusable="false">
+      <defs>
+        <linearGradient id="nusHeroArchGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#facc15" />
+          <stop offset="0.5" stopColor="#fef9c3" />
+          <stop offset="1" stopColor="#facc15" />
+        </linearGradient>
+      </defs>
+      {/* lengkung kubah runcing ganda */}
+      <path
+        d="M28 168 C28 92 102 58 180 44 C198 40 206 32 210 22 C214 32 222 40 240 44 C318 58 392 92 392 168"
+        fill="none"
+        stroke="url(#nusHeroArchGold)"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M52 168 C52 104 116 74 184 62 C200 58 206 50 210 44 C214 50 220 58 236 62 C304 74 368 104 368 168"
+        fill="none"
+        stroke="url(#nusHeroArchGold)"
+        strokeWidth="1.6"
+        opacity="0.7"
+      />
+      {/* siluet Kaabah di bawah puncak lengkung */}
+      <g>
+        <rect x="191" y="86" width="38" height="46" rx="2" fill="#07301d" stroke="url(#nusHeroArchGold)" strokeWidth="1.4" />
+        <rect x="191" y="99" width="38" height="8" fill="url(#nusHeroArchGold)" />
+      </g>
+      {/* kilau di kaki lengkung */}
+      <circle cx="28" cy="168" r="6" fill="#fef9c3" opacity="0.9" />
+      <circle cx="392" cy="168" r="6" fill="#fef9c3" opacity="0.9" />
+    </svg>
+  );
+}
+
+function HeroDivider({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 320 36" className={className} aria-hidden focusable="false">
+      <defs>
+        <linearGradient id="nusHeroDivGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#facc15" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#facc15" />
+          <stop offset="1" stopColor="#facc15" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line x1="8" y1="18" x2="132" y2="18" stroke="url(#nusHeroDivGold)" strokeWidth="2" />
+      <line x1="188" y1="18" x2="312" y2="18" stroke="url(#nusHeroDivGold)" strokeWidth="2" />
+      {/* motif kubah runcing kecil di tengah */}
+      <path
+        d="M160 6 C165 12 170 15 174 18 C170 21 165 24 160 30 C155 24 150 21 146 18 C150 15 155 12 160 6 Z"
+        fill="url(#nusHeroDivGold)"
+      />
+      <circle cx="136" cy="18" r="2.4" fill="#facc15" />
+      <circle cx="184" cy="18" r="2.4" fill="#facc15" />
+    </svg>
+  );
+}
+
+function HeroArchBottom() {
+  return (
+    <svg viewBox="0 0 420 90" className="mx-auto w-full max-w-md" aria-hidden focusable="false">
+      <path
+        d="M60 2 C60 40 130 58 186 68 C200 71 206 76 210 84 C214 76 220 71 234 68 C290 58 360 40 360 2"
+        fill="none"
+        stroke="url(#nusHeroArchGold)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="60" cy="2" r="5" fill="#fef9c3" opacity="0.9" />
+      <circle cx="360" cy="2" r="5" fill="#fef9c3" opacity="0.9" />
+    </svg>
   );
 }
 
