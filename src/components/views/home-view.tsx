@@ -288,7 +288,7 @@ function HeroSection() {
           </div>
         </Reveal>
 
-        <HeroDivider className="mx-auto mt-8 w-72 max-w-full" />
+        <GateDivider className="mx-auto mt-8 w-56 max-w-full" />
 
         {/* Blok MUHDIN PERIZINAN */}
         <Reveal delay={0.2}>
@@ -303,7 +303,7 @@ function HeroSection() {
           </p>
         </Reveal>
 
-        <HeroDivider className="mx-auto mt-6 w-56 max-w-full" />
+        <GateDivider className="mx-auto mt-6 w-44 max-w-full" />
 
         {/* Partner official resmi MUHDIN — argolink.web.id & pusatperizinan.com */}
         <Reveal delay={0.26}>
@@ -372,6 +372,34 @@ function HeroArch({ className = "" }: { className?: string }) {
       {/* kilau di kaki lengkung */}
       <circle cx="28" cy="168" r="6" fill="#fef9c3" opacity="0.9" />
       <circle cx="392" cy="168" r="6" fill="#fef9c3" opacity="0.9" />
+    </svg>
+  );
+}
+
+/* Ornamen pintu gerbang mini (mihrab) — sesuai design ketum 15-12-2026:
+   lengkung emas runcing dengan diamond di tengah, dipakai antara box
+   MUHDIN MENYIAPKAN → MUHDIN PERIZINAN dan sebelum tombol partner. */
+function GateDivider({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 56" className={className} aria-hidden focusable="false">
+      <defs>
+        <linearGradient id="nusGateGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#facc15" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#facc15" />
+          <stop offset="1" stopColor="#facc15" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M18 48 C62 46 90 34 104 16 L110 8 L116 16 C130 34 158 46 202 48"
+        fill="none"
+        stroke="url(#nusGateGold)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M110 22 C112.5 26.5 115.5 29.5 118.5 32 C115.5 34.5 112.5 37.5 110 42 C107.5 37.5 104.5 34.5 101.5 32 C104.5 29.5 107.5 26.5 110 22 Z"
+        fill="url(#nusGateGold)"
+      />
     </svg>
   );
 }
