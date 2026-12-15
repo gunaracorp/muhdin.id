@@ -50,7 +50,10 @@ let guardedCount = 0;
 for (const file of routes) {
   const src = fs.readFileSync(file, "utf8");
   const rel = path.relative(ROOT, file);
-  const hasGuard = /guardAdmin\(\)|guardRole\(\[|guardSuperAdmin\(\)|requireAdmin\(\)|requireSuperAdmin\(\)/.test(src);
+  // guardRole mengenali array literal inline DAN konstanta UPPERCASE modul
+  // (READ_ROLES/WRITE_ROLES/CHECK_ROLES — konsistensinya diuji SECTION_ROLES).
+  const hasGuard =
+    /guardAdmin\(\)|guardRole\(\[|guardRole\([A-Z_][A-Z0-9_]*|guardSuperAdmin\(\)|requireAdmin\(\)|requireSuperAdmin\(\)/.test(src);
   const isPublic = /\/\*\*[\s\S]*?publik|GET publik|GET  publik/i.test(src.slice(0, 1500));
   const mutates = /db\.\w+\.(create|createMany|update|updateMany|delete|deleteMany|upsert|\.transaction|\$transaction)/.test(src);
   // Proteksi publik yang sah: rate-limit (anti-abuse) — mutasi kecil validasi server
