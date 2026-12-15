@@ -8,7 +8,7 @@
  *  - MUHDIN bukan PPIU/PIHK, bukan penerbit visa, bukan penjamin keberangkatan.
  *  - "MUHDIN Verified" = status verifikasi internal berbasis dokumen pada tanggal
  *    verifikasi — BUKAN izin/accreditasi pemerintah.
- *  - Biaya keanggotaan = iuran organisasi MUHDIN, bukan biaya/izin pemerintah.
+ *  - Keanggotaan GRATIS 100% = tanpa iuran organisasi, tanpa biaya/izin pemerintah.
  *
  * Label tampilan (id/en/ar) hidup di kamus i18n namespace "nusHome"/"nusJoin"/"nusTrust";
  * konstanta ini hanya memuat kode, ikon, harga, dan urutan — sumber kebenaran tunggal
@@ -64,19 +64,17 @@ export const NETWORK_NODES = [
 ] as const;
 
 /**
- * Task 43 — HARGA DITAMPILKAN (revisi arah owner): iuran per tier diset di
- * LANTAI PASAR asosiasi lain (rentang pasar: pendaftaran Rp 500rb–25jt,
- * iuran Rp 1jt–10jt/th) agar klaim "TERMURAH BERGARANSI" tetap sah.
- * Task 52 — promo "200 anggota pertama" dihapus: SEMUA keanggotaan = Rp 0 (tanpa tarif kepada anggota).
+ * ARAH OWNER 15-12-2026: SEMUA tier GRATIS 100% — tanpa iuran tahunan,
+ * tanpa biaya pendaftaran, tanpa biaya apa pun kepada anggota — selamanya.
  * Sentinel price:
  *   "TIER"         → dirender dari dict membership.prices.<tierKey> (terlokalisasi id/en/ar)
  *   "BY_AGREEMENT" → dict membership.byAgreement (mitra komersial, bukan iuran anggota)
  */
 export const MEMBERSHIP_TIERS: { code: string; icon: string; price: string; period: string }[] = [
-  { code: "INDIVIDUAL", icon: "user", price: "TIER", period: "year" },
-  { code: "PROFESSIONAL", icon: "graduation-cap", price: "TIER", period: "year" },
-  { code: "ORGANIZATION", icon: "building", price: "TIER", period: "year" },
-  { code: "PPIU_PIHK", icon: "plane-takeoff", price: "TIER", period: "year" },
+  { code: "INDIVIDUAL", icon: "user", price: "TIER", period: "" },
+  { code: "PROFESSIONAL", icon: "graduation-cap", price: "TIER", period: "" },
+  { code: "ORGANIZATION", icon: "building", price: "TIER", period: "" },
+  { code: "PPIU_PIHK", icon: "plane-takeoff", price: "TIER", period: "" },
   { code: "STRATEGIC_PARTNER", icon: "handshake", price: "BY_AGREEMENT", period: "" },
 ];
 

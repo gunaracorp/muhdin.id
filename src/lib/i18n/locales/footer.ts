@@ -7,7 +7,7 @@ export const footerDict = {
     footer: {
       desc: "Ekosistem digital pendukung penyelenggara haji & umrah Indonesia — terintegrasi dengan kanal resmi Nusuk secara bertahap, di bawah otoritas yang berwenang.",
       tagline: "Bersama Melayani Tamu Allah",
-      freeBadge: "TANPA BIAYA PENDAFTARAN DI FASE AWAL — model biaya transparan & berkelanjutan",
+      freeBadge: "KEANGGOTAAN & PENDAFTARAN GRATIS 100% — SELAMANYA",
       complianceNote:
         "MUHDIN adalah lapisan pendukung ekosistem — bukan pengganti otoritas resmi. Visa, izin, permit, dan keputusan resmi tetap melalui kanal yang berwenang: Kementerian Haji dan Umrah RI serta Nusuk Saudi.",
       connecting: "Connecting Indonesia to The Holy Journey",
@@ -114,7 +114,7 @@ export const footerDict = {
     footer: {
       desc: "A digital ecosystem supporting Indonesian hajj & umrah operators — integrating with official Nusuk channels in phases, under the authorized authorities.",
       tagline: "Serving the Guests of Allah Together",
-      freeBadge: "NO REGISTRATION FEE IN THE EARLY PHASE — a transparent & sustainable fee model",
+      freeBadge: "MEMBERSHIP & REGISTRATION FREE 100% — FOREVER",
       complianceNote:
         "MUHDIN is a supporting ecosystem layer — not a replacement for official authorities. Visas, permits, and official decisions remain through authorized channels: the Ministry of Hajj and Umrah RI and Nusuk Saudi.",
       connecting: "Connecting Indonesia to The Holy Journey",
@@ -221,7 +221,7 @@ export const footerDict = {
     footer: {
       desc: "منظومة رقمية داعمة لمنظمي الحج والعمرة الإندونيسيين — تتكامل مع قنوات نسك الرسمية تدريجياً تحت السلطات المخولة.",
       tagline: "معا نخدم ضيوف الرحمن",
-      freeBadge: "بلا رسوم تسجيل في المرحلة الأولى — نموذج رسوم شفاف ومستدام",
+      freeBadge: "العضوية والتسجيل مجانيان 100% — للأبد",
       complianceNote: "موهدين طبقة داعمة للمنظومة — وليست بديلاً عن السلطات الرسمية. تبقى التأشيرات والتصاريح والقرارات الرسمية عبر القنوات المخولة: وزارة الحج والعمرة الإندونيسية ونسك السعودية.",
       connecting: "نربط إندونيسيا بالرحلة المقدسة",
       colNav: "التنقل",

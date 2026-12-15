@@ -105,9 +105,9 @@ export const nusTrustDict = {
         defTitle: "Definisi",
         defDesc:
           "MUHDIN adalah ekosistem keanggotaan yang menghubungkan penyelenggara, pelaku usaha, profesional, dan penyedia layanan bidang haji–umrah. Pengguna adalah individu atau organisasi yang mengakses platform ini. MUHDIN Verified adalah status verifikasi dokumen internal — bukan izin operasional.",
-        memberTitle: "Keanggotaan & Iuran",
+        memberTitle: "Keanggotaan — GRATIS 100%",
         memberDesc:
-          "Keanggotaan MUHDIN didasarkan pada pendaftaran, verifikasi rekam jejak, dan pembayaran iuran tahunan. Iuran adalah biaya organisasi MUHDIN untuk operasional ekosistem — bukan biaya pemerintah, bukan biaya pengurusan izin, dan tidak memberikan status hukum apa pun kepada anggota.",
+          "Keanggotaan MUHDIN didasarkan pada pendaftaran dan verifikasi rekam jejak — TANPA iuran tahunan dan TANPA biaya apa pun. Keanggotaan gratis untuk semua; bukan biaya pemerintah, bukan biaya pengurusan izin, dan tidak memberikan status hukum apa pun kepada anggota.",
         verifiedTitle: "Status MUHDIN Verified & Batasannya",
         verifiedDesc:
           "Label MUHDIN Verified mencerminkan hasil pemeriksaan dokumen oleh tim internal pada tanggal verifikasi. Status ini terbatas pada data yang tersedia, dapat berubah, dan bukan jaminan mutu layanan masa depan. Ketentuan lengkapnya sebagai berikut:",
@@ -287,9 +287,9 @@ export const nusTrustDict = {
         defTitle: "Definitions",
         defDesc:
           "MUHDIN is a membership ecosystem connecting organisers, businesses, professionals, and service providers in the hajj–umrah field. Users are individuals or organisations accessing this platform. MUHDIN Verified is an internal document-verification status — not an operating licence.",
-        memberTitle: "Membership & Dues",
+        memberTitle: "Membership — FREE 100%",
         memberDesc:
-          "MUHDIN membership is based on registration, track-record verification, and annual dues. Dues are MUHDIN organisational fees for ecosystem operations — not government fees, not licence-processing fees, and they confer no legal status upon members.",
+          "MUHDIN membership is based on registration and track-record verification — NO annual dues and NO fees whatsoever. Membership is free for all; not a government fee, not a licence-processing fee, and it confers no legal status upon members.",
         verifiedTitle: "MUHDIN Verified Status & Its Limits",
         verifiedDesc:
           "The MUHDIN Verified label reflects a document review by our internal team as of the verification date. The status is limited to available data, may change, and is not a guarantee of future service quality. The full clause reads as follows:",
@@ -463,9 +463,9 @@ export const nusTrustDict = {
         defTitle: "التعريفات",
         defDesc:
           "MUHDIN منظومة عضوية تربط المنظمين والشركات والمهنيين ومزودي الخدمات في مجال الحج والعمرة. المستخدمون هم الأفراد أو المنظمات الذين يستخدمون هذه المنصة. حالة MUHDIN Verified هي نتيجة تدقيق وثائقي داخلي — وليست ترخيص تشغيل.",
-        memberTitle: "العضوية والاشتراكات",
+        memberTitle: "العضوية — مجانية 100%",
         memberDesc:
-          "تقوم عضوية MUHDIN على التسجيل والتحقق من السجل وسداد الاشتراك السنوي. الاشتراك رسوم تنظيمية لـ MUHDIN لتشغيل المنظومة — وليست رسوم حكومية ولا رسوم استخراج تراخيص، ولا تمنح العضو أي وضع قانوني.",
+          "تقوم عضوية MUHDIN على التسجيل والتحقق من السجل — بلا اشتراك سنوي وبلا أي رسوم. العضوية مجانية للجميع؛ وليست رسومًا حكومية ولا رسوم استخراج تراخيص، ولا تمنح العضو أي وضع قانوني.",
         verifiedTitle: "حالة MUHDIN Verified وحدودها",
         verifiedDesc:
           "تعكس علامة MUHDIN Verified نتيجة مراجعة وثائق أجراها فريقنا الداخلي بتاريخ التحقق. هذه الحالة مقيّدة بالبيانات المتاحة، وقابلة للتغير، وليست ضماناً لجودة الخدمة مستقبلاً. ونص البند الكامل كالآتي:",

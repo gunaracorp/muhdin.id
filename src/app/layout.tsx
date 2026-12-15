@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s | MUHDIN INDONESIA",
   },
   description:
-    "MUHDIN INDONESIA (Masyarakat Umroh Haji Digital Indonesia) — Trusted Pilgrim Ecosystem. ASOSIASI HAJI UMROH DIGITAL PERTAMA DI INDONESIA — tanpa biaya pendaftaran di fase awal; model biaya transparan & berkelanjutan. Verifikasi, direktori penyelenggara & penyedia, akademi.",
+    "MUHDIN INDONESIA (Masyarakat Umroh Haji Digital Indonesia) — Trusted Pilgrim Ecosystem. ASOSIASI HAJI UMROH DIGITAL PERTAMA DI INDONESIA — keanggotaan & pendaftaran GRATIS 100%, tanpa iuran tahunan. Verifikasi, direktori penyelenggara & penyedia, akademi.",
   keywords: [
     "MUHDIN",
     "MUHDIN Indonesia",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     "ekosistem umroh haji digital termurah bergaransi",
     "umroh murah bergaransi",
     "paket umroh haji digital",
-    "asosiasi umroh iuran termurah",
+    "asosiasi umroh gratis tanpa iuran",
     "asosiasi haji umroh digital pertama gratis",
     "verifikasi penyelenggara umroh",
     "muhdin verified",
@@ -108,7 +108,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "MUHDIN INDONESIA — Trusted Pilgrim Ecosystem",
     description:
-      "EKOSISTEM UMROH HAJI DIGITAL — asosiasi digital pertama di Indonesia; pendaftaran tanpa biaya di fase awal — model biaya transparan & berkelanjutan. One Ecosystem. One Data. One Standard. One Trust. One Journey.",
+      "EKOSISTEM UMROH HAJI DIGITAL — asosiasi digital pertama di Indonesia; keanggotaan & pendaftaran GRATIS 100% — tanpa iuran tahunan. One Ecosystem. One Data. One Standard. One Trust. One Journey.",
     siteName: "MUHDIN INDONESIA",
     type: "website",
     locale: "id_ID",

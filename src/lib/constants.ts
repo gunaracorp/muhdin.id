@@ -178,9 +178,8 @@ export interface I18nItemDef {
   icon: string;
 }
 
-/** Sumber pendapatan MUHDIN — Bab 8 Whitepaper (akad syariah). */
+/** Sumber pendapatan MUHDIN — Bab 8 Whitepaper (akad syariah) — tanpa iuran anggota. */
 export const REVENUE_SOURCES: I18nItemDef[] = [
-  { id: "r1", icon: "wallet" }, // Iuran keanggotaan — Wakalah (perwakilan)
   { id: "r2", icon: "monitor" }, // Biaya teknologi & platform — Ijarah (sewa jasa)
   { id: "r3", icon: "trending-up" }, // Komisi ekosistem — Ju'alah (imbal hasil)
   { id: "r4", icon: "graduation-cap" }, // Sertifikasi & pelatihan — Muwakalah

@@ -59,7 +59,7 @@ export const pengurusDict = {
       cta: {
         title: "Berkumpul di Bawah Satu Kepengurusan",
         desc: "Bersama Ketua Umum, Sekretaris Jenderal, dan seluruh jaringan kepengurusan — jadilah bagian dari generasi penyelenggara ibadah yang bersatu, terstandar, dan terdigitalisasi.",
-        free: "Pendaftaran tanpa biaya di fase pendirian — model biaya transparan & berkelanjutan",
+        free: "Keanggotaan, pendaftaran & iuran tahunan — GRATIS, Rp 0 selamanya",
         btn: "DAFTAR GRATIS SEKARANG",
         contact: "Hubungi Pengurus",
       },
@@ -138,7 +138,7 @@ export const pengurusDict = {
       cta: {
         title: "Gathered Under One Governance",
         desc: "Together with the President, Secretary General, and the entire governing network — join the generation of unified, standardized, digitally-empowered pilgrimage service providers.",
-        free: "Free registration in the founding phase — a transparent & sustainable fee model",
+        free: "Membership, registration & annual dues — FREE, IDR 0 forever",
         btn: "Register Free Now",
         contact: "Contact the Board",
       },
@@ -216,7 +216,7 @@ export const pengurusDict = {
       cta: {
         title: "متحدون تحت حوكمة واحدة",
         desc: "مع الرئيس العام والأمين العام وكامل شبكة التنظيم — كن جزءاً من جيل مقدمي خدمات العبادة الموحد المعياري الرقمي.",
-        free: "تسجيل مجاني في مرحلة التأسيس — نموذج رسوم شفاف ومستدام",
+        free: "العضوية والتسجيل والرسوم السنوية — مجانية، 0 روبية للأبد",
         btn: "سجّل مجاناً — احجز العرض",
         contact: "تواصل مع القيادة",
       },

@@ -63,7 +63,7 @@ export const transparansiDict = {
       },
       callout: {
         title: "Catatan pendanaan",
-        text: "Tidak ada biaya publik yang ditagihkan kepada jamaah — seluruh pendapatan asosiasi berasal dari iuran anggota yang dilaporkan secara berkala.",
+        text: "Tidak ada biaya publik yang ditagihkan kepada jamaah — keanggotaan GRATIS untuk semua anggota, dan seluruh pendapatan asosiasi berasal dari layanan ekosistem yang dilaporkan secara berkala.",
       },
     },
   },
@@ -126,7 +126,7 @@ export const transparansiDict = {
       },
       callout: {
         title: "Funding note",
-        text: "No public fees are charged to pilgrims — the association's entire revenue comes from member dues that are reported periodically.",
+        text: "No public fees are charged to pilgrims — membership is FREE for all members, and the association's entire revenue comes from ecosystem services that are reported periodically.",
       },
     },
   },
@@ -189,7 +189,7 @@ export const transparansiDict = {
       },
       callout: {
         title: "ملاحظة التمويل",
-        text: "لا تُفرض أي رسوم عامة على الحجاج — إيرادات الجمعية بالكامل تأتي من اشتراكات الأعضاء التي تُبلَّغ دورياً.",
+        text: "لا تُفرض أي رسوم عامة على الحجاج — العضوية مجانية لجميع الأعضاء، وإيرادات الجمعية بالكامل تأتي من خدمات المنظومة التي تُبلَّغ دورياً.",
       },
     },
   },
